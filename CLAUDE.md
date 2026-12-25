@@ -9,6 +9,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - `tai-lieu/nghiep-vu.md`: luật quay xe, đổi ca, suất off, mã chấm công. Đã kiểm trên file Excel thật.
 - `mau/tuyen-157.json` (2 đầu bến), `mau/tuyen-158.json` (1 đầu bến): biểu đồ giờ, vòng xe từng ngày
   và số ca từng người trong tháng 12/2026. Tên người đã thay bằng mã LX01, TV01…
+- `tai-lieu/logic-sap-lich.md`: logic tự sắp lịch viết cho anh đọc. Đổi luật sắp thì sửa luôn trang này.
 
 ## Chỗ để
 - Web: https://enbucune.github.io/dieudo/ (GitHub Pages, file `index.html` ở gốc repo). **Repo CÔNG KHAI**, ai cũng đọc được.

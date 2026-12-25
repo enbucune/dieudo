@@ -1,0 +1,81 @@
+# Logic tự sắp lịch
+
+Web tự sắp lịch cho lái xe và tiếp viên của 4 tuyến 30, 55, 157, 158. Điều độ xem lại, xử lý người nghỉ gấp, rồi đưa lịch lên Citybus.
+Web chỉ **đọc** Citybus, không tự ghi lên đó.
+
+## Mỗi ngày web làm gì
+
+### 1. Lấy số thật từ Citybus
+- Hôm nay điều độ phân công xe nào, người nào. Lấy trước giờ chạy, vì trong ngày xe hay bị đổi.
+- Hôm qua và hôm nay ai chạy, mấy giờ đi, mấy giờ về.
+- Từ đầu tháng mỗi người đã chạy bao nhiêu chuyến, tính mọi tuyến.
+
+Lấy lúc 3 giờ sáng và khi có người mở web, 30 phút mới hỏi lại một lần.
+
+### 2. Xếp xe
+- Giờ xuất bến giữ nguyên theo khung của tuyến.
+- Xe xoay mỗi ngày 1 nấc, tuyến 55 là 2 nấc. Tuyến 157 cứ 2 tuần đảo đầu bến vào thứ Hai.
+- Tháng đặt mấy xe thì ngày nào cũng phải đủ mấy xe. Thiếu thì đưa xe dự phòng vào. Hết xe dự phòng thì báo đỏ "CHƯA CÓ XE" để điều độ gõ biển số.
+
+### 3. Loại người không đi được
+- Người đã đăng ký off: luôn được nghỉ.
+- Người đang chạy tuyến khác ngày đó.
+- Người 7 ngày liền không chạy và không đăng ký off. Có tên trên Citybus lại, hoặc điều độ bấm "Cho chạy lại", thì xếp như thường.
+- Người điều độ đặt "Tạm không sắp".
+
+### 4. Chọn người cho từng ca
+Web cân tất cả các điều dưới đây cùng một lúc cho cả tuyến, rồi chọn cách xếp tốt nhất:
+
+| Điều kiện | Cách làm |
+|---|---|
+| Tránh lật ca | Lật ca là nghỉ dưới 10 tiếng giữa 2 ca. Đây là điều nặng nhất, nghỉ càng ít càng tránh. |
+| Chiều lên sáng | Để người chạy chiều nghỉ một ngày rồi mới lên sáng. |
+| Sáng qua chiều | Đi thẳng, không cần nghỉ ở giữa. |
+| Công bằng | Ai ít chuyến trong tháng chạy trước, ai nhiều chuyến nghỉ trước. |
+| Ôm xe | Người ôm xe chạy xe mình, chỉ nhường khi đã hơn người lót khoảng 2 đến 3 ca. |
+| Đổi ca | Chạy một ca quá 4 ngày thì bắt đầu tìm lúc đổi, không dồn cả tuyến vào một ngày. |
+| Nghỉ đều | Chạy liền 6 ngày thì ưu tiên cho nghỉ. |
+| Mai xin nghỉ | Hôm nay ưu tiên chạy ca chiều. |
+| Cố định ca | Ai cố định sáng hoặc chiều thì chỉ xếp đúng ca đó. |
+
+### 5. Thiếu người vẫn phải đủ xe
+Làm lần lượt, hết cách này mới tới cách sau:
+1. Lấy người dư của chính tuyến đó.
+2. Người ca sáng làm luôn ca chiều, ưu tiên người ít chuyến.
+3. Có người phải lật ca, chọn người được nghỉ lâu nhất.
+4. Báo đỏ THIẾU để điều độ gọi người.
+
+Web **không** tự lấy người đang off, cũng không tự lấy người tuyến khác. Hai việc đó do điều độ quyết.
+
+## Khi có người báo bận gấp
+Bấm vào tên người đó, chọn **Báo bận**. Web ghi off, thay đúng người đó và báo ai vào thay.
+Người khác giữ nguyên chỗ, chỉ dời khi không dời thì thiếu người hoặc có người bị lật ca.
+
+## Ô người nghỉ trong ngày, tất cả các tuyến
+Nằm bên phải bảng tài, để điều độ gọi khi thiếu người.
+
+- **Ai có tên:** mọi người của 4 tuyến không có lịch chạy ngày đó.
+- **Lý do:** Dư (không xin nghỉ, ngày đó đủ người), NT, P, Ro, ĐT, Ô, O (đã đăng ký), Tạm nghỉ, Nghỉ dài.
+- **Thứ tự:** tuyến đang xem trước, trong mỗi tuyến người Dư đứng đầu. Tối qua về muộn thì chữ cam kèm giờ về, đừng xếp ca sáng.
+- **Cách xếp:** gọi được thì kéo tên thả vào bảng tài. Người đang off thì web hỏi lại, đồng ý mới bỏ ngày off và xếp vào.
+- **Công:** chạy tuyến nào thì tính công ở tuyến đó, ghi là tăng cường.
+
+## Phần của điều độ
+1. Đăng ký ngày nghỉ cho nhân viên.
+2. Đặt số xe chạy mỗi ngày của từng tháng.
+3. Bấm Báo bận khi có người nghỉ gấp, gọi người trong ô người nghỉ khi thiếu.
+4. Xem lại rồi đưa lịch lên Citybus.
+
+## Đã thử với chuyến thật
+Chạy lại từ 01/11 đến 25/12/2026, đúng những người có mặt từng ngày (số thật → web sắp):
+
+| Tuyến | Lật ca | Nghỉ dưới 8 tiếng | Chạy 2 ca |
+|---|---|---|---|
+| 157 | 269 → 28 | 217 → 18 | 138 → 136 |
+| 158 | 77 → 8 | 72 → 8 | 20 → 22 |
+| 30 | 383 → 68 | 229 → 20 | 226 → 250 |
+| 55 | 858 → 671 | 413 → 124 | 75 → 60 |
+
+Tuyến 55 chạy kiểu 2 xe 3 lái nên ngày nào cũng có người vừa về muộn phải đi sớm. Với số người hiện có, thấp nhất cũng khoảng 610 lượt.
+
+Chi tiết nghiệp vụ ở [nghiep-vu.md](nghiep-vu.md). Các con số chỉnh được nằm ở `GIA` trong `sap-lich.js`.
