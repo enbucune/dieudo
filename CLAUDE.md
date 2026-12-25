@@ -36,6 +36,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Bảng tài: ngày đã lưu thì hiện bản lưu, ngày chưa lưu thì web tự sắp nối tiếp từ ngày trước. Chỉ khi bấm Lưu mới ghi vào Sheet.
 - Màn Bảng tài phải giống file Excel của anh (anh yêu cầu): Times New Roman, ô giờ đỏ = chuyến đầu ca, chữ đỏ = chạy 2 ca,
   nền xanh = xe xuất phát ở bến đầu, tuyến 1 đầu bến thì xanh trắng xen theo vòng và có dòng "CA 2" vàng; kèm bảng bàn giao phương tiện và danh sách xuống ca.
+  Tuyến 30 và 55 có mẫu màu riêng (`MAU_NEN`, cột CA). Khung giờ, cách xoay xe, đổi ca đều theo bảng tài có sẵn của anh, đừng tự bày luật mới.
+- Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
+  (có cột CA, tên sheet `29-11-17`) và file biểu đồ `30+157`; muốn nạp lại thì phải viết thêm.
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.
 - Đăng nhập: 1 mật khẩu chung, thẻ 30 ngày. Máy chủ mở cho mọi người gọi nên mọi việc phải qua `xuLy_`;
   hàm mới phải có dấu `_` ở cuối tên, thêm vào bảng `viec`. Mã băm mật khẩu nằm trong Script Properties, không bao giờ ghi vào repo.

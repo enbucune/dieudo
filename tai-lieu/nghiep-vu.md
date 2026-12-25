@@ -32,6 +32,21 @@ bảng công tuyến 30 và 55 tháng 12. Chỗ nào là suy luận thì ghi rõ
    Cách làm: xoay 1 nấc như thường, rồi hai vòng đổi chỗ cho nhau. Khi 7 + 6 xe thì 1 xe ở lại đầu Văn Thánh
    (30/11 và 14/12 là hai vị trí khác nhau, nên để điều độ chọn).
 
+### Mỗi tuyến một khung
+| Tuyến | Xe | Quay xe | Đổi ca | Người cần/ngày |
+|---|---|---|---|---|
+| 157 | 13 | 1 nấc/ngày, đảo đầu bến 2 tuần/lần | thứ Hai | 26 + 26 |
+| 158 | 4 | 1 nấc/ngày | thứ Hai | 8 + 8 |
+| 30 | 13 hoặc 12, đều 154 chuyến | 1 nấc/ngày, mỗi bến một vòng, không đảo bến | **Chủ nhật** | 2 lái, 2 tiếp viên mỗi xe |
+| 55 | 17, 216 chuyến | 1 nấc/ngày, mỗi bến một vòng, không đảo bến | xoay từng ngày, xem dưới | 25 + 26 |
+
+**Tuyến 55 chạy "2 xe 3 lái"** (file Excel cũng ghi vậy). Hai xe đi cặp với 3 lái xe và 3 tiếp viên cố định:
+- Xe 1: lái ca gãy chạy 4 chuyến đầu, lái ca chiều chạy phần còn lại; 1 tiếp viên cả ngày.
+- Xe 2: lái ca sáng chạy 8 chuyến đầu, lái ca gãy chạy phần còn lại; tiếp viên sáng 6 chuyến, tiếp viên chiều phần còn lại.
+- Mỗi ngày mỗi người chuyển một bước: lái xe sáng → gãy → chiều → sáng; tiếp viên sáng → cả ngày → chiều → sáng.
+- Xe thứ 17 không có người ôm, chạy bằng người lót. Kiểu ca đi theo xe, không theo giờ.
+- Đối chiếu 17–29/11: đúng người đúng ca 95%; vòng xe tính từ 28/11 tới 7/12 đúng từng xe.
+
 ### Giao ca và chọn người lót
 - **Giao ca cố định theo lốt**, không theo xe: tuyến 157 lốt Văn Thánh giao sau 6 chuyến, lốt Trương Gia Mô sau 5 chuyến; tuyến 158 sau 10 chuyến.
 - **Biểu đồ giờ cố định theo số xe**: 157 có sẵn bản 13, 12 và 11 xe, đều đủ 158 chuyến.
@@ -45,6 +60,8 @@ bảng công tuyến 30 và 55 tháng 12. Chỗ nào là suy luận thì ghi rõ
 Mỗi xe cần 2 lái xe và 2 tiếp viên một ngày (ca sáng + ca chiều), nên:
 
     suất off trong ngày = số người của tuyến − 2 × số xe chạy
+
+Riêng tuyến 55 thay "2 × số xe" bằng số người cần theo khung (25 lái, 26 tiếp viên).
 
 Tính riêng lái xe và tiếp viên. Duyệt quá số này thì phải có người chạy 2 ca hoặc bớt xe.
 

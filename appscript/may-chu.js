@@ -219,16 +219,16 @@ function luuBang_(ngay, tuyen, lot, cu) {
   });
 }
 // Đổi 1 người trong bảng bàn giao phương tiện. Người đó đang ôm chỗ khác thì 2 người đổi chỗ cho nhau.
-function luuTo_(tuyen, i, vai, k, ms, cu) {
-  tuyen = tuyen_(tuyen); ms = String(ms || ''); if (vai !== 'lx' && vai !== 'tv' || k !== 0 && k !== 1 || !/^\d*$/.test(ms)) throw new Error('Dữ liệu không đúng');
+function luuTo_(tuyen, i, vai, k, ms, cu) { // tuyến 2 xe 3 lái thì sửa trong nhom, còn lại sửa trong to
+  tuyen = tuyen_(tuyen); ms = String(ms || ''); if (vai !== 'lx' && vai !== 'tv' || !Number.isInteger(k) || k < 0 || k > 2 || !/^\d*$/.test(ms)) throw new Error('Dữ liệu không đúng');
   return khoa_(() => {
     const t = tMau_(so_()), n = doc_(t, 3).findIndex(r => r[0] === tuyen); if (n < 0) throw new Error('Tuyến này chưa có bảng tài mẫu');
-    const m = JSON.parse(t.getRange(n + 2, 2).getDisplayValue()), o = m.to[i]; if (!o) throw new Error('Không có xe này');
+    const m = JSON.parse(t.getRange(n + 2, 2).getDisplayValue()), bo = m.nhom || m.to, o = bo[i]; if (!o || k >= o[vai].length) throw new Error('Không có xe này');
     if ((o[vai][k] || '') !== (cu || '')) throw new Error('Người khác vừa đổi chỗ này, tải lại trang để xem');
-    if (ms) m.to.forEach(x => x[vai].forEach((p, j) => { if (p === ms) x[vai][j] = cu || ''; }));
+    if (ms) bo.forEach(x => x[vai].forEach((p, j) => { if (p === ms) x[vai][j] = cu || ''; }));
     o[vai][k] = ms;
     t.getRange(n + 2, 1, 1, 3).setNumberFormat('@').setValues([[tuyen, json_(m), luc_()]]);
-    return m.to;
+    return bo;
   });
 }
 function luuCa_(ms, tuyen, ca) {
