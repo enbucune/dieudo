@@ -27,7 +27,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, luuGps: luuGps_, offNhieu: offNhieu_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }
@@ -106,7 +106,7 @@ const cotOff_ = () => ['Mã NV', 'Tên'].concat(Array.from({ length: 31 }, (_, i
 function tNs_(s) { const t = trang_(s, 'Nhân sự', COT_NS), o = t.getRange(1, 8); if (!o.getDisplayValue()) o.setValue('Ca').setFontWeight('bold'); return t; }
 const tMau_ = s => trang_(s, 'Mẫu bảng tài', ['Tuyến', 'Dữ liệu', 'Lúc lưu']);
 const tBang_ = s => trang_(s, 'Bảng tài', ['Ngày', 'Tuyến', 'Nguồn', 'Dữ liệu', 'Lúc lưu']);
-const tGc_ = s => trang_(s, 'Ghi chú', ['Ngày', 'Tuyến', 'Ô', 'Nội dung']);   // Ô: "t<số>" = 1 tờ note, "p<mã NV>" = người xuống ca, "v<mã NV>" = cho người nghỉ dài chạy lại từ ngày này
+const tGc_ = s => trang_(s, 'Ghi chú', ['Ngày', 'Tuyến', 'Ô', 'Nội dung']);   // Ô: "t<số>" = 1 tờ note, "p<mã NV>" = người xuống ca, "v<mã NV>" = cho người nghỉ dài chạy lại từ ngày này, "x<biển số>_<phút>" = chỗ lệch GPS3 đã xem
 const tCong_ = s => { const t = trang_(s, 'Công', ['Ngày', 'Tuyến', 'Số chuyến từng mã NV', 'Lúc lấy', 'Giờ đi, về từng mã NV']), o = t.getRange(1, 5); if (!o.getDisplayValue()) o.setValue('Giờ đi, về từng mã NV').setFontWeight('bold'); return t; };   // chuyến chạy thật trên Citybus
 const tPc_ = s => trang_(s, 'Phân công Citybus', ['Ngày', 'Tuyến', 'Bảng phân công', 'Lúc lấy']);   // giữ 14 ngày, làm mốc để sắp ngày sau
 const tLa_ = s => trang_(s, 'Người ngoài danh sách', ['Mã NV', 'Tên', 'Chức']);   // có chạy trên Citybus mà không có trong Nhân sự: để bảng công hiện được tên
@@ -147,9 +147,10 @@ function docCong_(s, thang) {
   const cong = {}, gio = {}, nguoiLa = {}, thT = congNgay_(thang + '-01', -1).slice(0, 7), gan = congNgay_(new Date().toISOString().slice(0, 10), -14); let congLuc = '';
   doc_(tCong_(s), 5).forEach(r => { const th = r[0].slice(0, 7), k = r[1] + '|' + r[0]; if ((th === thang || th === thT || r[0] >= gan) && r[2] !== '{}') cong[k] = JSON.parse(r[2]); if (r[4] && r[0] >= gan) gio[k] = JSON.parse(r[4]); if (th === thang && r[3] > congLuc) congLuc = r[3]; });
   doc_(tLa_(s), 3).forEach(r => { if (r[0]) nguoiLa[r[0]] = { ten: r[1], chuc: r[2] }; });
+  const dc = {}; doc_(tDc_(s), 3).forEach(r => { if (r[0]) dc[r[0]] = Object.assign(JSON.parse(r[1]), { luc: r[2] }); });
   const pc = {}, moiNhat = {}; doc_(tPc_(s), 4).forEach(r => { if (r[0]) (moiNhat[r[1]] = moiNhat[r[1]] || []).push(r); });   // mỗi tuyến 3 ngày mới nhất là đủ để nối
   Object.keys(moiNhat).forEach(k => moiNhat[k].sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 3).forEach(r => { pc[k + '|' + r[0]] = JSON.parse(r[2]); }));
-  return { cong: cong, congLuc: congLuc, gio: gio, nguoiLa: nguoiLa, pc: pc };
+  return { cong: cong, congLuc: congLuc, gio: gio, nguoiLa: nguoiLa, pc: pc, dc: dc };
 }
 
 // ---------- web gọi ----------
@@ -170,6 +171,16 @@ function tickOff_(thang, ms, ten, ngay, loai, cu) {
       if (i < 0) ghi_(t, d.concat([r]), 33); else t.getRange(i + 2, 1, 1, 33).setNumberFormat('@').setValues([r]);
     }
     return { ok: ok, ma: r[ngay + 1], off: ngayCua_(r) };
+  });
+}
+
+// Ghi NT một lần cho nhiều người (nút Tự xếp ngày nghỉ). ds = [[mã NV, tên, [các ngày]]]; chỉ điền ô trống, rồi xếp lại NT, P, Ro.
+function offNhieu_(thang, ds) {
+  const n = new Date(+thang.slice(0, 4), +thang.slice(5), 0).getDate(); if (!Array.isArray(ds) || ds.length > 200 || ds.some(x => !/^\d{3,}$/.test(x[0]) || !Array.isArray(x[2]) || x[2].some(d => !Number.isInteger(d) || d < 1 || d > n))) throw new Error('Dữ liệu không đúng');
+  return khoa_(() => {
+    const t = tOff_(so_(), thang), d = doc_(t, 33).filter(r => r[0]), kq = {};
+    ds.forEach(x => { let r = d.find(y => y[0] === String(x[0])); if (!r) { r = [String(x[0]), chu_(x[1])].concat(Array(31).fill('')); d.push(r); } x[2].forEach(k => { if (!r[k + 1]) r[k + 1] = 'NT'; }); const m = xep_(r); m.forEach((v, i) => { r[i] = v; }); kq[r[0]] = ngayCua_(r); });
+    ghi_(t, d, 33); return kq;
   });
 }
 
@@ -252,7 +263,7 @@ function luuBang_(ngay, tuyen, lot, cu, cx, sua) {
 // Ghi chú lưu ngay từng ô, không cần bấm Lưu bảng tài
 function luuGhiChu_(ngay, tuyen, o, nd, cu) {
   ngay = ngay_(ngay); tuyen = tuyen_(tuyen); o = String(o); nd = o[0] === 't' ? note_(nd) : chu_(nd).slice(0, 200);
-  if (!/^([pv]\d{3,}|t\d{1,4})$/.test(o)) throw new Error('Ô không đúng');
+  if (!/^([pv]\d{3,}|t\d{1,4}|x[0-9A-Z]{6,12}_\d{1,4})$/.test(o)) throw new Error('Ô không đúng');
   return khoa_(() => {
     const t = tGc_(so_()), d = doc_(t, 4), i = d.findIndex(r => r[0] === ngay && r[1] === tuyen && r[2] === o), that = i < 0 ? '' : d[i][3];
     if (that !== (cu || '')) return { ok: false, nd: that };

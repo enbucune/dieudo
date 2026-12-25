@@ -47,6 +47,16 @@ Làm lần lượt, hết cách này mới tới cách sau:
 
 Web **không** tự lấy người đang off, cũng không tự lấy người tuyến khác. Hai việc đó do điều độ quyết.
 
+## Ngày nghỉ
+- Ở màn Đăng ký off, ô có dấu "–" là ngày **nên nghỉ**: web đang cho người đó nghỉ sẵn, đủ người và hợp lúc chuyển từ chiều lên sáng. Đầu cột cam là vừa kín suất, đỏ là quá suất.
+- Nút **Tự xếp ngày nghỉ**: web chọn cho mỗi người đủ 4 ngày NT trong tháng từ các ngày nên nghỉ, cách nhau ít nhất 3 ngày. Điều độ xem danh sách rồi mới bấm ghi. Ngày đã đăng ký giữ nguyên.
+
+## Đối chiếu GPS3 với Citybus
+- Tài xế quẹt thẻ trên GPS3 mỗi lần lái, nên so được người lái thật với người ghi trên Citybus.
+- Web báo 2 loại: **người lái khác nhau**, và **xe có chạy mà Citybus chưa ghi**.
+- Web chỉ báo, không tự đổi, vì GPS3 cũng có lúc sai do tài xế quên đăng xuất thẻ. Điều độ xem lại, sửa trên Citybus thì chỗ đó tự mất.
+- Tiếp viên không quẹt thẻ nên không đối chiếu được.
+
 ## Khi có người báo bận gấp
 Bấm vào tên người đó, chọn **Báo bận**. Web ghi off, thay đúng người đó và báo ai vào thay.
 Người khác giữ nguyên chỗ, chỉ dời khi không dời thì thiếu người hoặc có người bị lật ca.
@@ -61,7 +71,7 @@ Nằm bên phải bảng tài, để điều độ gọi khi thiếu người.
 - **Công:** chạy tuyến nào thì tính công ở tuyến đó, ghi là tăng cường.
 
 ## Phần của điều độ
-1. Đăng ký ngày nghỉ cho nhân viên.
+1. Đăng ký ngày nghỉ cho nhân viên, hoặc bấm Tự xếp ngày nghỉ.
 2. Đặt số xe chạy mỗi ngày của từng tháng.
 3. Bấm Báo bận khi có người nghỉ gấp, gọi người trong ô người nghỉ khi thiếu.
 4. Xem lại rồi đưa lịch lên Citybus.

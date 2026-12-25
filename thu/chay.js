@@ -39,7 +39,7 @@ function taoMayChu() {
     },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }
   });
-  vm.runInContext(fs.readFileSync(path.join(G, 'may-chu.js'), 'utf8'), c);
+  for (const f of ['may-chu.js', 'lay-cong.js', 'doi-chieu.js']) vm.runInContext(fs.readFileSync(path.join(G, f), 'utf8'), c);
   return { goi: (ham, a) => JSON.parse(JSON.stringify(c[ham + '_'](...a))), post: b => c.doPost({ postData: { contents: b } }), so, nho, c };
 }
 

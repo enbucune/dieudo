@@ -52,9 +52,11 @@ function layCong_() {
   const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), tuyen = Object.keys(CB_TUYEN_), cuoi = {}, ds = [], hong = [], ten = {};
   doc_(tCong_(so_()), 4).forEach(r => { if (r[0] && !(cuoi[r[1]] > r[0])) cuoi[r[1]] = r[0]; });
   const xa = congNgay_(nay, -CB_TOI_DA), tu = tuyen.map(t => cuoi[t] || xa).concat([congNgay_(nay, -CB_LAI_NGAY)]).sort()[0];   // lấy bù từ ngày cuối cùng đã có của tuyến thiếu nhất
-  for (let d = tu < xa ? xa : tu; d < nay; d = congNgay_(d, 1)) layNgay_(the, d, ds, ten, hong);
+  const lai = ngayConLech_(nay, 14), thoNgay = {}, lay = d => { if (thoNgay[d]) return; thoNgay[d] = []; layNgay_(the, d, ds, ten, hong, thoNgay[d]); };
+  for (let d = tu < xa ? xa : tu; d < nay; d = congNgay_(d, 1)) lay(d); lai.forEach(lay);
   layNgay_(the, nay, ds, ten, hong);   // hôm nay: 3 giờ sáng chưa xe nào chạy nên lấy được bảng phân công còn nguyên
   if (ds.length) luuCong_(ds, ten);
+  if (!hong.length) soatLai_(thoNgay);
   if (hong.length) throw new Error('Chưa lấy được công: ' + hong.slice(0, 8).join(', ') + (hong.length > 8 ? '…' : '') + '. Đêm sau tự lấy bù.');
   return !ds.length ? 'Citybus chưa có chuyến nào.' : 'Đã lấy công từ ' + ds[0].ngay + ' đến ' + ds[ds.length - 1].ngay + '.';
 }
@@ -64,12 +66,13 @@ function phanCong_(ds, ngay) {
   ds.forEach(t => { const m = String((t.schedule || {}).start_time || '').match(/^(\d\d):(\d\d)/), xe = String((t.vehicle || {}).plate || '').replace(/[^0-9A-Z]/g, ''); if (!m || !xe || t.status === 'CANCELLED') return; const p = +m[1] * 60 + +m[2], ten = String((t.line || {}).name || ''), ms = x => x && !laMat_(x) && /^\d{3,}$/.test(String(x.employee_id || '')) ? String(x.employee_id) : ''; if (goc + p * 6e4 > nay) chua++; let i = l.indexOf(ten); if (i < 0) i = l.push(ten) - 1; c.push([p, i, xe, ms(t.driver), ms(t.conductor)]); });
   return c.length && chua >= c.length * 0.6 ? { l: l, c: c } : null;
 }
-function layNgay_(the, d, ds, ten, hong) { // 1 ngày của mọi tuyến
+function layNgay_(the, d, ds, ten, hong, tho) { // tho: gom từng chuyến để đối chiếu GPS3 // 1 ngày của mọi tuyến
   const tuyen = Object.keys(CB_TUYEN_), a = Date.parse(d + 'T00:00:00+07:00'), hoi = tuyen.map(t => ({ url: 'https://api.futabus.vn/bus-management/routes/' + CB_TUYEN_[t] + '/trips?from=' + a + '&to=' + (a + 864e5 - 1) + '&page=0&size=500', headers: { 'x-access-token': the }, muteHttpExceptions: true }));
   let kq = null; for (let lan = 0; lan < 2 && !kq; lan++) try { if (lan) Utilities.sleep(3000); kq = UrlFetchApp.fetchAll(hoi); if (!lan && kq.some(r => r.getResponseCode() >= 500)) kq = null; } catch (e) { /* đứt mạng: thử lại 1 lần */ }
   tuyen.forEach((t, i) => { // tuyến nào lấy không đủ thì để nguyên số cũ
     let x = null; try { if (kq[i].getResponseCode() === 200) x = JSON.parse(kq[i].getContentText()).data; } catch (e) { x = null; }
     const items = Array.isArray(x) ? x : x && x.items; if (!Array.isArray(items) || !Array.isArray(x) && x.total > items.length) { hong.push('tuyến ' + t + ' ngày ' + d); return; }
+    if (tho) items.forEach(x => { const h = String((x.schedule || {}).start_time || '').match(/^(\d\d):(\d\d)/), xe = String((x.vehicle || {}).plate || '').replace(/[^0-9A-Z]/g, ''), p = x.driver || {}, ph = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/); return m ? +m[2] * 60 + +m[3] + (m[1] > d ? 1440 : 0) : null; }; if (h && xe) tho.push({ t: t, p: +h[1] * 60 + +h[2], xe: xe, ms: laMat_(p) ? '' : String(p.employee_id || ''), ten: laMat_(p) ? '' : chu_(p.full_name), st: x.status, di: ph(x.checkin_at), ve: ph(x.return_time || x.checkout_at) }); });
     const c = demCong_(items, ten), g = gioCong_(items, d, {}), p = phanCong_(items, d); if (Object.keys(g).length) ds.push({ ngay: d, tuyen: t, c: c, g: g, p: p });
   });
 }
@@ -77,8 +80,8 @@ function layNgay_(the, d, ds, ten, hong) { // 1 ngày của mọi tuyến
 function congMoi_(thang) {
   const c = CacheService.getScriptCache(); if (c.get('congMoi')) return null; c.put('congMoi', '1', 1800);
   try {
-    const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), ds = [], ten = {}, hong = []; [congNgay_(nay, -1), nay, congNgay_(nay, 1)].forEach(d => layNgay_(the, d, ds, ten, hong));
-    if (ds.length) luuCong_(ds, ten); if (hong.length) throw new Error('thiếu ' + hong.slice(0, 4).join(', '));
+    const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), ds = [], ten = {}, hong = [], thoNgay = {}; [congNgay_(nay, -1), nay, congNgay_(nay, 1)].concat(ngayConLech_(nay, 5)).forEach(d => { if (!thoNgay[d]) layNgay_(the, d, ds, ten, hong, thoNgay[d] = []); });
+    if (ds.length) luuCong_(ds, ten); if (!hong.length) soatLai_(thoNgay); if (hong.length) throw new Error('thiếu ' + hong.slice(0, 4).join(', '));
   } catch (e) { c.put('congMoi', '1', 600); throw e; }
   return khoa_(() => Object.assign({ thang: thang }, docCong_(so_(), thang)));
 }
