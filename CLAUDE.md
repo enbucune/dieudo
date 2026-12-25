@@ -34,6 +34,8 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - `doc-excel.js`: đọc bảng công và bảng tài Excel ngay trên trình duyệt, tự rút ra biểu đồ giờ, tổ ôm xe, ca cố định, kỳ đảo bến.
 - Sửa `sap-lich.js` hay `doc-excel.js` thì tăng `?v=` trong `index.html`, không thì máy người dùng còn giữ bản cũ.
 - Bảng tài: ngày đã lưu thì hiện bản lưu, ngày chưa lưu thì web tự sắp nối tiếp từ ngày trước. Chỉ khi bấm Lưu mới ghi vào Sheet.
+- Màn Bảng tài phải giống file Excel của anh (anh yêu cầu): Times New Roman, ô giờ đỏ = chuyến đầu ca, chữ đỏ = chạy 2 ca,
+  nền xanh = xe xuất phát ở bến đầu, tuyến 1 đầu bến thì xanh trắng xen theo vòng và có dòng "CA 2" vàng; kèm bảng bàn giao phương tiện và danh sách xuống ca.
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.
 - Đăng nhập: 1 mật khẩu chung, thẻ 30 ngày. Máy chủ mở cho mọi người gọi nên mọi việc phải qua `xuLy_`;
   hàm mới phải có dấu `_` ở cuối tên, thêm vào bảng `viec`. Mã băm mật khẩu nằm trong Script Properties, không bao giờ ghi vào repo.

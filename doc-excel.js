@@ -98,7 +98,8 @@ function docNgay(g) {
     if (!cot.LX1 || !cot.LX2) continue;
     for (let y = r + 1; y < g.length && y < r + 40; y++) { const xe = bienSo(g[y][c]); if (!xe) break; const v = k => cot[k] ? khoa(g[y][cot[k]]) : ''; to.push({ xe, lx: [v('LX1'), v('LX2')], tv: [v('TV1'), v('TV2')] }); }
   }
-  return { tuyen, ben, chuyen, nguoi, to, dau };
+  const phu = khoi.length === 1 ? tren.find(v => / - /.test(v) && !/LỊCH|NGÀY/i.test(v)) || '' : '';
+  return { tuyen, ben, chuyen, nguoi, to, dau, tua: [tren.find(v => /LỊCH LÀM VIỆC/i.test(v)) || '', phu] };
 }
 const nhieuNhat = a => { const c = {}; let k = '', n = 0; a.forEach(x => { if (x !== '' && x != null) { c[x] = (c[x] || 0) + 1; if (c[x] > n) { n = c[x]; k = x; } } }); return k; };
 const chiaCa = a => { let j0 = null; for (let j = 1; j < a.length; j++) if (a[j] !== a[j - 1] && (j0 == null || Math.abs(j - a.length / 2) < Math.abs(j0 - a.length / 2))) j0 = j; return j0; };
@@ -164,7 +165,7 @@ function dungMau(ds) {
     const o = ls[p]; if (!o || L.cach(o.cuoi, moc) > 10) { if (cacNgay.length > 10) ca[p] = 'X'; return; }
     const t = o.n[0] + o.n[1], s = o.n[0] / t; if (dauMa[p] === 'S' && s >= 0.6 || t >= 12 && o.w.size >= 4 && s >= 0.9) ca[p] = 'S'; else if (dauMa[p] === 'C' && s <= 0.4 || t >= 12 && o.w.size >= 4 && s <= 0.1) ca[p] = 'C';
   });
-  return { mau: { ben: ds[0].ben, bd, to, moc, goc: { ngay: moc, lot: goc.lot }, dao: dao.length ? { moc: dao[dao.length - 1], chuKy: kc.length && kc[kc.length - 1] % 7 === 0 && kc[kc.length - 1] <= 28 ? kc[kc.length - 1] : 14 } : null, xe: [...new Set(Object.values(lich).flatMap(n => n.lot.map(l => l.xe)))].sort() }, lich, ca, nguoi: danhSach };
+  return { mau: { tua: ds[0].tua, ben: ds[0].ben, bd, to, moc, goc: { ngay: moc, lot: goc.lot }, dao: dao.length ? { moc: dao[dao.length - 1], chuKy: kc.length && kc[kc.length - 1] % 7 === 0 && kc[kc.length - 1] <= 28 ? kc[kc.length - 1] : 14 } : null, xe: [...new Set(Object.values(lich).flatMap(n => n.lot.map(l => l.xe)))].sort() }, lich, ca, nguoi: danhSach };
 }
 
 // Đọc 1 file, gộp vào kq = { nhanSu, off, xe, mau, lich }

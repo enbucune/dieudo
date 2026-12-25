@@ -26,7 +26,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }
@@ -216,6 +216,19 @@ function luuBang_(ngay, tuyen, lot, cu) {
     const r = [ngay, tuyen, 'web', j, luc_()];
     if (i < 0) ghi_(t, d.filter(x => x[0]).concat([r]), 5); else t.getRange(i + 2, 1, 1, 5).setNumberFormat('@').setValues([r]);
     return { ngay: ngay, tuyen: tuyen, nguon: 'web', lot: JSON.parse(j), luc: r[4] };
+  });
+}
+// Đổi 1 người trong bảng bàn giao phương tiện. Người đó đang ôm chỗ khác thì 2 người đổi chỗ cho nhau.
+function luuTo_(tuyen, i, vai, k, ms, cu) {
+  tuyen = tuyen_(tuyen); ms = String(ms || ''); if (vai !== 'lx' && vai !== 'tv' || k !== 0 && k !== 1 || !/^\d*$/.test(ms)) throw new Error('Dữ liệu không đúng');
+  return khoa_(() => {
+    const t = tMau_(so_()), n = doc_(t, 3).findIndex(r => r[0] === tuyen); if (n < 0) throw new Error('Tuyến này chưa có bảng tài mẫu');
+    const m = JSON.parse(t.getRange(n + 2, 2).getDisplayValue()), o = m.to[i]; if (!o) throw new Error('Không có xe này');
+    if ((o[vai][k] || '') !== (cu || '')) throw new Error('Người khác vừa đổi chỗ này, tải lại trang để xem');
+    if (ms) m.to.forEach(x => x[vai].forEach((p, j) => { if (p === ms) x[vai][j] = cu || ''; }));
+    o[vai][k] = ms;
+    t.getRange(n + 2, 1, 1, 3).setNumberFormat('@').setValues([[tuyen, json_(m), luc_()]]);
+    return m.to;
   });
 }
 function luuCa_(ms, tuyen, ca) {
