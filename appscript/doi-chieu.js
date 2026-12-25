@@ -1,6 +1,6 @@
 // ĐỐI CHIẾU GPS3: tài xế quẹt thẻ trên thiết bị GPS mỗi khi lái, nên biết được Citybus ghi đúng người lái chưa. Chỉ đọc, chỉ báo lệch để điều độ xem lại:
 // GPS cũng có lúc sai (quên đăng xuất thẻ khi qua xe khác), nên không tự đổi công hay lịch. Tiếp viên không quẹt thẻ nên không đối chiếu được.
-// Lượt quẹt thẻ: gps = { 'biển số': [[phút đăng nhập, phút đăng xuất, 'TEN KHONG DAU', km]] }, do cong-cu/quet-the.py gửi lên (chạy trên máy Mac của anh, máy đó gọi được GPS3).
+// Lượt quẹt thẻ: gps = { 'biển số': [[phút đăng nhập, phút đăng xuất, 'TEN KHONG DAU', km]] }, máy chủ tự lấy lúc 3 giờ sáng khi đã nối GPS3 (cuối file); cong-cu/quet-the.py trên máy Mac là cách dự phòng.
 const tDc_ = s => trang_(s, 'Đối chiếu GPS3', ['Ngày', 'Kết quả', 'Lúc so']);
 const khongDau_ = s => String(s || '').replace(/[Đđ]/g, 'D').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trim();
 function khacChu_(a, b) { // số chữ cái khác nhau (thêm, bớt, đổi)
@@ -49,4 +49,43 @@ function soatLai_(thoNgay) { // thoNgay = { ngày: chuyến mới lấy }: chuy�
     if (JSON.stringify(kq.ds) !== truoc) moi[r[0]] = kq;
   });
   if (Object.keys(moi).length) luuDc_(moi);
+}
+
+// ---------- máy chủ tự lấy lượt quẹt thẻ trên GPS3 (chỉ đọc) ----------
+// Tài khoản nằm ở Thuộc tính tập lệnh (GPS_USER, GPS_PASS), điều độ nhập trên web bằng nút Nối GPS3. GPS3 từng chặn máy nước ngoài: gọi không được thì ghi GPS_LOI cho web hiện ra.
+const GPS_API_ = 'https://gps3.binhanh.vn/api/v1';
+function goiGps_(duong, than, the) {
+  let r; try { r = UrlFetchApp.fetch(GPS_API_ + duong, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: the ? { Authorization: 'Bearer ' + the } : {}, payload: JSON.stringify(than) }); } catch (e) { throw new Error('Google không gọi được GPS3'); }
+  let o = null; try { o = JSON.parse(r.getContentText()); } catch (e) { /* trang lỗi */ } return { ma: r.getResponseCode(), o: o || {} };
+}
+function vaoGps_(u, mk) {
+  const r = goiGps_('/authentication/login', { UserName: u, Password: mk, IPClient: '127.0.0.1', AppType: 0, ClientType: 1 }), d = r.o.data || {};
+  if (d['0'] !== 1 || !d['9']) throw new Error(r.ma >= 500 ? 'GPS3 đang lỗi ' + r.ma : 'GPS3 không nhận tài khoản này'); return d['9'];
+}
+const bien_ = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+function quetGps_(the, ngay, bien) { // { biển số: [[phút vào, phút ra, tên, km]] } của 1 ngày
+  const p = tt_(); let ma = JSON.parse(p.getProperty('GPS_XE') || '{}');
+  if (bien.some(b => ma[b] == null)) { // mã xe trên GPS3: phải lấy cả danh sách nên nhớ lại, xe không có thì nhớ 0
+    const tat = {}, tim = x => { if (Array.isArray(x)) x.forEach(tim); else if (x && typeof x === 'object') { if (x.id != null && x.privateCode) tat[bien_(x.privateCode)] = x.id; Object.keys(x).forEach(k => { if (x[k] && typeof x[k] === 'object') tim(x[k]); }); } };
+    tim(goiGps_('/vehicleonline/list', { getObd2: false }, the).o); if (!Object.keys(tat).length) throw new Error('GPS3 không trả danh sách xe');
+    const moi = {}; Object.keys(ma).concat(bien).forEach(b => { moi[b] = tat[b] || 0; }); ma = moi; p.setProperty('GPS_XE', JSON.stringify(ma));
+  }
+  const cua = {}; bien.forEach(b => { if (ma[b]) cua[ma[b]] = b; });
+  const r = goiGps_('/check-in-check-out-detail/page', { pageIndex: 0, pageSize: 5000, fromDate: ngay + 'T00:00:00', toDate: ngay + 'T23:59:59', vehicleIds: Object.keys(cua).map(Number), companyId: 38040, languageId: 1 }, the);
+  if ([200, 204].indexOf(r.o.statusCode) < 0) throw new Error('GPS3 trả lỗi ' + (r.o.statusCode || r.ma)); const d = r.o.data || {}, ds = Array.isArray(d) ? d : d.items || [], kq = {};
+  const phut = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/); return m ? +m[2] * 60 + +m[3] + (m[1] > ngay ? 1440 : m[1] < ngay ? -1440 : 0) : null; };
+  ds.forEach(x => { const b = cua[x.vehicleId], a = phut(x.startTime), z = phut(x.endTime); if (b && a != null && z != null) (kq[b] = kq[b] || []).push([Math.max(0, a), z, khongDau_(x.driverName), Math.round((+x.totalKm || 0) * 10) / 10]); }); return kq;
+}
+// thoNgay = { ngày: chuyến Citybus }: so từng ngày đã qua. Lỗi GPS3 không được làm hỏng việc lấy công.
+function soGpsTuDong_(thoNgay) {
+  const p = tt_(), u = p.getProperty('GPS_USER'), mk = p.getProperty('GPS_PASS'); if (!u || !mk) return null;
+  try {
+    const the = vaoGps_(u, mk), moi = {}; Object.keys(thoNgay).sort().slice(-14).forEach(d => { const tho = thoNgay[d]; if (tho.length) moi[d] = soGps_(tho, quetGps_(the, d, Object.keys(tho.reduce((o, x) => { o[x.xe] = 1; return o; }, {})))); });
+    if (Object.keys(moi).length) luuDc_(moi); p.deleteProperty('GPS_LOI'); return moi;
+  } catch (e) { p.setProperty('GPS_LOI', String(e.message || e)); console.log('GPS3: ' + e.message); return null; }
+}
+function noiGps_(u, mk) { // nối xong thì so luôn ngày hôm qua
+  u = String(u || '').trim(); mk = String(mk || ''); if (!u || !mk) throw new Error('Nhập đủ tài khoản và mật khẩu GPS3'); vaoGps_(u, mk);
+  tt_().setProperties({ GPS_USER: u, GPS_PASS: mk }); const d = congNgay_(Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), -1), ds = [], hong = [], tho = []; layNgay_(theCitybus_(), d, ds, {}, hong, tho);
+  const r = hong.length ? null : soGpsTuDong_({ [d]: tho }); if (!r) throw new Error(tt_().getProperty('GPS_LOI') || 'chưa lấy đủ chuyến Citybus'); return { ngay: d, n: r[d].n, khop: r[d].khop, khong: r[d].khong, quenThe: r[d].quenThe, lech: r[d].ds.length };
 }
