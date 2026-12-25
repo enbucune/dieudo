@@ -61,10 +61,13 @@ Tuyến 30 và 55 lấy từ chuyến chạy thật tháng 12/2026 trên Citybus
     Nên từng cặp ôm xe đổi ca lúc người ca chiều được nghỉ, sau khoảng 4–7 ngày.
   - Tuyến 55 (2 xe 3 lái) không tránh hết được: mỗi nhóm mỗi ngày có 2 người về muộn mà chỉ 1 việc đi trễ, nên ngày nào cũng ít nhất 1 người lật ca, trừ khi người đó được nghỉ.
   - Chạy liền quá 6 ngày thì web ưu tiên cho nghỉ.
+  - Sáng qua chiều không cần nghỉ ở giữa. Chiều lên sáng mới cần ngày nghỉ.
+  - **Tháng chạy mấy xe thì ngày nào cũng đủ mấy xe, và đủ người cho số xe đó.** Xe hư thì xe dự phòng vào thay. Off quá suất thì có người chạy 2 ca: người chạy sáng làm luôn ca chiều.
+    Không còn cách nào khác mới có người lật ca. Lái xe tuyến 55 không ghép 2 ca được, nên thiếu người thì 2 lái còn lại của cặp xe chạy xe mình cả ngày.
   - Giả lập cả tháng 1 so với cách cũ, mỗi người không hoặc có 3 ngày off: lật ca 157 từ 93–96 lượt còn 0–3, tuyến 30 từ 93–96 còn 0–3, 158 từ 26–27 còn 0, 55 từ 434–479 còn 246–315.
 - Cách cũ, để đối chiếu: **Chủ xe nghỉ thì người lót vào thay.** Web chọn theo thứ tự: không off, không đang chạy tuyến khác, đúng ca nếu người đó cố định ca;
   tránh người vừa chạy ca 2 chiều hôm trước vào ca 1 sáng nay; ưu tiên người ít chuyến trong tháng; chủ xe nghỉ nhiều ngày thì giữ người lót cũ.
-- **Hết người lót thì để "Thiếu"**, không tự xếp ai chạy 2 ca. Điều độ tự chọn.
+- Trước 25/12/2026, hết người lót thì web để "Thiếu". **Nay web tự xếp người chạy 2 ca cho đủ** (xem trên), điều độ đổi lại thành tăng cường nếu mượn được.
 - Đối chiếu 24/11–26/12 (máy chỉ biết dữ liệu tới hôm trước và ai nghỉ): tuyến 157 xe đúng lốt 97% ngày thường, chủ xe đúng xe đúng ca 95%;
   tuyến 158 lần lượt 100% và 98%. Số chỗ máy báo thiếu bằng đúng số lượt chạy 2 ca thật. Người lót cụ thể chỉ trùng 53% và 67%.
 

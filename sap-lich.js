@@ -172,9 +172,9 @@ const SL = (function () {
   }
 
   // Ghép người với chỗ trống, tổng "giá" nhỏ nhất (Hungary). gia[chỗ][người]; trả về chỉ số người của từng chỗ, -1 = không có.
-  function ghep(gia, soNguoi) {
+  function ghep(gia, soNguoi, bot) { // bot[i] = bớt giá khi để trống chỗ i (chỗ nào nên trống trước)
     const n = gia.length; if (!n) return [];
-    const m = soNguoi + n, X = 1e7, G = (i, j) => j < soNguoi ? gia[i][j] : 1e5;   // cột ảo: để trống chỗ i
+    const m = soNguoi + n, X = 1e7, G = (i, j) => j < soNguoi ? gia[i][j] : 1e5 - (bot ? bot[i] : 0);   // cột ảo: để trống chỗ i
     const u = Array(n + 1).fill(0), v = Array(m + 1).fill(0), p = Array(m + 1).fill(0), way = Array(m + 1).fill(0);
     for (let i = 1; i <= n; i++) {
       p[0] = i; let j0 = 0; const min = Array(m + 1).fill(Infinity), da = Array(m + 1).fill(false);
@@ -212,8 +212,9 @@ const SL = (function () {
   //   ôm xe     người ôm xe chạy xe mình là rẻ nhất; chỉ khi đã dư công quá GIA.lot ca so với người lót thì mới cho nghỉ, đưa người lót lên
   //   lật ca    về tối rồi sáng sớm đi lại: rất đắt, nghỉ càng ít giờ càng đắt
   //   đổi ca    chạy 1 ca đủ GIA.tuan ngày thì tới lượt đổi, càng trễ càng đắt. Cặp ôm xe đổi ca vào lúc người ca chiều được nghỉ nên không ai bị lật ca
+  //   nghỉ      sáng qua chiều không cần nghỉ ở giữa, nên ngày nghỉ dành cho người đang chạy chiều để hôm sau lên sáng
   //   liền ngày chạy quá GIA.lien ngày không nghỉ thì đắt dần
-  const GIA = { lot: 2.5, xeKhac: 6, nghi: 660, moiGio: 6, tuan: 4, tre: 0.5, som: 1.5, lien: 6, lienThem: 2.5, tran: 6 };
+  const GIA = { lot: 2.5, xeKhac: 6, nghi: 660, moiGio: 6, tuan: 4, tre: 0.5, treMax: 4, som: 1.5, giuSang: 1.6, haiCa: 8, lien: 6, lienThem: 2.5, tran: 6 };
   const NGHI_IT = 600;   // nghỉ dưới 10 tiếng giữa 2 ca = lật ca
   // Giờ đi sớm nhất và về muộn nhất của từng người trong 1 ngày: { mã NV: [đi, về, số chuyến] }
   function gioNguoi(mau, ngay, r) {
@@ -242,8 +243,9 @@ const SL = (function () {
       const f = (nguoi[ms] || {}).ca, w = gv.get(v); if (f && f !== v.kip) return 1e7;                    // cố định ca khác: không xếp
       let g = 50 + Math.max(-GIA.tran, Math.min(GIA.tran, ((chuyen[ms] || 0) - giua) / coCa)) * (w.n / coCa);
       if (v.om.includes(ms)) { if (mau.nhom && v.chu !== ms) g += GIA.xeKhac / 2; } else g += cua[ms] ? GIA.xeKhac : GIA.lot;
-      if (qua[ms]) g += Math.max(0, GIA.nghi - (w.di + 1440 - qua[ms][1])) / 60 * GIA.moiGio;                // lật ca
-      const d = dang[ms], k = v.cho[0][1]; if (d && !f) { if (k === d.k) { if (d.n > GIA.tuan) g += (d.n - GIA.tuan) * GIA.tre; } else if (d.n < GIA.tuan) g += (GIA.tuan - d.n) * GIA.som; }
+      if (qua[ms]) g += Math.max(0, GIA.nghi - (w.di + 1440 - qua[ms][1])) / 60 * GIA.moiGio * (!mau.nhom && qua[ms][1] - qua[ms][0] > 840 ? 1.5 : 1);   // lật ca, càng tránh nếu hôm qua chạy 2 ca
+      const d = dang[ms], k = v.cho[0][1]; if (d && !f) { if (k === d.k) { if (d.n > GIA.tuan) g += Math.min(GIA.treMax, (d.n - GIA.tuan) * GIA.tre); } else if (d.n < GIA.tuan) g += (GIA.tuan - d.n) * GIA.som; }
+      if (d && d.k === 0) g -= GIA.giuSang;                                                                 // ngày nghỉ quý: dành cho người đang chạy chiều sắp lên sáng, sáng qua chiều thì đi thẳng
       if ((lien[ms] || 0) >= GIA.lien) g += GIA.lienThem * (lien[ms] - GIA.lien + 1);
       if (choQua[v.khoa] === ms) g -= 0.6;                                                                  // đang chạy xe đó thì giữ
       return g;
@@ -252,16 +254,26 @@ const SL = (function () {
 
   // o = { mau, ngay: 'yyyy-mm-dd', truoc: { ngay, lot } | null, homQua: { lot } | null, nhanSu: [{ ms, chuc, ca }], vang: {ms: mã off},
   //       ban: {ms: tuyến khác đang chạy hôm đó}, chuyen: {ms: số chuyến trong tháng}, lien: {ms: số ngày đã chạy liền tới hôm qua},
-  //       lichSu: [các ngày trước, mới nhất trước], vong: vòng xe đã sửa tay (không có thì tự tính) }
+  //       lichSu: [các ngày trước, mới nhất trước], soXe: số xe phải chạy của tháng, duPhong: [biển số đang rảnh], vong: vòng xe đã sửa tay (không có thì tự tính) }
   function sap(o) {
     const mau = o.mau; let v = o.vong;
     if (!v) {
       const goc = o.truoc || mau.goc; v = vongCua(mau, goc);
       for (let d = congNgay(goc.ngay, 1); d <= o.ngay; d = congNgay(d, 1)) v = sangNgay(mau, v, d);
     }
+    if (!o.vong && o.soXe) v = duXe(mau, v, o.soXe, o.duPhong || []);
     v = khopBien(mau, v); if (!v) return null;
     const bd = bieuDo(mau, v[0].length + v[1].length), dem = [0, 0];
     return lap(o, { lot: bd.map(l => { const x = v[l.b][dem[l.b]++]; return { to: x.to, xe: x.xe, lx: ['', ''], tv: ['', ''] }; }) });
+  }
+  // Tháng chạy bao nhiêu xe thì ngày nào cũng đủ bấy nhiêu. Dư: bớt xe không có người ôm trước, rồi xe cuối vòng dài.
+  // Thiếu: đưa xe dự phòng vào (cho tổ đang không có xe trước), hết xe dự phòng thì xe của chính tổ đó; không còn xe nào thì để trống biển số, người vẫn xếp đủ.
+  function duXe(mau, vong, n, duPhong) {
+    const v = vong.map(x => x.slice()), tong = () => v[0].length + v[1].length; if (!bieuDo(mau, n)) return v;
+    while (tong() > n) { let b = v[0].length >= v[1].length ? 0 : 1, i = v[b].map(x => x.to).lastIndexOf(-1); if (i < 0 && v[1 - b].some(x => x.to < 0)) { b = 1 - b; i = v[b].map(x => x.to).lastIndexOf(-1); } v[b].splice(i < 0 ? v[b].length - 1 : i, 1); }
+    const co = new Set(v.flat().map(x => x.xe)), ranh = mau.to.map((_, i) => i).filter(i => !v.flat().some(x => x.to === i)), cuaTo = new Set(mau.to.map(x => x.xe)), dp = duPhong.filter(x => !co.has(x)).sort((a, b) => cuaTo.has(a) - cuaTo.has(b));
+    while (tong() < n) { const to = ranh.length ? ranh.shift() : -1, xe = dp.shift() || ''; v[v[1].length && v[1].length < v[0].length ? 1 : 0].push({ to, xe }); }
+    return v;
   }
   const diDuoc = (o, nguoi, ms, r) => ms && nguoi[ms] && nguoi[ms].chuc === CHUC[r] && nguoi[ms].ca !== 'X' && !o.vang[ms] && !(o.ban || {})[ms];
   // Lấp các chỗ đang trống bằng người chưa có việc, không đụng chỗ đã có người. Người tăng cường (tc) không tự lấy, để điều độ quyết.
@@ -270,8 +282,15 @@ const SL = (function () {
     VAI.forEach(r => {
       const nay = caTrongNgay(ngay, r), trong = viec(mau, ngay, r, o.ngay, ms => (nguoi[ms] || {}).ca || '').filter(v => v.cho.every(([i, k]) => !lot[i][r][k])); if (!trong.length) return;
       const lo = o.nhanSu.filter(p => !p.tc && diDuoc(o, nguoi, p.ms, r) && !nay[p.ms] && !(o.omKhac || {})[p.ms]);   // người ôm xe tuyến khác: không tự lấy
-      const gia = lapGia(o, ngay, r, trong), kq = ghep(trong.map(v => lo.map(p => gia(v, p.ms))), lo.length);
+      const gia = lapGia(o, ngay, r, trong), kq = ghep(trong.map(v => lo.map(p => gia(v, p.ms))), lo.length, trong.map(v => v.kip === 'G' ? 70 : v.kip === 'C' ? 60 : 0));   // thiếu người thì để trống ca gãy, ca chiều trước: người chạy sáng làm luôn tới chiều được, còn ca sáng trống thì phải bắt người vừa về tối đi
       kq.forEach((j, x) => { if (j >= 0) trong[x].cho.forEach(([i, k]) => { lot[i][r][k] = lo[j].ms; }); });
+      // Xe vẫn phải chạy đủ nên hết người rảnh thì có người chạy 2 ca: ít chuyến trước, không trùng giờ, không lấy người đã phải lật ca sáng nay
+      const con = trong.filter((_, x) => kq[x] < 0); if (!con.length) return;
+      const caCua = ms => (nguoi[ms] || {}).ca || '', vs = viec(mau, ngay, r, o.ngay, caCua), bd = khung(mau, ngay), qua = gioNguoi(mau, o.homQua, r), lam = {}, met = (ms, v) => qua[ms] && gioViec(bd, r, v).di + 1440 - qua[ms][1] < NGHI_IT;
+      vs.forEach(v => { const p = lot[v.cho[0][0]][r][v.cho[0][1]]; if (p) (lam[p] = lam[p] || []).push(v); });
+      const co = o.nhanSu.filter(p => !p.tc && diDuoc(o, nguoi, p.ms, r) && !caCua(p.ms) && lam[p.ms] && lam[p.ms].length === 1 && !met(p.ms, lam[p.ms][0])), gia2 = lapGia(o, ngay, r, con);
+      const k2 = ghep(con.map(v => co.map(p => deGio(mau, lot, bd, r, v, lam[p.ms][0]) || met(p.ms, v) ? 1e7 : gia2(v, p.ms) + GIA.haiCa)), co.length);
+      k2.forEach((j, x) => { if (j >= 0) con[x].cho.forEach(([i, k]) => { lot[i][r][k] = co[j].ms; }); else if (con[x].kip === 'G') con[x].cho.forEach(([i, k]) => { lot[i][r][k] = lot[i][r][1 - k]; }); });   // ca gãy không có người: 2 lái còn lại của cặp xe chạy xe mình cả ngày
     });
     return ngay;
   }
@@ -301,7 +320,7 @@ const SL = (function () {
       du[r] = o.nhanSu.filter(p => p.chuc === CHUC[r] && p.ca !== 'X' && !p.tc && !nay[p.ms] && !o.vang[p.ms] && !(o.ban || {})[p.ms] && !(o.omKhac || {})[p.ms]).map(p => p.ms);
     });
     Object.values(ngay.sua || {}).forEach(e => VAI.forEach(r => { const p = e[r]; if (p === '') dem.thieu[r]++; else if (p && o.vang[p] && !dem.vang.includes(p)) dem.vang.push(p); else if (p && (o.ban || {})[p] && !dem.ban.includes(p)) dem.ban.push(p); }));
-    const xe = {}; ngay.lot.forEach(l => { if (l.xe) xe[l.xe] = (xe[l.xe] || 0) + 1; }); dem.trungXe = Object.keys(xe).filter(x => xe[x] > 1); dem.thieuXe = (ngay.cx || []).filter(c => c[2] < 0).length; dem.gapXe = o.mau.chay ? 0 : quayGap(o.mau, bd); dem.cham = chamGio(o.mau, ngay);
+    const xe = {}; ngay.lot.forEach(l => { if (l.xe) xe[l.xe] = (xe[l.xe] || 0) + 1; }); dem.trungXe = Object.keys(xe).filter(x => xe[x] > 1); dem.thieuXe = (ngay.cx || []).filter(c => c[2] < 0).length; dem.trongXe = ngay.lot.filter(l => !xeCuoi(l)).length; dem.soXe = ngay.lot.filter(l => l.rut == null).length; dem.gapXe = o.mau.chay ? 0 : quayGap(o.mau, bd); dem.cham = chamGio(o.mau, ngay);
     return { o: oLoi, du, dem };
   }
 
