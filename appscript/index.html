@@ -50,7 +50,6 @@ thead th { position:sticky; top:0; z-index:2; background:var(--the); font-weight
 td.o { cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:12px; font-weight:600; touch-action:manipulation; }
 td.o:hover { background:var(--timnhat); }
 td.NT { background:var(--nt); color:var(--ntc); } td.P { background:var(--p); color:var(--pc); } td.K { background:var(--khac); color:var(--khacc); } td.DT { background:var(--timnhat); color:var(--tim); }
-td.cho { opacity:.55; }
 th.qua { background:var(--donhat) !important; color:var(--do); }
 .ds td { height:38px; }
 .ds input { width:100%; min-width:130px; padding:4px 8px; }
@@ -78,7 +77,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
   <div class="hang">
     <span class="nhom" id="man"><button data-v="off">Đăng ký off</button><button data-v="ns">Nhân sự</button></span>
     <span class="hang" id="tuyen"></span>
-    <span class="hang day"><a id="link" target="_blank" rel="noopener" hidden>Mở Sheet</a><button id="nap">Nạp Excel</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
+    <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><a id="link" target="_blank" rel="noopener" hidden>Mở Sheet</a><button id="nap">Nạp Excel</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
   </div>
   <div class="hang" id="thanh" hidden>
     <span class="nhom" id="chuc"><button data-v="LX">Lái xe</button><button data-v="TV">Tiếp viên</button></span>
@@ -100,7 +99,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const goi = (ham, ...a) => new Promise((ok, loi) => google.script.run.withSuccessHandler(ok).withFailureHandler(loi)[ham](...a));
 const TEN_MA = { NT: 'Nghỉ tuần', P: 'Phép tháng', 'Ô': 'Ốm BHXH', O: 'Vô kỷ luật', Ro: 'Không lương', 'ĐT': 'Đào tạo' };
-const SO_NT = 4, SO_P = 1;                       // mỗi tháng: 4 lần bấm đầu là NT, lần thứ 5 là P, sau đó là Ro
+const SO_NT = 4, SO_P = 1;                       // ngày nghỉ trong tháng: 4 ngày đầu NT, ngày thứ 5 P, sau đó Ro
 const NGHI = ['NT', 'P', 'Ô', 'O', 'Ro'];        // mã tính vào số ngày off của từng người
 const VANG = [...NGHI, 'ĐT'];                    // không chạy được hôm đó: người đi đào tạo cũng chiếm 1 suất trong ngày
 const nay = new Date(), hai = n => String(n).padStart(2, '0');
@@ -146,7 +145,7 @@ function veDong(tr) {
   const ms = tr.dataset.ms, o = offCua(ms);
   for (const td of tr.querySelectorAll('td.o')) {
     const m = o[td.dataset.d] || '';
-    td.className = 'o' + td.dataset.l + (m ? { NT: ' NT', P: ' P', 'ĐT': ' DT' }[m] || ' K' : '') + (dangGui.has(ms + '|' + td.dataset.d) ? ' cho' : '');
+    td.className = 'o' + td.dataset.l + (m ? { NT: ' NT', P: ' P', 'ĐT': ' DT' }[m] || ' K' : '');
     td.textContent = m; td.title = m ? TEN_MA[m] || m : '';
   }
   tr.querySelector('.dem').textContent = `NT ${dem(ms, 'NT')} · P ${dem(ms, 'P')}` + ['Ro', 'Ô', 'O', 'ĐT'].map(m => dem(ms, m) ? ` · ${m} ${dem(ms, m)}` : '').join('');
@@ -170,35 +169,31 @@ function veDs() {
 }
 
 // ---------- bấm ô off ----------
-const dangGui = new Set();
-function maKeTiep(ms) { return dem(ms, 'NT') < SO_NT ? 'NT' : dem(ms, 'P') < SO_P ? 'P' : 'Ro'; }
-async function dat(td, ma) {
-  const tr = td.closest('tr'), ms = tr.dataset.ms, d = td.dataset.d, k = ms + '|' + d, thang = S.thang, off = S.off;
-  if (dangGui.has(k)) return;
-  const cu = offCua(ms)[d] || '', p = S.nhanSu.find(x => x.ms === ms);
-  if (cu === ma) return;
-  const gan = m => { const o = off[ms] = off[ms] || {}; if (m) o[d] = m; else delete o[d]; if (S.off === off && tr.isConnected) { veDong(tr); veTong(); } };
-  dangGui.add(k); gan(ma);
-  const s = suatOff(), c = soOff(+d);
-  const tin = [];
-  if (ma === 'Ro') tin.push(`${p.ten}: ngày ${d} ghi Ro (không lương).`);
-  if (!ma && dem(ms, 'Ro') && maKeTiep(ms) !== 'Ro') tin.push(`${p.ten} còn lượt ${maKeTiep(ms)} mà vẫn có ô Ro. Bấm ô Ro 2 lần để đổi.`);
-  if (VANG.includes(ma) && s != null && c > s) tin.push(`Ngày ${d} vắng ${c}/${s} người: phải có ${c - s} người chạy 2 ca hoặc bớt xe.`);
+// NT, P, Ro tự xếp theo ngày trong tháng (giống xep_ ở máy chủ); thêm hay xoá 1 ngày thì cả dòng xếp lại.
+const TU_XEP = ['NT', 'P', 'Ro'], loai = m => TU_XEP.includes(m) ? 'OFF' : m || '';
+function xep(o) { let n = 0; for (let d = 1; d <= 31; d++) if (TU_XEP.includes(o[d])) o[d] = ++n <= SO_NT ? 'NT' : n <= SO_NT + SO_P ? 'P' : 'Ro'; }
+const hang = {}; let dangLuu = 0;                // mỗi người 1 hàng chờ, gửi lần lượt đúng thứ tự bấm
+function dat(td, moi) {
+  const ms = td.closest('tr').dataset.ms, d = td.dataset.d, thang = S.thang, off = S.off, o = off[ms] = off[ms] || {};
+  const cu = loai(o[d]), p = S.nhanSu.find(x => x.ms === ms), ro = dem(ms, 'Ro');
+  if (cu === moi) return;
+  const hien = () => { const tr = [...$('khung').querySelectorAll('.luoi tbody tr')].find(x => x.dataset.ms === ms); if (S.off === off && tr) { veDong(tr); veTong(); } };
+  const gan = l => { if (l) o[d] = l === 'OFF' ? 'NT' : l; else delete o[d]; xep(o); hien(); };
+  gan(moi);
+  const s = suatOff(), c = soOff(+d), tin = [];
+  if (dem(ms, 'Ro') > ro) tin.push(`${p.ten} nghỉ quá ${SO_NT + SO_P} ngày: ${dem(ms, 'Ro')} ngày Ro (không lương).`);
+  if (moi && s != null && c > s) tin.push(`Ngày ${d} vắng ${c}/${s} người: phải có ${c - s} người chạy 2 ca hoặc bớt xe.`);
   if (tin.length) bao(tin.join(' '));
-  try {
-    const r = await goi('tickOff', thang, ms, p.ten, +d, ma, cu);
-    dangGui.delete(k); gan(r.ma);
-    if (!r.ok) bao(`Ô này vừa được sửa ở máy khác, giờ là ${r.ma || 'trống'}.`);
-  } catch (e) { dangGui.delete(k); gan(cu); loi(e); }
+  $('luu').hidden = !++dangLuu;
+  const viec = hang[ms] = (hang[ms] || Promise.resolve()).then(() => goi('tickOff', thang, ms, p.ten, +d, moi, cu)).then(r => {
+    if (hang[ms] === viec) { for (const k in o) delete o[k]; Object.assign(o, r.off); hien(); }
+    if (!r.ok) bao(`Ngày ${d} của ${p.ten} vừa được sửa ở máy khác, giờ là ${r.ma || 'trống'}.`);
+  }).catch(e => { gan(cu); loi(e); }).then(() => { $('luu').hidden = !--dangLuu; });
 }
-function bam(td) {
-  const ms = td.closest('tr').dataset.ms;
-  if (offCua(ms)[td.dataset.d]) return dat(td, '');
-  dat(td, maKeTiep(ms));
-}
+function bam(td) { dat(td, td.textContent ? '' : 'OFF'); }
 function moChon(td) {
   const ms = td.closest('tr').dataset.ms, p = S.nhanSu.find(x => x.ms === ms), c = $('chon'), r = td.getBoundingClientRect();
-  c.innerHTML = `<p>${esc(p.ten + ', ngày ' + td.dataset.d)}</p><div>` + VANG.map(m => `<button data-m="${m}"><b>${m}</b> ${TEN_MA[m]}</button>`).join('') + '<button data-m="">Xoá ô</button></div>';
+  c.innerHTML = `<p>${esc(p.ten + ', ngày ' + td.dataset.d)}</p><div><button data-m="OFF"><b>Off</b> NT, P, Ro</button>` + VANG.filter(m => !TU_XEP.includes(m)).map(m => `<button data-m="${m}"><b>${m}</b> ${TEN_MA[m]}</button>`).join('') + '<button data-m="">Xoá ô</button></div>';
   c.hidden = false;
   c.style.left = Math.max(8, Math.min(r.left, innerWidth - c.offsetWidth - 8)) + 'px';
   c.style.top = (r.bottom + c.offsetHeight + 8 > innerHeight ? Math.max(8, r.top - c.offsetHeight - 4) : r.bottom + 4) + 'px';
@@ -243,11 +238,11 @@ $('soxe').onchange = async e => {
 const doiThang = n => { const d = new Date(+S.thang.slice(0, 4), +S.thang.slice(5) - 1 + n, 1); tai(d.getFullYear() + '-' + hai(d.getMonth() + 1)); };
 $('truoc').onclick = () => doiThang(-1); $('sau').onclick = () => doiThang(1);
 $('thang').onclick = () => tai(nay.getFullYear() + '-' + hai(nay.getMonth() + 1));
-let luot = 0;
+let luot = 0; const xepLai = n => `${n} ô đổi mã cho đúng thứ tự NT, P, Ro.`;
 function nhan(r) { S.thang = r.thang; S.nhanSu = r.nhanSu; S.off = r.off; S.xe = r.xe; $('link').href = r.link; $('link').hidden = false; ve(); }
 async function tai(thang) {
   const l = ++luot; $('khung').style.opacity = .5;
-  try { const r = await goi('tai', thang); if (l === luot) nhan(r); }
+  try { await Promise.all(Object.values(hang)); const r = await goi('tai', thang); if (l === luot) { nhan(r); if (r.doi) bao(xepLai(r.doi)); } }
   catch (e) { loi(e); if (!S.nhanSu.length) $('khung').innerHTML = '<div class="trong">Không tải được dữ liệu. Tải lại trang để thử lại.</div>'; }
   finally { if (l === luot) $('khung').style.opacity = ''; }
 }
@@ -379,7 +374,7 @@ $('file').onchange = async e => {
   const dong = [...new Set(kq.nhanSu.map(p => p.tuyen))].map(t => { const c = r => new Set(kq.nhanSu.filter(p => p.tuyen === t && p.chuc === r).map(p => p.ms)).size; return `<li>Tuyến ${esc(t)}: ${c('LX')} lái xe, ${c('TV')} tiếp viên${kq.xe[t] ? ', ' + kq.xe[t] + ' xe' : ''}</li>`; });
   hoi('Lưu danh sách này?', '<ul>' + dong.join('') + (soO ? `<li>${soO} ô off đã ghi trong file</li>` : '') + hong.map(h => `<li>Bỏ qua ${esc(h)}</li>`).join('') + '</ul>Ô off đã có trên web được giữ nguyên.', 'Lưu', async () => {
     const r = await goi('nhap', kq, S.thang); nhan(r);
-    bao(r.lech.length ? `Đã lưu. ${r.lech.length} ô khác với file, giữ theo web: ` + r.lech.slice(0, 3).join(', ') : 'Đã lưu.');
+    bao(r.lech.length ? `Đã lưu. ${r.lech.length} ô khác với file, giữ theo web: ` + r.lech.slice(0, 3).join(', ') : 'Đã lưu.' + (r.doi ? ' ' + xepLai(r.doi) : ''));
   });
 };
 tai(S.thang);

@@ -4,6 +4,13 @@
 const COT_NS = ['Mã NV', 'Tên', 'Chức', 'Tuyến', 'SĐT', 'Đầu tài', 'Chi nhánh'];
 const MA_OFF = ['NT', 'P', 'Ô', 'O', 'Ro', 'ĐT'];
 
+// NT, P, Ro không chọn tay: đếm ngày nghỉ trong tháng từ đầu tháng, 4 ngày đầu NT, ngày thứ 5 P, từ ngày thứ 6 Ro.
+// Thêm hay xoá 1 ngày thì cả dòng xếp lại. Ô, O, ĐT không nằm trong thứ tự này.
+const laOff_ = m => m === 'NT' || m === 'P' || m === 'Ro';
+const loai_ = m => laOff_(m) ? 'OFF' : m || '';
+function xep_(r) { let n = 0; return r.map((m, i) => i < 2 || !laOff_(m) ? m : ++n <= 4 ? 'NT' : n === 5 ? 'P' : 'Ro'); }
+const ngayCua_ = r => { const o = {}; for (let d = 1; d <= 31; d++) if (r[d + 1]) o[d] = r[d + 1]; return o; };
+
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index').setTitle('Điều độ')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
@@ -50,14 +57,13 @@ function tOff_(s, thang) {
 }
 
 function docHet_(s, thang) {
-  const off = {}, xe = {};
-  doc_(tOff_(s, thang), 33).forEach(r => {
-    const o = {}; for (let d = 1; d <= 31; d++) if (r[d + 1]) o[d] = r[d + 1];
-    if (r[0]) off[r[0]] = o;
-  });
+  const off = {}, xe = {}, t = tOff_(s, thang), cu = doc_(t, 33).filter(r => r[0]), moi = cu.map(xep_);
+  const doi = moi.reduce((a, r, i) => a + r.filter((m, c) => m !== cu[i][c]).length, 0);
+  if (doi) ghi_(t, moi, 33);
+  moi.forEach(r => { off[r[0]] = ngayCua_(r); });
   doc_(tXe_(s), 2).forEach(r => { if (r[0] && r[1] !== '') xe[r[0]] = +r[1]; });
   return {
-    thang: thang, off: off, xe: xe, link: s.getUrl(),
+    thang: thang, off: off, xe: xe, link: s.getUrl(), doi: doi,
     nhanSu: doc_(tNs_(s), 7).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6] }))
   };
 }
@@ -65,23 +71,21 @@ function docHet_(s, thang) {
 // ---------- web gọi ----------
 function tai(thang) { return khoa_(() => docHet_(so_(), thang)); }
 
-// Đổi 1 ô. "cu" = mã web đang thấy; nếu trên Sheet đã khác (người khác vừa sửa) thì không ghi đè, trả mã thật về.
-function tickOff(thang, ms, ten, ngay, ma, cu) {
-  ngay = +ngay; ms = String(ms);
+// Đổi 1 ô rồi xếp lại cả dòng. loai: 'OFF' | 'Ô' | 'O' | 'ĐT' | '' (xoá). "cu" = loại web đang thấy ở ô đó;
+// nếu trên Sheet đã khác (máy khác vừa sửa) thì không ghi đè, chỉ trả dòng thật về.
+function tickOff(thang, ms, ten, ngay, loai, cu) {
+  ngay = +ngay; ms = String(ms); loai = loai_(loai);
   if (!(ngay >= 1 && ngay <= new Date(+thang.slice(0, 4), +thang.slice(5), 0).getDate())) throw new Error('Ngày không đúng');
-  if (ma && MA_OFF.indexOf(ma) < 0) throw new Error('Mã không đúng: ' + ma);
+  if (loai && loai !== 'OFF' && MA_OFF.indexOf(loai) < 0) throw new Error('Mã không đúng: ' + loai);
   return khoa_(() => {
-    const t = tOff_(so_(), thang), i = doc_(t, 1).findIndex(r => r[0] === ms);
-    if (i < 0) {
-      if (cu) return { ok: false, ma: '' };
-      const r = [ms, ten].concat(Array(31).fill('')); r[ngay + 1] = ma;
-      if (ma) ghi_(t, doc_(t, 33).concat([r]), 33);
-      return { ok: true, ma: ma };
+    const t = tOff_(so_(), thang), d = doc_(t, 33), i = d.findIndex(r => r[0] === ms);
+    let r = i < 0 ? [ms, ten].concat(Array(31).fill('')) : d[i];
+    const ok = loai_(r[ngay + 1]) === loai_(cu);
+    if (ok) {
+      r[ngay + 1] = loai === 'OFF' ? 'NT' : loai; r = xep_(r);
+      if (i < 0) ghi_(t, d.concat([r]), 33); else t.getRange(i + 2, 1, 1, 33).setNumberFormat('@').setValues([r]);
     }
-    const o = t.getRange(i + 2, ngay + 2), that = o.getDisplayValue();
-    if (that !== (cu || '')) return { ok: false, ma: that };
-    o.setNumberFormat('@').setValue(ma);
-    return { ok: true, ma: ma };
+    return { ok: ok, ma: r[ngay + 1], off: ngayCua_(r) };
   });
 }
 
