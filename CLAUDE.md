@@ -78,7 +78,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   Kéo tên từ bảng này hoặc chọn trong hộp chọn người; người đang off thì hỏi lại (`hoiOff`), đồng ý mới bỏ ngày off và xếp vào.
 - **Đối chiếu GPS3** (anh yêu cầu 26/12/2026, vì Citybus có thể quên chỉnh hoặc chỉnh nhầm): tài xế quẹt thẻ trên GPS3 mỗi lần lái. `cong-cu/quet-the.py` (máy Mac) lấy lượt quẹt thẻ gửi lên, `appscript/doi-chieu.js` so với người lái
   trên Citybus rồi lưu trang "Đối chiếu GPS3". Chỉ báo lệch, **không tự đổi** công hay lịch vì GPS cũng có lúc sai (quên đăng xuất thẻ). Sửa trên Citybus xong thì tự mất; bấm "Đã xem" thì hết nhắc. Tiếp viên không quẹt thẻ nên không so được.
-  Tên GPS3 không dấu và có khi sai 1 chữ cái: `cungNguoi_` coi là cùng người nếu tên đó không phải của ai khác. Đo 10–25/12: 9.390 chuyến, khớp 9.300, 63 chuyến không quẹt thẻ, 27 chuyến sai người.
+  Tên GPS3 không dấu và có khi sai 1 chữ cái: `cungNguoi_` coi là cùng người nếu tên đó không phải của ai khác. So theo **Lịch chạy** (`schedule.start_time`, `finish_time`), không theo giờ bấm đi, về (anh dặn).
+  Người Citybus ghi mà quẹt thẻ ngay sau đó trên chính xe ấy thì là người trước quên rút thẻ, Citybus vẫn đúng, không báo. Có chỗ Citybus sai thì **báo lại anh** (anh dặn 26/12/2026).
+- Citybus giữ 2 dòng cùng lịch chạy khi đề xuất mất chuyến rồi ghi lại: `boTrung_` (và `bo_trung` trong lay-cong.py) bỏ dòng `PROPOSE_LOST_TRIP`, nếu không công bị đếm 2 lần.
 - **Ngày nghỉ**: ô có dấu "–" ở màn Đăng ký off là ngày web đang cho nghỉ sẵn. Nút "Tự xếp ngày nghỉ" (`chonNghi`, `offNhieu_`) ghi NT cho đủ 4 ngày/người từ các ngày đó, có xem trước rồi mới ghi.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55

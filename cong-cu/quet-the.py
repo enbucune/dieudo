@@ -43,7 +43,7 @@ def main():
     while tu <= den:
         bs = {bien((t.get('vehicle') or {}).get('plate')) for r in lc.TUYEN for t in lc.chuyen(r, tu)} - {''}
         xe = {b: moi[b] for b in bs if b in moi}; q = quet(c, xe, tu); r = lc.goi('luuGps', tu.isoformat(), q, the=the)
-        print(f"{tu}: {len(xe)} xe, {sum(map(len, q.values()))} lượt quẹt | {r['n']} chuyến, khớp {r['khop']}, không quẹt thẻ {r['khong']}, cần xem {r['lech']} chỗ", flush=True)
+        print(f"{tu}: {len(xe)} xe, {sum(map(len, q.values()))} lượt quẹt | {r['n']} chuyến, khớp {r['khop']}, không quẹt thẻ {r['khong']}, quên rút thẻ {r['quenThe']}, Citybus sai {r['lech']} chỗ", flush=True)
         tu += datetime.timedelta(1)
 
 

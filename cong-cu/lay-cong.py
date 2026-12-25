@@ -27,8 +27,16 @@ def chuyen(tuyen, ngay):
     return d if isinstance(d, list) else d['items']
 
 
+def bo_trung(ds):  # đề xuất mất chuyến rồi ghi lại chuyến mới thì Citybus giữ 2 dòng cùng lịch chạy (cùng chiều, hoặc cùng xe): chỉ lấy dòng đã chạy
+    h = lambda t: (t.get('schedule') or {}).get('start_time')
+    k = lambda t: {('chiều', (t.get('line') or {}).get('id'), h(t)), ('xe', (t.get('vehicle') or {}).get('plate'), h(t))}
+    co = set().union(*(k(t) for t in ds if t.get('status') in ('FINISHED', 'IN_PROGRESS')))
+    return [t for t in ds if t.get('status') != 'PROPOSE_LOST_TRIP' or not k(t) & co]
+
+
 def dem(ds, ten):
     c = collections.Counter()
+    ds = bo_trung(ds)
     for t in ds:
         if t.get('status') in CHAY:
             for vai in ('driver', 'conductor'):

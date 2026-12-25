@@ -42,6 +42,8 @@ function gioCong_(ds, ngay, gio) {
   });
   return gio;
 }
+// Đề xuất mất chuyến rồi ghi lại chuyến mới thì Citybus giữ cả 2 dòng cùng lịch chạy (cùng chiều, hoặc cùng xe): chỉ lấy dòng đã chạy, không thì công bị đếm 2 lần
+const boTrung_ = ds => { const k = t => [(t.line || {}).id, (t.vehicle || {}).plate].map((x, i) => i + '|' + x + '|' + (t.schedule || {}).start_time), co = {}; ds.forEach(t => { if (t.status === 'FINISHED' || t.status === 'IN_PROGRESS') k(t).forEach(x => { co[x] = 1; }); }); return ds.filter(t => t.status !== 'PROPOSE_LOST_TRIP' || !k(t).some(x => co[x])); };
 const laMat_ = p => String(p.full_name || '').normalize('NFC').toLowerCase().indexOf('mất chuy') >= 0;
 function demCong_(ds, ten) { // ten: gom tên người chạy. 1 chuyến tính cho lái xe và tiếp viên, bỏ người ảo "Mất Chuyến"
   const c = {};
@@ -71,8 +73,9 @@ function layNgay_(the, d, ds, ten, hong, tho) { // tho: gom từng chuyến đ�
   let kq = null; for (let lan = 0; lan < 2 && !kq; lan++) try { if (lan) Utilities.sleep(3000); kq = UrlFetchApp.fetchAll(hoi); if (!lan && kq.some(r => r.getResponseCode() >= 500)) kq = null; } catch (e) { /* đứt mạng: thử lại 1 lần */ }
   tuyen.forEach((t, i) => { // tuyến nào lấy không đủ thì để nguyên số cũ
     let x = null; try { if (kq[i].getResponseCode() === 200) x = JSON.parse(kq[i].getContentText()).data; } catch (e) { x = null; }
-    const items = Array.isArray(x) ? x : x && x.items; if (!Array.isArray(items) || !Array.isArray(x) && x.total > items.length) { hong.push('tuyến ' + t + ' ngày ' + d); return; }
-    if (tho) items.forEach(x => { const h = String((x.schedule || {}).start_time || '').match(/^(\d\d):(\d\d)/), xe = String((x.vehicle || {}).plate || '').replace(/[^0-9A-Z]/g, ''), p = x.driver || {}, ph = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/); return m ? +m[2] * 60 + +m[3] + (m[1] > d ? 1440 : 0) : null; }; if (h && xe) tho.push({ t: t, p: +h[1] * 60 + +h[2], xe: xe, ms: laMat_(p) ? '' : String(p.employee_id || ''), ten: laMat_(p) ? '' : chu_(p.full_name), st: x.status, di: ph(x.checkin_at), ve: ph(x.return_time || x.checkout_at) }); });
+    let items = Array.isArray(x) ? x : x && x.items; if (!Array.isArray(items) || !Array.isArray(x) && x.total > items.length) { hong.push('tuyến ' + t + ' ngày ' + d); return; }
+    items = boTrung_(items);
+    if (tho) items.forEach(x => { const ph = s => { const m = String(s || '').match(/^(\d\d):(\d\d)/); return m ? +m[1] * 60 + +m[2] : null; }, l = x.schedule || {}, h = ph(l.start_time), q = ph(l.finish_time), xe = String((x.vehicle || {}).plate || '').replace(/[^0-9A-Z]/g, ''), p = x.driver || {}; if (h != null && xe) tho.push({ t: t, p: h, q: q == null ? h + 50 : q < h ? q + 1440 : q, xe: xe, ms: laMat_(p) ? '' : String(p.employee_id || ''), ten: laMat_(p) ? '' : chu_(p.full_name), st: x.status }); });
     const c = demCong_(items, ten), g = gioCong_(items, d, {}), p = phanCong_(items, d); if (Object.keys(g).length) ds.push({ ngay: d, tuyen: t, c: c, g: g, p: p });
   });
 }

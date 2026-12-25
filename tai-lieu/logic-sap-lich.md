@@ -53,8 +53,10 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 
 ## Đối chiếu GPS3 với Citybus
 - Tài xế quẹt thẻ trên GPS3 mỗi lần lái, nên so được người lái thật với người ghi trên Citybus.
-- Web báo 2 loại: **người lái khác nhau**, và **xe có chạy mà Citybus chưa ghi**.
-- Web chỉ báo, không tự đổi, vì GPS3 cũng có lúc sai do tài xế quên đăng xuất thẻ. Điều độ xem lại, sửa trên Citybus thì chỗ đó tự mất.
+- So theo cột **Lịch chạy** trên Citybus, không theo giờ bấm đi, về.
+- Web báo 2 loại: **ghi sai người lái**, và **xe có chạy mà Citybus để mất chuyến**.
+- Người trước quên rút thẻ khi giao ca thì Citybus vẫn đúng, web không báo.
+- Web chỉ báo, không tự đổi trên Citybus. Điều độ xem lại, sửa trên Citybus thì chỗ đó tự mất.
 - Tiếp viên không quẹt thẻ nên không đối chiếu được.
 
 ## Khi có người báo bận gấp
