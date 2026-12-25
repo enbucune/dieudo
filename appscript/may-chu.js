@@ -122,6 +122,23 @@ function datXe_(s, tuyen, so) {
 }
 function luuXe(tuyen, so) { return khoa_(() => { datXe_(so_(), tuyen, so); return true; }); }
 
+// Thêm 1 người vào 1 tuyến. Mã NV đã là của người khác thì không cho, vì off và công đi theo mã.
+function themNguoi(p) {
+  const r = [p.ms, p.ten, p.chuc, p.tuyen, p.sdt, p.dau, p.cn].map(v => String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, ' ').trim());
+  if (!/^\d{3,}$/.test(r[0])) throw new Error('Mã NV phải là số');
+  if (!r[1]) throw new Error('Chưa có tên');
+  if (r[2] !== 'LX' && r[2] !== 'TV') throw new Error('Chưa chọn lái xe hay tiếp viên');
+  if (!/^\d{1,3}[A-Za-z]?$/.test(r[3])) throw new Error('Tuyến không đúng');
+  if (!/^0\d{9}$/.test(r[4])) throw new Error('SĐT phải đủ 10 số, bắt đầu bằng 0');
+  return khoa_(() => {
+    const t = tNs_(so_()), d = doc_(t, 7).filter(x => x[0]), cung = d.filter(x => x[0] === r[0]);
+    const khac = cung.find(x => x[1].toLowerCase() !== r[1].toLowerCase());
+    if (khac) throw new Error('Mã ' + r[0] + ' đang là ' + khac[1] + ' (tuyến ' + khac[3] + ')');
+    if (cung.some(x => x[3] === r[3])) throw new Error(r[1] + ' đã có trong tuyến ' + r[3]);
+    ghi_(t, d.concat([r]), 7);
+    return { ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6] };
+  });
+}
 // Bỏ người khỏi 1 tuyến. Off đã đăng ký vẫn giữ (người đó có thể còn ở tuyến khác).
 function boNguoi(ms, tuyen) {
   return khoa_(() => {

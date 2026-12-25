@@ -53,6 +53,11 @@ td.NT { background:var(--nt); color:var(--ntc); } td.P { background:var(--p); co
 td.cho { opacity:.55; }
 th.qua { background:var(--donhat) !important; color:var(--do); }
 .ds td { height:38px; }
+button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:var(--do); }
+#hop form { display:grid; grid-template-columns:auto 1fr; gap:10px 12px; align-items:center; }
+#hop form input, #hop form select { width:100%; }
+#hop form .rong { grid-column:1 / -1; }
+#hop form .sai { color:var(--do); min-height:20px; font-size:13px; }
 .trong { padding:48px 20px; text-align:center; color:var(--mo); }
 .trong button { margin-top:14px; }
 #chon { position:fixed; z-index:20; background:var(--the); border:1px solid var(--vien); border-radius:12px; padding:10px; box-shadow:0 8px 30px #0003; width:246px; }
@@ -81,6 +86,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
     <span class="mo" id="suat"></span>
     <select id="sap" class="day" aria-label="Sắp xếp"><option value="">Theo danh sách</option><option value="it">Off ít nhất trước</option><option value="nhieu">Off nhiều nhất trước</option></select>
     <input id="tim" class="day" type="search" placeholder="Tìm tên, mã NV, SĐT" hidden>
+    <button class="chinh" id="them" hidden>+ Thêm người</button>
   </div>
 </header>
 <main id="khung"><div class="trong">Đang tải…</div></main>
@@ -114,10 +120,10 @@ function ve() {
   for (const [k, v] of [['man', S.man], ['chuc', S.chuc]]) for (const b of $(k).children) b.classList.toggle('on', b.dataset.v === v);
   $('thanh').hidden = !ds.length;
   const off = S.man === 'off';
-  $('bothang').hidden = $('boxe').hidden = $('suat').hidden = $('sap').hidden = !off; $('tim').hidden = off;
+  $('bothang').hidden = $('boxe').hidden = $('suat').hidden = $('sap').hidden = !off; $('tim').hidden = $('them').hidden = off;
   $('thang').textContent = 'Tháng ' + +S.thang.slice(5) + '/' + S.thang.slice(0, 4);
   if (document.activeElement !== $('soxe')) $('soxe').value = S.xe[S.tuyen] == null ? '' : S.xe[S.tuyen];
-  if (!ds.length) { $('khung').innerHTML = '<div class="trong">Chưa có nhân sự.<br>Nạp file bảng công hoặc bảng tài để lấy danh sách.<br><button class="chinh" id="nap2">Nạp Excel</button></div>'; $('nap2').onclick = () => $('file').click(); return; }
+  if (!ds.length) { $('khung').innerHTML = '<div class="trong">Chưa có nhân sự.<br>Nạp file bảng công hoặc bảng tài để lấy danh sách.<br><button class="chinh" id="nap2">Nạp Excel</button> <button id="them2">+ Thêm người</button></div>'; $('nap2').onclick = () => $('file').click(); $('them2').onclick = moThem; return; }
   off ? veLuoi() : veDs();
 }
 function veLuoi() {
@@ -159,7 +165,7 @@ function veDs() {
   const q = S.tim.trim().toLowerCase(), ds = nguoi().filter(p => !q || [p.ten, p.ms, p.sdt].some(v => String(v).toLowerCase().includes(q)));
   const o = {}; S.nhanSu.forEach(p => (o[p.ms] = o[p.ms] || []).push(p.tuyen));
   $('khung').innerHTML = '<table class="ds"><thead><tr><th>#</th><th>Mã NV</th><th>Tên</th><th>SĐT</th><th>Đầu tài</th><th>Tuyến khác</th><th></th></tr></thead><tbody>' +
-    ds.map((p, i) => `<tr><td class="mo">${i + 1}</td><td>${esc(p.ms)}</td><td>${esc(p.ten)}</td><td>${p.sdt ? `<a href="tel:${esc(p.sdt)}">${esc(p.sdt)}</a>` : ''}</td><td>${esc(p.dau)}</td><td>${esc(o[p.ms].filter(t => t !== S.tuyen).join(', '))}</td><td><button data-bo="${esc(p.ms)}">Bỏ khỏi tuyến</button></td></tr>`).join('') + '</tbody></table>';
+    ds.map((p, i) => `<tr><td class="mo">${i + 1}</td><td>${esc(p.ms)}</td><td>${esc(p.ten)}</td><td>${p.sdt ? `<a href="tel:${esc(p.sdt)}">${esc(p.sdt)}</a>` : ''}</td><td>${esc(p.dau)}</td><td>${esc(o[p.ms].filter(t => t !== S.tuyen).join(', '))}</td><td><button class="tru" data-bo="${esc(p.ms)}" title="Bỏ khỏi tuyến ${esc(p.tuyen)}" aria-label="Bỏ ${esc(p.ten)} khỏi tuyến ${esc(p.tuyen)}">−</button></td></tr>`).join('') + '</tbody></table>';
 }
 
 // ---------- bấm ô off ----------
@@ -239,6 +245,34 @@ function hoi(tieuDe, noiDung, nut, lam) {
   $('hCo').onclick = async () => { $('hCo').disabled = true; try { await lam(); h.close(); } catch (e) { h.close(); loi(e); } };
   h.showModal();
 }
+
+function moThem() {
+  const h = $('hop');
+  h.innerHTML = `<h2>Thêm người</h2><form novalidate autocomplete="off">
+    <label for="tMs">Mã NV</label><input id="tMs" inputmode="numeric">
+    <label for="tTen">Tên</label><input id="tTen">
+    <label for="tSdt">SĐT</label><input id="tSdt" type="tel">
+    <label for="tChuc">Chức</label><select id="tChuc"><option value="LX">Lái xe</option><option value="TV">Tiếp viên</option></select>
+    <label for="tTuyen">Tuyến</label><input id="tTuyen" value="${esc(S.tuyen)}">
+    <label for="tDau">Đầu tài</label><input id="tDau" placeholder="Không bắt buộc">
+    <div class="rong sai" id="tSai" role="alert"></div>
+    <div class="rong hang" style="justify-content:flex-end"><button type="button" id="tHuy">Huỷ</button><button class="chinh" id="tLuu">Thêm</button></div></form>`;
+  $('tChuc').value = S.chuc; $('tHuy').onclick = () => h.close();
+  $('tMs').onchange = () => { // mã đã có ở tuyến khác: điền sẵn tên + SĐT
+    const p = S.nhanSu.find(x => x.ms === $('tMs').value.trim()); if (!p) return;
+    if (!$('tTen').value) $('tTen').value = p.ten; if (!$('tSdt').value) $('tSdt').value = p.sdt; $('tChuc').value = p.chuc;
+  };
+  h.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const p = { ms: $('tMs').value.trim(), ten: gon($('tTen').value), sdt: sdt($('tSdt').value), chuc: $('tChuc').value, tuyen: $('tTuyen').value.trim(), dau: gon($('tDau').value), cn: '' };
+    const sai = !/^\d{3,}$/.test(p.ms) ? ['tMs', 'Mã NV phải là số.'] : !p.ten ? ['tTen', 'Nhập tên.'] : !/^0\d{9}$/.test(p.sdt) ? ['tSdt', 'SĐT phải đủ 10 số, bắt đầu bằng 0.'] : !/^\d{1,3}[A-Za-z]?$/.test(p.tuyen) ? ['tTuyen', 'Nhập số tuyến.'] : null;
+    if (sai) { $('tSai').textContent = sai[1]; $(sai[0]).focus(); return; }
+    $('tLuu').disabled = true; $('tSai').textContent = '';
+    try { const r = await goi('themNguoi', p); S.nhanSu.push(r); S.tuyen = r.tuyen; S.chuc = r.chuc; S.man = 'ns'; S.tim = $('tim').value = ''; h.close(); ve(); $('khung').scrollTop = 1e6; bao(`Đã thêm ${r.ten} vào tuyến ${r.tuyen}.`); }
+    catch (x) { $('tLuu').disabled = false; $('tSai').textContent = String(x.message || x).replace(/^(Error|Exception):\s*/, '') + '.'; }
+  };
+  h.showModal(); $('tMs').focus();
+}
+$('them').onclick = moThem;
 
 // ---------- đọc Excel ngay trên trình duyệt (rút gọn từ lapbt.js của web edit) ----------
 const gon = s => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim(), HOA = v => gon(v).toUpperCase();
