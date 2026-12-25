@@ -52,6 +52,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Người chạy riêng 1 chuyến nằm ở `ngay.sua['bến_phút']`, xe đổi giữa ngày ở `lot.doi = [{ t, xe }]`. Muốn biết ai chạy, xe nào chạy một chuyến thì
   hỏi `SL.nguoiChuyen` và `SL.bienSo`, đừng đọc thẳng `lot.lx`, `lot.xe`. Xe rảnh vào thay giữa ngày thì mai chạy tiếp; 2 xe đổi cho nhau giữa ngày thì mai về như cũ.
 - Công = số chuyến chạy thật trên Citybus, trang "Công" trong Sheet, đưa lên bằng `cong-cu/lay-cong.py` (chạy trên máy Mac của anh).
+  Tự động: `appscript/lay-cong.js` chạy trên Google khoảng 3 giờ sáng mỗi đêm (`layCongDem`), xem lại 3 ngày và lấy bù ngày thiếu. Bật bằng `batTuLayCong`, tắt bằng `tatTuLayCong`,
+  chạy tay trong trình soạn Apps Script. Đăng nhập Citybus nằm trong Thuộc tính tập lệnh, không ghi vào repo. Lịch chạy theo code mới nhất đã `clasp push`, không theo bản web đã deploy.
+  Đổi cách đếm thì sửa cả `lay-cong.js` lẫn `lay-cong.py`. `appsscript.json` có thêm quyền gọi mạng và đặt lịch: anh phải bấm cho phép 1 lần TRƯỚC khi deploy bản web mới, không thì web ngừng chạy.
   Ngày chưa lấy về thì tạm đếm theo bảng tài đã lưu. Web dùng số này để chọn người lót.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55

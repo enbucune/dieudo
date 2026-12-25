@@ -16,7 +16,7 @@ const chu_ = v => String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, ' 
 const note_ = v => String(v == null ? '' : v).normalize('NFC').replace(/\r\n?/g, '\n').replace(/^[\s=]+|\s+$/g, '').slice(0, 2000); // note giữ xuống dòng
 const ngayCua_ = r => { const o = {}; for (let d = 1; d <= 31; d++) if (r[d + 1]) o[d] = r[d + 1]; return o; };
 
-function doGet() { return HtmlService.createHtmlOutput('Mở web tại <a target="_top" href="https://enbucune.github.io/dieudo/">enbucune.github.io/dieudo</a>'); }
+function doGet() { return ContentService.createTextOutput('Mở web tại https://enbucune.github.io/dieudo/'); } // đừng trả HtmlService: trang đó cho người lạ gọi được hàm không có dấu _ (lay-cong.js)
 function doPost(e) {
   let kq;
   try { kq = { ok: true, kq: xuLy_(JSON.parse(e.postData.contents)) }; }
