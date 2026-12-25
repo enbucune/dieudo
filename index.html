@@ -82,6 +82,11 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 .xl td[data-o], .xl td[data-xe], .xl td[data-to] { cursor:pointer; } .xl td[data-o]:hover, .xl td[data-xe]:hover, .xl td[data-to]:hover { outline:2px solid #6b4de6; outline-offset:-2px; }
 .the { background:var(--timnhat); color:var(--tim); border-radius:6px; padding:1px 7px; font-size:12px; white-space:nowrap; }
 #tyLe { min-width:58px; font-variant-numeric:tabular-nums; }
+.tin { display:flex; flex-wrap:wrap; gap:6px; padding:10px; position:sticky; left:0; }
+.tin span { background:var(--nen); border-radius:8px; padding:4px 10px; font-size:13px; } .tin .do { background:var(--donhat); color:var(--do); } .tin .cam { background:var(--khac); color:var(--khacc); }
+.chan { padding:4px 12px 14px; font-size:13px; } .chan p { margin:8px 0 0; }
+.cuon { max-height:min(56vh, 460px); overflow:auto; } .cuon h3 { margin:12px 0 4px; font-size:12px; color:var(--mo); font-weight:600; } .cuon h3:first-child { margin-top:0; }
+.chonNg { display:flex; width:100%; justify-content:space-between; gap:12px; align-items:baseline; border:0; padding:7px 8px; text-align:left; white-space:normal; } .chonNg:hover { background:var(--timnhat); } .chonNg small { color:var(--mo); text-align:right; }
 .trong { padding:48px 20px; text-align:center; color:var(--mo); }
 .trong button { margin-top:14px; }
 #chon { position:fixed; z-index:20; background:var(--the); border:1px solid var(--vien); border-radius:12px; padding:10px; box-shadow:0 8px 30px #0003; width:246px; }
@@ -358,7 +363,7 @@ function veExcel(n, o, s, bd, mau) {
   // thông tin tuyến: ai xuống ca (nghỉ theo off, dư người, tạm không sắp)
   const xuong = r => { const c = SL.CHUC[r], a = S.nhanSu.filter(p => p.tuyen === t && p.chuc === c), chay = SL.caTrongNgay(n, r); return a.filter(p => o.vang[p.ms] && !chay[p.ms]).map(p => [p, o.vang[p.ms]]).concat(s.du[r].map(ms => [nn(ms), '']), a.filter(p => o.omKhac[p.ms] && !o.vang[p.ms] && !chay[p.ms]).map(p => [p, 'tuyến ' + o.omKhac[p.ms]]), a.filter(p => p.ca === 'X' && !o.vang[p.ms] && !chay[p.ms]).map(p => [p, 'tạm không sắp'])); };
   const xl = xuong('lx'), xt = xuong('tv'), o3 = x => x ? `<td class="ten">${esc(x[0].ten)}${x[1] ? ` (${esc(x[1])})` : ''}</td><td class="so">${esc(x[0].ms)}</td><td class="so">${esc(x[0].sdt)}</td>` : '<td></td><td></td><td></td>';
-  h += `<table class="xl"><colgroup><col style="width:38px"><col style="width:220px"><col style="width:58px"><col style="width:92px"><col style="width:220px"><col style="width:58px"><col style="width:92px"></colgroup><tbody><tr><th class="lam" colspan="7">THÔNG TIN TUYẾN ${hoa(t)}</th></tr><tr><th>STT</th><th class="v1">LÁI XE XUỐNG CA</th><th class="v1">MSNV</th><th class="v1">SĐT</th><th class="v2">TIẾP VIÊN XUỐNG CA</th><th class="v2">MSNV</th><th class="v2">SĐT</th></tr>` +
+  const tt = `<table class="xl"><colgroup><col style="width:38px"><col style="width:222px"><col style="width:58px"><col style="width:92px"><col style="width:220px"><col style="width:58px"><col style="width:92px"></colgroup><tbody><tr><th class="lam" colspan="7">THÔNG TIN TUYẾN ${hoa(t)}</th></tr><tr><th>STT</th><th class="v1">LÁI XE XUỐNG CA</th><th class="v1">MSNV</th><th class="v1">SĐT</th><th class="v2">TIẾP VIÊN XUỐNG CA</th><th class="v2">MSNV</th><th class="v2">SĐT</th></tr>` +
     Array.from({ length: Math.max(xl.length, xt.length, 1) }, (_, i) => `<tr><td class="stt">${i + 1}</td>${o3(xl[i])}${o3(xt[i])}</tr>`).join('') + '</tbody></table>';
   // bàn giao phương tiện + cơ động
   const bo = mau.nhom || mau.to, chuTo = new Set(bo.flatMap(x => x.lx.concat(x.tv))), dauCa = ms => { const c = (S.nhanSu.find(p => p.ms === ms && p.tuyen === t) || {}).ca; return c === 'S' ? ' (s)' : c === 'C' ? ' (c)' : ''; };
@@ -370,7 +375,7 @@ function veExcel(n, o, s, bd, mau) {
     ben = mau.nhom.map((g, i) => KIP.map((k, a) => { const x = vl.find(v => v.nhom === i && v.kip === k[0]), y = vt.find(v => v.nhom === i && v.kip === k[2]); return `<tr>${a ? '' : `<td rowspan="3">${g.xe.map(x => esc(xeTo(x))).join('<br>')}</td>`}<td class="ca${k[0]}">${k[1]}</td>${x ? oTo(i, 'lx', x.goc) : '<td></td>'}<td>${k[3]}</td>${y ? oTo(i, 'tv', y.goc) : '<td></td>'}</tr>`; }).join('')).join('<tr><td class="cach" colspan="5"></td></tr>');
     ben = `<tr><th>SỐ XE</th><th>CA</th><th>LÁI XE</th><th>CA</th><th>TIẾP VIÊN</th></tr>` + ben + mau.to.map((x, i) => x.k === 'X' ? `<tr><td>${esc(xeTo(i))}</td><td colspan="4">Chạy bằng người lót</td></tr>` : '').join('');
   } else ben = '<tr><th>BKS</th><th>LX1</th><th>TV1</th><th>LX2</th><th>TV2</th></tr>' + mau.to.map((x, i) => `<tr><td>${esc(xeTo(i))}</td>${oTo(i, 'lx', 0)}${oTo(i, 'tv', 0)}${oTo(i, 'lx', 1)}${oTo(i, 'tv', 1)}</tr>`).join('');
-  ben = `<table class="xl"><colgroup>${(mau.nhom ? [88, 58, 184, 66, 184] : [88, 164, 184, 164, 184]).map(w => `<col style="width:${w}px">`).join('')}</colgroup><tbody><tr><th class="lam" colspan="5">BÀN GIAO PHƯƠNG TIỆN TUYẾN ${hoa(t)}</th></tr>` + ben +
+  ben = `<table class="xl"><colgroup>${(mau.nhom ? [110, 70, 260, 80, 260] : [110, 155, 180, 155, 180]).map(w => `<col style="width:${w}px">`).join('')}</colgroup><tbody><tr><th class="lam" colspan="5">BÀN GIAO PHƯƠNG TIỆN TUYẾN ${hoa(t)}</th></tr>` + ben +
     Array.from({ length: nl }, (_, i) => `<tr>${i ? '' : `<th class="codong" rowspan="${nl}">CƠ ĐỘNG</th>`}<td class="ten" colspan="2">${ll[i] ? esc(ll[i].ten + dauCa(ll[i].ms)) : ''}</td><td class="ten" colspan="2">${lt[i] ? esc(lt[i].ten + dauCa(lt[i].ms)) : ''}</td></tr>`).join('') + tangC() + '</tbody></table>';
   function tangC() { // người mượn: đã ghi trong danh sách tăng cường của tuyến + người tuyến khác đang chạy ở đây hôm nay
     const chay = new Set(n.lot.flatMap(l => l.lx.concat(l.tv)).filter(Boolean)), cua = new Set(S.nhanSu.filter(p => p.tuyen === t && !muon(p)).map(p => p.ms));
@@ -378,7 +383,7 @@ function veExcel(n, o, s, bd, mau) {
     const o = ms => ms ? `${esc(nn(ms).ten)}${chay.has(ms) ? ' ✓' : ''} (${esc(tuyenGoc({ ms, tuyen: t }) || '?')})` : '';
     return Array.from({ length: m }, (_, i) => `<tr>${i ? '' : `<th class="tangc" rowspan="${m}">TĂNG CƯỜNG</th>`}<td class="ten" colspan="2">${o(a[i])}</td><td class="ten" colspan="2">${o(b[i])}</td></tr>`).join('');
   }
-  return `<div class="giay" style="zoom:${zoom}"><div>${h}</div><div>${ben}</div></div>`;
+  return `<div class="giay" style="zoom:${zoom}"><div>${h}</div><div>${ben}${tt}</div></div>`;
 }
 function cotGio(n, bd, mau) {
   const c = mau.ben.map(() => []), goc = {}; if (n.cx) SL.khung(mau, { lot: n.lot.filter(l => !l.them) }).forEach((l, i) => l.g.forEach(([t, b]) => { goc[b + '_' + t] = i; }));
