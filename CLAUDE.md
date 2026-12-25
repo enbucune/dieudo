@@ -26,7 +26,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Công = số chuyến chạy thực tế trong ngày**, không phải 1 ngày = 1 công. Anh sẽ gửi link dữ liệu chạy sau.
 
 ## Đang có
-- `appscript/index.html`: cả trang web (lưới off theo tháng, danh sách nhân sự có thêm/bỏ người, nạp Excel). Đọc Excel ngay trên trình duyệt.
+- `appscript/index.html`: cả trang web (lưới off theo tháng, danh sách nhân sự có thêm/bỏ người và ghi đầu bến, nạp Excel). Đọc Excel ngay trên trình duyệt.
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.
 - Bản chạy thật là web app Apps Script, chỉ tài khoản của anh mở được (`access: MYSELF`).
   Đổi code thì `clasp push` rồi `clasp create-deployment -i <mã bản đang chạy>` để giữ nguyên link.

@@ -53,6 +53,7 @@ td.NT { background:var(--nt); color:var(--ntc); } td.P { background:var(--p); co
 td.cho { opacity:.55; }
 th.qua { background:var(--donhat) !important; color:var(--do); }
 .ds td { height:38px; }
+.ds input { width:100%; min-width:130px; padding:4px 8px; }
 button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:var(--do); }
 #hop form { display:grid; grid-template-columns:auto 1fr; gap:10px 12px; align-items:center; }
 #hop form input, #hop form select { width:100%; }
@@ -164,8 +165,8 @@ function veTong() {
 function veDs() {
   const q = S.tim.trim().toLowerCase(), ds = nguoi().filter(p => !q || [p.ten, p.ms, p.sdt].some(v => String(v).toLowerCase().includes(q)));
   const o = {}; S.nhanSu.forEach(p => (o[p.ms] = o[p.ms] || []).push(p.tuyen));
-  $('khung').innerHTML = '<table class="ds"><thead><tr><th>#</th><th>Mã NV</th><th>Tên</th><th>SĐT</th><th>Đầu tài</th><th>Tuyến khác</th><th></th></tr></thead><tbody>' +
-    ds.map((p, i) => `<tr><td class="mo">${i + 1}</td><td>${esc(p.ms)}</td><td>${esc(p.ten)}</td><td>${p.sdt ? `<a href="tel:${esc(p.sdt)}">${esc(p.sdt)}</a>` : ''}</td><td>${esc(p.dau)}</td><td>${esc(o[p.ms].filter(t => t !== S.tuyen).join(', '))}</td><td><button class="tru" data-bo="${esc(p.ms)}" title="Bỏ khỏi tuyến ${esc(p.tuyen)}" aria-label="Bỏ ${esc(p.ten)} khỏi tuyến ${esc(p.tuyen)}">−</button></td></tr>`).join('') + '</tbody></table>';
+  $('khung').innerHTML = '<table class="ds"><thead><tr><th>#</th><th>Mã NV</th><th>Tên</th><th>SĐT</th><th>Đầu bến</th><th>Tuyến khác</th><th></th></tr></thead><tbody>' +
+    ds.map((p, i) => `<tr><td class="mo">${i + 1}</td><td>${esc(p.ms)}</td><td>${esc(p.ten)}</td><td>${p.sdt ? `<a href="tel:${esc(p.sdt)}">${esc(p.sdt)}</a>` : ''}</td><td><input data-ben="${esc(p.ms)}" value="${esc(p.dau)}" list="dsBen" placeholder="Ghi đầu bến" aria-label="Đầu bến của ${esc(p.ten)}"></td><td>${esc(o[p.ms].filter(t => t !== S.tuyen).join(', '))}</td><td><button class="tru" data-bo="${esc(p.ms)}" title="Bỏ khỏi tuyến ${esc(p.tuyen)}" aria-label="Bỏ ${esc(p.ten)} khỏi tuyến ${esc(p.tuyen)}">−</button></td></tr>`).join('') + '</tbody></table><datalist id="dsBen">' + [...new Set(S.nhanSu.map(p => p.dau).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join('') + '</datalist>';
 }
 
 // ---------- bấm ô off ----------
@@ -208,6 +209,15 @@ $('khung').addEventListener('click', e => {
   if (b) { const p = nguoi().find(x => x.ms === b.dataset.bo); hoi(`Bỏ ${p.ten} khỏi tuyến ${p.tuyen}?`, 'Off đã đăng ký vẫn được giữ.', 'Bỏ khỏi tuyến', async () => { await goi('boNguoi', p.ms, p.tuyen); S.nhanSu = S.nhanSu.filter(x => x !== p); ve(); }); }
 });
 $('khung').addEventListener('keydown', e => { const td = e.target.closest('td.o'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bam(td); } });
+$('khung').addEventListener('change', async e => {
+  const o = e.target.closest('[data-ben]'); if (!o) return;
+  const p = nguoi().find(x => x.ms === o.dataset.ben), cu = p.dau; p.dau = gon(o.value); o.value = p.dau;
+  try { p.dau = await goi('luuBen', p.ms, p.tuyen, p.dau); } catch (x) { p.dau = cu; if (o.isConnected) o.value = cu; loi(x); }
+});
+$('khung').addEventListener('keydown', e => { // Enter: xuống người kế tiếp cho gõ nhanh
+  if (e.key !== 'Enter' || !e.target.matches('[data-ben]')) return;
+  const ds = [...$('khung').querySelectorAll('[data-ben]')], k = ds[ds.indexOf(e.target) + 1]; k ? k.focus() : e.target.blur();
+});
 $('khung').addEventListener('contextmenu', e => { const td = e.target.closest('td.o'); if (td) { e.preventDefault(); moChon(td); } });
 $('khung').addEventListener('touchstart', e => { vuaGiu = false; const td = e.target.closest('td.o'); if (td) hGiu = setTimeout(() => { vuaGiu = true; moChon(td); }, 500); }, { passive: true });
 for (const s of ['touchend', 'touchmove', 'touchcancel']) $('khung').addEventListener(s, () => clearTimeout(hGiu), { passive: true });
@@ -254,7 +264,7 @@ function moThem() {
     <label for="tSdt">SĐT</label><input id="tSdt" type="tel">
     <label for="tChuc">Chức</label><select id="tChuc"><option value="LX">Lái xe</option><option value="TV">Tiếp viên</option></select>
     <label for="tTuyen">Tuyến</label><input id="tTuyen" value="${esc(S.tuyen)}">
-    <label for="tDau">Đầu tài</label><input id="tDau" placeholder="Không bắt buộc">
+    <label for="tDau">Đầu bến</label><input id="tDau" list="dsBen" placeholder="Không bắt buộc">
     <div class="rong sai" id="tSai" role="alert"></div>
     <div class="rong hang" style="justify-content:flex-end"><button type="button" id="tHuy">Huỷ</button><button class="chinh" id="tLuu">Thêm</button></div></form>`;
   $('tChuc').value = S.chuc; $('tHuy').onclick = () => h.close();

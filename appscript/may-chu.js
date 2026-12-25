@@ -94,7 +94,7 @@ function nhap(goi, thangXem) {
       const r = [p.ms, p.ten, p.chuc, p.tuyen, p.sdt, p.dau, p.cn].map(v => String(v == null ? '' : v)), k = r[0] + '|' + r[3];
       if (!/^\d+$/.test(r[0]) || !r[1] || !r[3]) return;
       if (vt[k] == null) { vt[k] = ds.length; ds.push(r); }
-      else ds[vt[k]] = ds[vt[k]].map((v, c) => r[c] || v);
+      else ds[vt[k]] = ds[vt[k]].map((v, c) => c === 5 ? v || r[c] : r[c] || v); // đầu bến đã ghi trên web thì giữ
     });
     ghi_(tn, ds, 7);
     const lech = [];
@@ -137,6 +137,16 @@ function themNguoi(p) {
     if (cung.some(x => x[3] === r[3])) throw new Error(r[1] + ' đã có trong tuyến ' + r[3]);
     ghi_(t, d.concat([r]), 7);
     return { ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6] };
+  });
+}
+// Ghi đầu bến của 1 người ở 1 tuyến (cột "Đầu tài").
+function luuBen(ms, tuyen, ben) {
+  ben = String(ben == null ? '' : ben).normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return khoa_(() => {
+    const t = tNs_(so_()), i = doc_(t, 7).findIndex(r => r[0] === String(ms) && r[3] === String(tuyen));
+    if (i < 0) throw new Error('Người này không còn trong tuyến ' + tuyen);
+    t.getRange(i + 2, 6).setNumberFormat('@').setValue(ben);
+    return ben;
   });
 }
 // Bỏ người khỏi 1 tuyến. Off đã đăng ký vẫn giữ (người đó có thể còn ở tuyến khác).
