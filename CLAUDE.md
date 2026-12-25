@@ -43,9 +43,14 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Ghi chú: anh KHÔNG muốn cột ghi chú trong lịch làm việc, muốn dạng **tờ note** (giấy nhớ) ở bên phải, gõ tự do nhiều dòng. Ngoài ra có cột nhỏ cạnh người xuống ca.
   Tự lưu vào trang "Ghi chú", không đi theo nút Lưu của bảng tài. Khoá ô: `t<số>` = 1 tờ note, `p<mã NV>` = người xuống ca. Hai người sửa cùng tờ thì chữ gõ sau thành tờ mới.
 - Chạm giờ (`SL.chamGio`): chuyến sau phải xuất bến SAU giờ về của chuyến trước, bằng cũng là chạm. Xét từng xe và từng người khi đổi xe. Báo đỏ, có dấu ⚠.
+  Loại `ben` = xe vừa rời bến này lại xuất phát từ chính bến này (chỉ gặp khi đổi xe tay ở tuyến 2 đầu bến).
 - Tô vàng ô người ở chuyến giao ca khi ca sau là người khác; cùng một người chạy tiếp thì không tô.
 - Trên bảng tài chỉ TÊN và số xe bấm được; MSNV, SĐT không gắn thao tác (anh yêu cầu).
 - Kéo thả (`thaNguoi`): kéo tên từ bảng bên phải hoặc trong lịch, thả vào ô tên trong lịch. Kéo trong lịch = 2 người đổi chỗ. Khác vai hoặc đã off thì không cho.
+- Đổi người, đổi xe ngay trên bảng: bấm vào ô thì hộp nhỏ hiện **cạnh ô** (`canhO`), không che bảng. Người: cả ca, từ chuyến này, hoặc chỉ chuyến này.
+  Xe: cả ngày hoặc từ chuyến này; đổi cả ngày thì chọn người giữ nguyên hay đi theo xe. Kéo số xe thả lên số xe khác cũng được.
+- Người chạy riêng 1 chuyến nằm ở `ngay.sua['bến_phút']`, xe đổi giữa ngày ở `lot.doi = [{ t, xe }]`. Muốn biết ai chạy, xe nào chạy một chuyến thì
+  hỏi `SL.nguoiChuyen` và `SL.bienSo`, đừng đọc thẳng `lot.lx`, `lot.xe`. Xe rảnh vào thay giữa ngày thì mai chạy tiếp; 2 xe đổi cho nhau giữa ngày thì mai về như cũ.
 - Công = số chuyến chạy thật trên Citybus, trang "Công" trong Sheet, đưa lên bằng `cong-cu/lay-cong.py` (chạy trên máy Mac của anh).
   Ngày chưa lấy về thì tạm đếm theo bảng tài đã lưu. Web dùng số này để chọn người lót.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.

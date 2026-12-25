@@ -212,9 +212,9 @@ function tuyen_(t) { t = String(t); if (!/^\d{1,3}[A-Za-z]?$/.test(t)) throw new
 function ngay_(n) { n = String(n); if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(n)) throw new Error('Ngày không đúng'); return n; }
 function json_(o) { const j = JSON.stringify(o); if (j.length > 45000) throw new Error('Dữ liệu quá lớn'); return j; }
 // Cột Dữ liệu: mảng lốt, hoặc { lot, cx } khi có rút / thêm xe giữa ngày
-function moBang_(x) { const d = JSON.parse(x.lot); if (Array.isArray(d)) x.lot = d; else { x.lot = d.lot; x.cx = d.cx; } return x; }
+function moBang_(x) { const d = JSON.parse(x.lot); if (Array.isArray(d)) x.lot = d; else { x.lot = d.lot; if (d.cx) x.cx = d.cx; if (d.sua) x.sua = d.sua; } return x; }
 // Lưu bảng tài 1 ngày. "cu" = lúc lưu mà web đang thấy ('' = chưa có); khác thì người khác vừa lưu, không đè.
-function luuBang_(ngay, tuyen, lot, cu, cx) {
+function luuBang_(ngay, tuyen, lot, cu, cx, sua) {
   ngay = ngay_(ngay); tuyen = tuyen_(tuyen);
   if (!Array.isArray(lot) || !lot.length || lot.length > 40) throw new Error('Bảng tài trống');
   const chu = v => { v = String(v || ''); if (!/^[0-9A-Z]{0,12}$/.test(v)) throw new Error('Dữ liệu không đúng'); return v; };
@@ -222,11 +222,14 @@ function luuBang_(ngay, tuyen, lot, cu, cx) {
   const so = (v, a, b) => { if (!Number.isInteger(v) || v < a || v > b) throw new Error('Dữ liệu không đúng'); return v; };
   const ds = lot.map(l => {
     const o = { to: Number.isInteger(l.to) ? l.to : -1, xe: chu(l.xe), lx: doi(l.lx), tv: doi(l.tv) };
-    if (l.them) o.them = 1; if (l.rut != null) o.rut = so(l.rut, 0, 1600); if (l.doi) o.doi = { t: so(l.doi.t, 0, 1600), xe: chu(l.doi.xe) };
+    if (l.them) o.them = 1; if (l.rut != null) o.rut = so(l.rut, 0, 1600); if (l.doi) o.doi = [].concat(l.doi).slice(0, 20).map(d => ({ t: so(d.t, 0, 1600), xe: chu(d.xe) }));
     return o;
   });
   if (cx != null && (!Array.isArray(cx) || cx.length > 600)) throw new Error('Dữ liệu không đúng');
-  const j = json_(cx ? { lot: ds, cx: cx.map(c => [so(c[0], 0, 1600), so(c[1], 0, 1), so(c[2], -1, 40)]) } : ds);
+  let sr = null; // người chạy riêng từng chuyến
+  if (sua && Object.keys(sua).length) { sr = {}; Object.keys(sua).slice(0, 600).forEach(k => { if (!/^[01]_\d{1,4}$/.test(k)) throw new Error('Dữ liệu không đúng'); const e = { c: so(sua[k].c, 0, 1) }; ['lx', 'tv'].forEach(r => { if (sua[k][r] != null) e[r] = chu(sua[k][r]); }); sr[k] = e; }); }
+  const goi = { lot: ds }; if (sr) goi.sua = sr;
+  const j = json_(cx ? Object.assign(goi, { cx: cx.map(c => [so(c[0], 0, 1600), so(c[1], 0, 1), so(c[2], -1, 40)]) }) : sr ? goi : ds);
   return khoa_(() => {
     const t = tBang_(so_()), d = doc_(t, 5), i = d.findIndex(r => r[0] === ngay && r[1] === tuyen);
     if ((i < 0 ? '' : d[i][4]) !== (cu || '')) throw new Error('Người khác vừa lưu bảng tài ngày này, tải lại trang để xem');
