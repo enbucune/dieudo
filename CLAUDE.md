@@ -21,9 +21,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Số xe, số người, suất off khác nhau theo tuyến và theo ngày: tính từ dữ liệu, không viết cứng trong code.
 
 ## Anh đã chốt (25/12/2026)
-- Điều độ tự bấm ô off, nhân viên không đăng nhập. Mỗi người mỗi tháng: 4 lần bấm đầu là `NT`, lần thứ 5 là `P`
+- Điều độ tự bấm ô off, nhân viên không đăng nhập. Mỗi người mỗi tháng: 4 lần bấm đầu là `NT`, lần thứ 5 là `P`, từ lần thứ 6 là `Ro`
   (theo thứ tự bấm, không theo ngày). Bấm lại ô đã có thì xoá.
-- `ĐT` = ngày đi học đào tạo: tính vào số người vắng trong ngày, không tính vào 4 NT + 1 P của người đó.
+- `ĐT` = ngày đi học đào tạo: tính vào số người vắng trong ngày, không tính vào 4 NT + 1 P của người đó, **không tính công**.
 - **Công = số chuyến chạy thực tế trong ngày**, không phải 1 ngày = 1 công. Anh sẽ gửi link dữ liệu chạy sau.
 
 ## Đang có
@@ -32,7 +32,3 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Bản chạy thật là web app Apps Script, chỉ tài khoản của anh mở được (`access: MYSELF`).
   Đổi code thì `clasp push` rồi `clasp create-deployment -i <mã bản đang chạy>` để giữ nguyên link.
 - Chạy thử không cần Google: `node thu/chay.js`, mở http://localhost:5310 (dữ liệu chỉ nằm trong bộ nhớ).
-
-## Chưa chốt (hỏi anh, đừng tự đoán)
-1. Lần bấm thứ 6 trở đi trong tháng ghi mã gì? Hiện web mở bảng cho chọn mã khác (Ô, O, Ro…).
-2. Ngày đi đào tạo (`ĐT`) có được tính công không, vì hôm đó không có chuyến nào?
