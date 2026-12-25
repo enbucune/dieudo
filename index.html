@@ -77,9 +77,12 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 .xl .gio i { font-style:normal; font-weight:400; } .xl .gio { font-variant-numeric:tabular-nums; }
 .lt { display:grid; grid-template-columns:auto 1fr auto; gap:4px 14px; font-size:13px; max-height:240px; overflow:auto; margin-top:8px; } summary { cursor:pointer; }
 .xl td.gc { text-align:left; background:#fffdf5; color:#5b4300; font-size:13px; cursor:text; } .xl td.gc:focus { outline:2px solid #6b4de6; outline-offset:-2px; background:#fff; text-overflow:clip; }
+.bangGc { counter-reset:gc; } .bangGc tr[data-dong] { counter-increment:gc; } .bangGc tr[data-dong] .stt::before { content:counter(gc); }
+.xl.bangGc td { white-space:normal; overflow-wrap:anywhere; height:27px; line-height:1.3; padding:3px 6px; } .xl.bangGc td.gc { font-size:14px; } .xl th.v3 { background:#fdf0cc; }
+.xoaGc { border:0; background:none; color:#a31515; padding:0 6px; font-size:16px; line-height:1; } .xoaGc:hover { background:#f9cdc8; }
 .xl .n0 { background:#e2f3e8; } .xl .n1 { background:#e6effb; }
 .xl td.dauca { background:#c9402a; border-color:#c9402a #c9402a #e0877a; color:#fff; } .xl td.haica { color:#c21f1f; font-weight:700; } .xl td.doix { color:#6a2fb5; text-decoration:underline; } .xl td.ca2 { background:#f4c152; font-weight:700; font-size:16px; }
-.xl td.thieu, .xl td.loi { background:#ffe39c; color:#a31515; font-weight:700; } .xl td.loi { text-decoration:line-through; }
+.xl td.giaoca { background:#ffeb52; } .xl td.thieu, .xl td.loi { background:#f9cdc8; color:#a31515; font-weight:700; } .xl td.loi { text-decoration:line-through; }
 .xl .caS { background:#1f7a5c; color:#fff; font-weight:700; } .xl .caG { background:#c9402a; color:#fff; font-weight:700; } .xl .caC { background:#f4c152; color:#3b2a00; font-weight:700; } .xl .caSC { background:#5f6b7a; color:#fff; font-weight:700; } .xl td.cach { height:8px; border-left:0; border-right:0; background:#f4f6f9; }
 .xl th.lam { background:#17324d; border-color:#17324d; color:#fff; } .xl th.v1 { background:#dcefe4; } .xl th.v2 { background:#dde8f8; } .xl th.codong { background:#fdf0cc; } .xl th.tangc { background:#ece0f8; }
 .xl td[data-o], .xl td[data-xe], .xl td[data-to] { cursor:pointer; } .xl td[data-o]:hover, .xl td[data-xe]:hover, .xl td[data-to]:hover { outline:2px solid #6b4de6; outline-offset:-2px; }
@@ -289,13 +292,22 @@ $('khung').addEventListener('keydown', e => { // Enter: xuống người kế ti
 });
 // ô ghi chú: gõ thẳng như Excel, rời ô là lưu
 const gcCu = o => (S.ghiChu[khoaNgay(S.tuyen, S.ngay)] || {})[o.dataset.gc] || '';
-$('khung').addEventListener('focusout', async e => {
-  const o = e.target.closest('[data-gc]'); if (!o) return;
-  const k = khoaNgay(S.tuyen, S.ngay), key = o.dataset.gc, cu = gcCu(o), nd = gon(o.textContent).slice(0, 200), t = S.tuyen, d = S.ngay, g = S.ghiChu; o.textContent = nd; o.scrollLeft = 0; if (nd === cu) return;
+$('khung').addEventListener('focusout', e => { const o = e.target.closest('[data-gc]'); if (o) luuGc(o); });
+async function luuGc(o) {
+  const k = khoaNgay(S.tuyen, S.ngay), key = o.dataset.gc, cu = gcCu(o), nd = gon(o.textContent).slice(0, 500), t = S.tuyen, d = S.ngay, g = S.ghiChu; o.textContent = nd; o.scrollLeft = 0; if (nd === cu) return;
   const dat = v => { const m = g[k] = g[k] || {}; if (v) m[key] = v; else delete m[key]; const n = khoaNgay(S.tuyen, S.ngay) === k && $('khung').querySelector(`[data-gc="${key}"]`); if (n && n !== document.activeElement) { n.textContent = v; n.title = v; } };
   dat(nd); $('luu').hidden = !++dangLuu;
   try { const r = await goi('luuGhiChu', d, t, key, nd, cu); if (r.nd !== nd) dat(r.nd); if (!r.ok) bao('Ô ghi chú này vừa được sửa ở máy khác, giờ là: ' + (r.nd || 'trống')); } catch (x) { dat(cu); loi(x); }
   $('luu').hidden = !--dangLuu;
+}
+// gõ vào dòng trống gần cuối thì tự thêm dòng trống mới
+$('khung').addEventListener('input', e => {
+  const r = e.target.closest('.bangGc tr[data-dong]'); if (!r) return; const b = r.parentElement, ds = [...b.querySelectorAll('tr[data-dong]')], i = +ds[ds.length - 1].dataset.dong;
+  if (ds.length - ds.indexOf(r) <= 2 && i < 200) b.insertAdjacentHTML('beforeend', dongGc(i + 1, k => `<td class="gc" contenteditable="true" spellcheck="false" data-gc="${k}"></td>`));
+});
+$('khung').addEventListener('click', async e => { // nút × xoá cả dòng ghi chú
+  const b = e.target.closest('[data-xoagc]'); if (!b) return; const r = b.closest('tr'), ds = [...r.querySelectorAll('[data-gc]')].filter(o => o.textContent.trim()); if (!ds.length) return;
+  for (const o of ds) o.textContent = ''; await Promise.all(ds.map(luuGc)); if (!r.querySelector('[data-gc]').textContent && r.isConnected && r.parentElement.querySelectorAll('tr[data-dong]').length > 3) r.remove();
 });
 $('khung').addEventListener('keydown', e => {
   const o = e.target.closest('[data-gc]'); if (!o) return;
@@ -367,13 +379,13 @@ function veBang() {
 }
 // Trình bày y như file Excel bảng tài của từng tuyến.
 // Bố cục theo Excel, màu phối lại cho dịu: ô giờ đỏ = chuyến đầu ca, chữ đỏ = chạy 2 ca, nền xanh lá / xanh dương = xe xuất phát ở bến đầu / bến kia
-// (1 đầu bến: xanh trắng xen theo vòng). Tuyến 55 có cột CA: S sáng, G gãy, C chiều, SC cả ngày. Biển số có gạch chân = chuyến đã đổi xe do rút, thêm xe.
+// (1 đầu bến: xanh trắng xen theo vòng). Tô vàng = giao ca, người mới lên thay. Tuyến 55 có cột CA: S sáng, G gãy, C chiều, SC cả ngày. Biển số có gạch chân = chuyến đã đổi xe do rút, thêm xe.
 function veExcel(n, o, s, bd, mau) {
   const t = S.tuyen, cot = cotGio(n, bd, mau), hai2 = cot.length > 1, dai = Math.max(...cot.map(x => x.length)), nn = ms => S.nhanSu.find(p => p.ms === ms) || { ten: ms, sdt: '' };
-  const tua = mau.tua || [], hoa = v => esc(String(v || '').toUpperCase()), coCa = !!mau.nhom, soCot = coCa ? 10 : 9, gcNgay = S.ghiChu[khoaNgay(t, S.ngay)] || {}, oGc = k => `<td class="gc" contenteditable="true" spellcheck="false" data-gc="${k}" title="${esc(gcNgay[k] || '')}">${esc(gcNgay[k] || '')}</td>`, TEN = [mau.chay ? 'LỊCH CHẠY' : 'GIỜ XB'].concat(coCa ? 'CA' : [], [coCa ? 'BKS' : 'SỐ XE', 'LÁI XE', 'MSNV', 'SĐT', 'TIẾP VIÊN', 'MSNV', 'SĐT', 'GHI CHÚ']);
-  const ng = (v, r, nx) => { const ms = v[r], k = v['k' + r], e = s.o[v.i + r + k] || [], x = !ms ? ' thieu' : e.includes('vang') || e.includes('ban') || e.includes('trung') ? ' loi' : e.includes('hai') ? ' haica' : '', p = nn(ms), at = ` data-o="${v.i}|${r}|${k}" title="${esc(e.map(z => LOI[z]).filter(Boolean).join(', '))}"`; return `<td class="ten${nx}${x}"${at}>${ms ? esc(p.ten) : 'THIẾU'}</td><td class="so${nx}${x}"${at}>${esc(ms)}</td><td class="so${nx}${x}"${at}>${esc(ms ? p.sdt : '')}</td>`; };
-  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? ' n' + (bd[v.i].b) : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}">${mau.chay ? SL.lichChay(mau, v.t, v.b).replace(' - ', '<i> - ') + '</i>' : SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`) + oGc(v.b + '_' + v.t); };
-  const ca2 = hai2 ? -1 : cot[0].findIndex(v => v.k === 1), tach = ca2 > 0 && cot[0].slice(ca2).every(v => v.k === 1), rong = [mau.chay ? 98 : 58].concat(coCa ? 34 : [], [88, 164, 58, 92, 184, 58, 92, 130]), nua = tua[2] ? [hoa(tua[2]), hoa(tua[3])] : [`LƯỢT ĐI (${hoa(mau.ben[0])} ====&gt; ${hoa(mau.ben[1])})`, `LƯỢT VỀ (${hoa(mau.ben[1])} ====&gt; ${hoa(mau.ben[0])})`];
+  const tua = mau.tua || [], hoa = v => esc(String(v || '').toUpperCase()), coCa = !!mau.nhom, soCot = coCa ? 9 : 8, gcNgay = S.ghiChu[khoaNgay(t, S.ngay)] || {}, oGc = k => `<td class="gc" contenteditable="true" spellcheck="false" data-gc="${k}" title="${esc(gcNgay[k] || '')}">${esc(gcNgay[k] || '')}</td>`, TEN = [mau.chay ? 'LỊCH CHẠY' : 'GIỜ XB'].concat(coCa ? 'CA' : [], [coCa ? 'BKS' : 'SỐ XE', 'LÁI XE', 'MSNV', 'SĐT', 'TIẾP VIÊN', 'MSNV', 'SĐT']);
+  const ng = (v, r, nx) => { if (v['g' + r]) nx += ' giaoca'; const ms = v[r], k = v['k' + r], e = s.o[v.i + r + k] || [], x = !ms ? ' thieu' : e.includes('vang') || e.includes('ban') || e.includes('trung') ? ' loi' : e.includes('hai') ? ' haica' : '', p = nn(ms), at = ` data-o="${v.i}|${r}|${k}" title="${esc(e.map(z => LOI[z]).filter(Boolean).join(', '))}"`; return `<td class="ten${nx}${x}"${at}>${ms ? esc(p.ten) : 'THIẾU'}</td><td class="so${nx}${x}"${at}>${esc(ms)}</td><td class="so${nx}${x}"${at}>${esc(ms ? p.sdt : '')}</td>`; };
+  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? ' n' + (bd[v.i].b) : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}">${mau.chay ? SL.lichChay(mau, v.t, v.b).replace(' - ', '<i> - ') + '</i>' : SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`); };
+  const ca2 = hai2 ? -1 : cot[0].findIndex(v => v.k === 1), tach = ca2 > 0 && cot[0].slice(ca2).every(v => v.k === 1), rong = [mau.chay ? 98 : 58].concat(coCa ? 34 : [], [88, 164, 58, 92, 184, 58, 92]), nua = tua[2] ? [hoa(tua[2]), hoa(tua[3])] : [`LƯỢT ĐI (${hoa(mau.ben[0])} ====&gt; ${hoa(mau.ben[1])})`, `LƯỢT VỀ (${hoa(mau.ben[1])} ====&gt; ${hoa(mau.ben[0])})`];
   let h = `<table class="xl chinh1 k${esc(mau.kieu || '')}"><colgroup><col style="width:38px">${cot.map(() => rong.map(w => `<col style="width:${w}px">`).join('')).join('')}</colgroup><thead>` +
     `<tr><th class="tua" colspan="${1 + soCot * cot.length}">${hoa(tua[0] || 'Lịch làm việc tuyến buýt ' + t)}</th></tr><tr><th class="tua ngayt" colspan="${1 + soCot * cot.length}">NGÀY ${S.ngay.split('-').reverse().join('.')}</th></tr>` +
     (hai2 ? `<tr><th></th>${nua.map((x, b) => `<th class="chieu b${b}" colspan="${soCot}">${x}</th>`).join('')}</tr>` : `<tr><th class="phu" colspan="${1 + soCot}">${hoa(tua[1] || mau.ben[0])}</th></tr>`) +
@@ -403,11 +415,17 @@ function veExcel(n, o, s, bd, mau) {
     const o = ms => ms ? `${esc(nn(ms).ten)}${chay.has(ms) ? ' ✓' : ''} (${esc(tuyenGoc({ ms, tuyen: t }) || '?')})` : '';
     return Array.from({ length: m }, (_, i) => `<tr>${i ? '' : `<th class="tangc" rowspan="${m}">TĂNG CƯỜNG</th>`}<td class="ten" colspan="2">${o(a[i])}</td><td class="ten" colspan="2">${o(b[i])}</td></tr>`).join('');
   }
-  return `<div class="giay" style="zoom:${zoom}"><div>${h}</div><div>${ben}${tt}</div></div>`;
+  // bảng Ghi chú: mỗi dòng giờ | xe, người | nội dung, luôn chừa sẵn dòng trống để ghi thêm
+  const so = [...new Set(Object.keys(gcNgay).map(k => (k.match(/^n(\d+)[gxn]$/) || [])[1]).filter(Boolean).map(Number))].sort((a, b) => a - b), cuoi = so.length ? so[so.length - 1] : 0;
+  const cuGc = Object.keys(gcNgay).filter(k => /^[01]_/.test(k)).sort((a, b) => a.slice(2) - b.slice(2)).map(k => { const c = cot[+k[0]] && cot[+k[0]].find(v => v.t === +k.slice(2)); return `<tr><td class="stt"></td><td>${SL.gio(+k.slice(2))}</td><td>${esc(c ? c.xe : '')}</td>${oGc(k)}<td><button class="xoaGc" data-xoagc="${k}" title="Xoá dòng" aria-label="Xoá dòng ghi chú">×</button></td></tr>`; }).join('');
+  const trongGc = Array.from({ length: Math.max(3, 6 - so.length) }, (_, i) => cuoi + 1 + i);
+  const gc = `<table class="xl bangGc" style="width:880px"><colgroup><col style="width:40px"><col style="width:90px"><col style="width:200px"><col style="width:514px"><col style="width:36px"></colgroup><tbody><tr><th class="lam" colspan="5">GHI CHÚ NGÀY ${S.ngay.split('-').reverse().join('.')}</th></tr><tr><th>STT</th><th class="v3">GIỜ</th><th class="v3">XE / NGƯỜI</th><th class="v3">NỘI DUNG</th><th class="v3"></th></tr>${cuGc}${so.concat(trongGc).map(i => dongGc(i, oGc)).join('')}</tbody></table>`;
+  return `<div class="giay" style="zoom:${zoom}"><div>${h}</div><div>${ben}${tt}${gc}</div></div>`;
 }
+const dongGc = (i, o) => `<tr data-dong="${i}"><td class="stt"></td>${o('n' + i + 'g')}${o('n' + i + 'x')}${o('n' + i + 'n')}<td><button class="xoaGc" data-xoagc="n${i}" title="Xoá dòng" aria-label="Xoá dòng ghi chú">×</button></td></tr>`;
 function cotGio(n, bd, mau) {
   const c = mau.ben.map(() => []), goc = {}; if (n.cx) SL.khung(mau, { lot: n.lot.filter(l => !l.them) }).forEach((l, i) => l.g.forEach(([t, b]) => { goc[b + '_' + t] = i; }));
-  n.lot.forEach((l, i) => bd[i].g.forEach(([t, ben], j) => { const kl = j >= bd[i].c.lx ? 1 : 0, kt = j >= bd[i].c.tv ? 1 : 0; (c[ben] = c[ben] || []).push({ t, b: ben, i, k: kl, klx: kl, ktv: kt, xe: SL.bienSo(l, t), lx: l.lx[kl], tv: l.tv[kt], ma: SL.maCa(mau, l, kl), dau: j === 0 || j === bd[i].c.lx, doi: n.cx ? goc[ben + '_' + t] !== i : !!(l.doi && t >= l.doi.t) }); }));
+  n.lot.forEach((l, i) => bd[i].g.forEach(([t, ben], j) => { const kl = j >= bd[i].c.lx ? 1 : 0, kt = j >= bd[i].c.tv ? 1 : 0; (c[ben] = c[ben] || []).push({ t, b: ben, i, k: kl, klx: kl, ktv: kt, xe: SL.bienSo(l, t), lx: l.lx[kl], tv: l.tv[kt], ma: SL.maCa(mau, l, kl), dau: j === 0 || j === bd[i].c.lx, glx: j > 0 && j === bd[i].c.lx && l.lx[0] !== l.lx[1], gtv: j > 0 && j === bd[i].c.tv && l.tv[0] !== l.tv[1], doi: n.cx ? goc[ben + '_' + t] !== i : !!(l.doi && t >= l.doi.t) }); }));
   (n.cx || []).forEach(([t, b, i]) => { if (i < 0) c[b].push({ t, b, i: -1, k: 0, klx: 0, ktv: 0, xe: '', lx: '', tv: '', ma: '', dau: false }); });
   c.forEach(x => x.sort((a, b) => a.t - b.t)); return c;
 }

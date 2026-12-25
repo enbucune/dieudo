@@ -39,7 +39,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   Khung giờ, cách xoay xe, đổi ca đều theo bảng tài có sẵn của anh, đừng tự bày luật mới.
 - Số chuyến từng lốt luôn lấy qua `SL.khung(mau, ngay)`, đừng đọc thẳng `mau.bd`: ngày có rút / thêm xe giữa chừng thì chuyến nằm ở `ngay.cx`.
 - `mau.chay` = số phút mỗi chuyến lấy từ Citybus (chỉ đọc), dùng cho cột Lịch chạy. `mau.buoc` = số nấc xoay mỗi ngày (tuyến 55 là 2). File Excel không có 2 thông tin này, máy chủ tự giữ lại `chay` khi nạp lại.
-- Ghi chú (cột bên cạnh từng chuyến và người xuống ca) lưu ngay từng ô vào trang "Ghi chú", không đi theo nút Lưu của bảng tài. Khoá ô: `bến_phút` hoặc `p<mã NV>`.
+- Ghi chú: anh KHÔNG muốn cột ghi chú trong lịch làm việc. Gom ở bảng Ghi chú bên phải (giờ | xe, người | nội dung) và cột cạnh người xuống ca.
+  Lưu ngay từng ô vào trang "Ghi chú", không đi theo nút Lưu của bảng tài. Khoá ô: `n<dòng><g|x|n>` hoặc `p<mã NV>`.
+- Tô vàng ô người ở chuyến giao ca khi ca sau là người khác; cùng một người chạy tiếp thì không tô.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
   (có cột CA, tên sheet `29-11-17`) và file biểu đồ `30+157`; muốn nạp lại thì phải viết thêm.
