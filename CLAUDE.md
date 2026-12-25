@@ -54,7 +54,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Công = số chuyến chạy thật trên Citybus, trang "Công" trong Sheet, đưa lên bằng `cong-cu/lay-cong.py` (chạy trên máy Mac của anh).
   Tự động: `appscript/lay-cong.js` chạy trên Google khoảng 3 giờ sáng mỗi đêm (`layCongDem`), xem lại 3 ngày và lấy bù ngày thiếu. Bật bằng `batTuLayCong`, tắt bằng `tatTuLayCong`,
   chạy tay trong trình soạn Apps Script. Đăng nhập Citybus nằm trong Thuộc tính tập lệnh, không ghi vào repo. Lịch chạy theo code mới nhất đã `clasp push`, không theo bản web đã deploy.
-  Đổi cách đếm thì sửa cả `lay-cong.js` lẫn `lay-cong.py`. `appsscript.json` có thêm quyền gọi mạng và đặt lịch: anh phải bấm cho phép 1 lần TRƯỚC khi deploy bản web mới, không thì web ngừng chạy.
+  Đổi cách đếm thì sửa cả `lay-cong.js` lẫn `lay-cong.py`. Quyền gọi mạng và đặt lịch anh đã cho phép ngày 25/12/2026. Sau này thêm quyền vào `appsscript.json` thì phải chạy 1 hàm trong trình soạn để cho phép TRƯỚC khi deploy, không thì web ngừng chạy.
   Ngày chưa lấy về thì tạm đếm theo bảng tài đã lưu. Web dùng số này để chọn người lót.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
