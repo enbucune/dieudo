@@ -35,6 +35,10 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - `doc-excel.js`: đọc bảng công và bảng tài Excel ngay trên trình duyệt, tự rút ra biểu đồ giờ, tổ ôm xe, ca cố định, kỳ đảo bến.
 - Sửa `sap-lich.js` hay `doc-excel.js` thì tăng `?v=` trong `index.html`, không thì máy người dùng còn giữ bản cũ.
 - Bảng tài: ngày đã lưu thì hiện bản lưu, ngày chưa lưu thì web tự sắp nối tiếp từ ngày trước. Chỉ khi bấm Lưu mới ghi vào Sheet.
+- **Sắp lịch công bằng** (anh yêu cầu 25/12/2026): theo off đã đăng ký, ai ít chuyến trong tháng được chạy trước, tránh lật ca (tối về khuya, sáng sớm đi lại). Chênh ít thì được, đừng quá chênh.
+  Mỗi ngày `sap` ghép cả tuyến một lượt theo "giá" (`GIA` trong `sap-lich.js`), không còn cho người ôm xe chạy cứng rồi mới tới người lót. Đổi ca **không còn cả tuyến cùng thứ Hai**:
+  từng cặp ôm xe đổi vào lúc người ca chiều được nghỉ. Lật ca = nghỉ dưới 10 tiếng (`NGHI_IT`). Sửa `GIA` thì phải giả lập lại cả tháng cho 4 tuyến rồi mới đưa lên.
+- Màn **Sắp lịch** (`veKeHoach`): lưới người × ngày của tháng, ngày qua là số chuyến thật, ngày tới là lịch web sắp. Bấm ô để cho nghỉ, bấm ngày để mở bảng tài, "Lưu lịch…" lưu nhiều ngày.
 - Màn Bảng tài giữ **bố cục** như file Excel của anh (tiêu đề, cột, bảng bàn giao, danh sách xuống ca); tuyến 55 có cột CA.
   Khung giờ, cách xoay xe, đổi ca đều theo bảng tài có sẵn của anh, đừng tự bày luật mới.
 - **Màu thống nhất cả web** (anh yêu cầu): chỉ dùng các biến ở đầu `<style>`, mỗi màu một nghĩa. Xanh dương các mức = khung, nút, bình thường, chuyến đầu ca;

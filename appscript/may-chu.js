@@ -127,8 +127,8 @@ function docHet_(s, thang) {
   const thT = congNgay_(thang + '-01', -1).slice(0, 7), t0 = s.getSheetByName('Off ' + thT), offTruoc = {};
   if (t0) doc_(t0, 33).forEach(r => { if (r[0]) offTruoc[r[0]] = ngayCua_(r); });
   const mau = {}; doc_(tMau_(s), 2).forEach(r => { if (r[0]) mau[r[0]] = JSON.parse(r[1]); });
-  // bảng tài: cả tháng + 7 ngày trước đó + ngày gần nhất trước nữa của mỗi tuyến (để biết vòng xe đang tới đâu)
-  const tu = congNgay_(thang + '-01', -7), den = thang + '-31', cu2 = {}, bang = [];
+  // bảng tài: cả tháng + 14 ngày trước đó (để biết ai đang chạy ca nào, mấy ngày rồi) + ngày gần nhất trước nữa của mỗi tuyến (để biết vòng xe đang tới đâu)
+  const tu = congNgay_(thang + '-01', -14), den = thang + '-31', cu2 = {}, bang = [];
   doc_(tBang_(s), 5).forEach(r => {
     if (!r[0]) return; const x = { ngay: r[0], tuyen: r[1], nguon: r[2], lot: r[3], luc: r[4] };
     if (r[0] >= tu && r[0] <= den) bang.push(x); else if (r[0] < tu && (!cu2[r[1]] || cu2[r[1]].ngay < r[0])) cu2[r[1]] = x;
@@ -136,7 +136,7 @@ function docHet_(s, thang) {
   Object.keys(cu2).forEach(k => bang.push(cu2[k]));
   bang.forEach(moBang_);
   const ghiChu = {}; doc_(tGc_(s), 4).forEach(r => { if (r[0] >= tu && r[0] <= den && r[3]) (ghiChu[r[1] + '|' + r[0]] = ghiChu[r[1] + '|' + r[0]] || {})[r[2]] = r[3]; });
-  const cong = {}; let congLuc = ''; doc_(tCong_(s), 4).forEach(r => { if (r[0].slice(0, 7) === thang) { cong[r[1] + '|' + r[0]] = JSON.parse(r[2]); if (r[3] > congLuc) congLuc = r[3]; } });
+  const cong = {}; let congLuc = ''; doc_(tCong_(s), 4).forEach(r => { const th = r[0].slice(0, 7); if (th === thang || th === thT) cong[r[1] + '|' + r[0]] = JSON.parse(r[2]); if (th === thang && r[3] > congLuc) congLuc = r[3]; });   // kèm tháng trước để sắp nối
   const nguoiLa = {}; doc_(tLa_(s), 3).forEach(r => { if (r[0]) nguoiLa[r[0]] = { ten: r[1], chuc: r[2] }; });
   return {
     nguoiLa: nguoiLa, cong: cong, congLuc: congLuc, thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,

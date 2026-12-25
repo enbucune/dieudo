@@ -54,7 +54,15 @@ Tuyến 30 và 55 lấy từ chuyến chạy thật tháng 12/2026 trên Citybus
 ### Giao ca và chọn người lót
 - **Giao ca cố định theo lốt**, không theo xe: tuyến 157 lốt Văn Thánh giao sau 6 chuyến, lốt Trương Gia Mô sau 5 chuyến; tuyến 158 sau 10 chuyến.
 - **Biểu đồ giờ cố định theo số xe**: 157 có sẵn bản 13, 12 và 11 xe, đều đủ 158 chuyến.
-- **Chủ xe nghỉ thì người lót vào thay.** Web chọn theo thứ tự: không off, không đang chạy tuyến khác, đúng ca nếu người đó cố định ca;
+- **Từ 25/12/2026 web sắp theo luật công bằng của anh**, không theo đúng nhịp "thứ Hai đổi ca" của bảng tài cũ nữa:
+  - Ai đăng ký off thì chắc chắn nghỉ. Phần dư người còn lại cho người nhiều chuyến nghỉ, người ít chuyến chạy.
+  - Người ôm xe vẫn chạy xe mình (giả lập tháng 1: 95–100%), chỉ nhường khi đã nhiều hơn người lót khoảng 2–3 ca.
+  - Không để ai về tối rồi sáng sớm đi lại (nghỉ dưới 10 tiếng). Bảng tài cũ tuyến 157 mỗi thứ Hai có khoảng 2/3 người ca sáng bị vậy, vì cả tuyến đổi ca cùng ngày.
+    Nên từng cặp ôm xe đổi ca lúc người ca chiều được nghỉ, sau khoảng 4–7 ngày.
+  - Tuyến 55 (2 xe 3 lái) không tránh hết được: mỗi nhóm mỗi ngày có 2 người về muộn mà chỉ 1 việc đi trễ, nên ngày nào cũng ít nhất 1 người lật ca, trừ khi người đó được nghỉ.
+  - Chạy liền quá 6 ngày thì web ưu tiên cho nghỉ.
+  - Giả lập cả tháng 1 so với cách cũ, mỗi người không hoặc có 3 ngày off: lật ca 157 từ 93–96 lượt còn 0–3, tuyến 30 từ 93–96 còn 0–3, 158 từ 26–27 còn 0, 55 từ 434–479 còn 246–315.
+- Cách cũ, để đối chiếu: **Chủ xe nghỉ thì người lót vào thay.** Web chọn theo thứ tự: không off, không đang chạy tuyến khác, đúng ca nếu người đó cố định ca;
   tránh người vừa chạy ca 2 chiều hôm trước vào ca 1 sáng nay; ưu tiên người ít chuyến trong tháng; chủ xe nghỉ nhiều ngày thì giữ người lót cũ.
 - **Hết người lót thì để "Thiếu"**, không tự xếp ai chạy 2 ca. Điều độ tự chọn.
 - Đối chiếu 24/11–26/12 (máy chỉ biết dữ liệu tới hôm trước và ai nghỉ): tuyến 157 xe đúng lốt 97% ngày thường, chủ xe đúng xe đúng ca 95%;
