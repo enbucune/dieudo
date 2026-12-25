@@ -27,7 +27,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, luuGps: luuGps_, noiGps: noiGps_, offNhieu: offNhieu_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, luuGps: luuGps_, noiGps: noiGps_, soNgay: soNgay_, offNhieu: offNhieu_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }

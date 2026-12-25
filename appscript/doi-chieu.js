@@ -12,20 +12,18 @@ const cungNguoi_ = (cb, gps, coTen) => cb === gps || !coTen[gps] && cb.split(' '
 
 // So theo LỊCH CHẠY trên Citybus (anh dặn 26/12/2026), không theo giờ bấm đi, về vì giờ bấm có thể bị chỉnh sai.
 // tho = [{ t: tuyến, p, q: phút đi, về theo lịch chạy, xe, ms, ten, st }] của 1 ngày.
-// Trả { n: chuyến đã chạy, khop, khong: không ai quẹt thẻ, quenThe: người trước quên rút thẻ nên Citybus vẫn đúng, ds: [chỗ Citybus sai] }
-function soGps_(tho, gps) {
-  const coTen = {}, kq = { n: 0, khop: 0, khong: 0, quenThe: 0, ds: [] }, nhom = {}, phu = (a, b, s) => Math.min(b, s[1]) - Math.max(a, s[0]); tho.forEach(x => { if (x.ten) coTen[khongDau_(x.ten)] = x.ten; });
+// Trả { n: chuyến đã chạy, khop, khong: không ai quẹt thẻ, quenThe: người trước quên rút thẻ nên Citybus vẫn đúng, ds: [chuyến Citybus ghi sai tên tài xế] }
+// dangChay: ngày hôm nay, người sau có thể chưa kịp quẹt thẻ nên thẻ của người trước còn mở thì chưa kết luận.
+function soGps_(tho, gps, dangChay) {
+  const coTen = {}, kq = { n: 0, khop: 0, khong: 0, quenThe: 0, ds: [] }, nhom = {}, phu = (x, s) => Math.min(x.q, s[1]) - Math.max(x.p, s[0]); tho.forEach(x => { if (x.ten) coTen[khongDau_(x.ten)] = x.ten; });
   tho.forEach(x => {
-    const chay = CB_CHAY_.indexOf(x.st) >= 0, cb = khongDau_(x.ten), the = (gps[x.xe] || []).slice().sort((a, b) => a[0] - b[0]); let s = null, m = 0;
-    the.forEach(z => { const o = phu(x.p, x.q, z); if (o > m) { m = o; s = z; } }); if (m < 0.4 * (x.q - x.p)) s = null;
-    let loai = '';
-    if (chay) {
-      kq.n++; if (!s || !s[2]) { kq.khong++; return; }
-      if (cungNguoi_(cb, s[2], coTen) || the.some(z => phu(x.p, x.q, z) >= 0.4 * (x.q - x.p) && cungNguoi_(cb, z[2], coTen))) { kq.khop++; return; }
-      const sau = the.find(z => z !== s && z[0] >= s[1] - 5); if (cb && sau && cungNguoi_(cb, sau[2], coTen)) { kq.quenThe++; return; }   // người Citybus ghi quẹt thẻ ngay sau đó trên chính xe này
-      loai = 'nguoi';
-    } else if (x.st === 'IDLE' && s && s[2] && s[3] >= 4 && s[1] - s[0] <= 120 && Math.abs(s[0] - x.p) <= 25 && !tho.some(y => y !== x && y.xe === x.xe && CB_CHAY_.indexOf(y.st) >= 0 && phu(y.p, y.q, s) > 15)) loai = 'quen'; else return;
-    const k = [loai, x.t, x.xe, x.ms, s[2]].join('|'), e = nhom[k] = nhom[k] || { loai: loai, t: x.t, xe: x.xe, h: [], ms: x.ms, cb: x.ten, gps: coTen[s[2]] || s[2], g: [s[0], s[1]] }; e.h.push(x.p); e.g = [Math.min(e.g[0], s[0]), Math.max(e.g[1], s[1])];
+    if (CB_CHAY_.indexOf(x.st) < 0) return; kq.n++;
+    const cb = khongDau_(x.ten), can = 0.4 * (x.q - x.p), the = (gps[x.xe] || []).slice().sort((a, b) => a[0] - b[0]); let s = null, m = 0;
+    the.forEach(z => { const o = phu(x, z); if (o > m) { m = o; s = z; } }); if (m < can || !s[2] || !cb) { kq.khong++; return; }
+    if (the.some(z => phu(x, z) >= can && cungNguoi_(cb, z[2], coTen))) { kq.khop++; return; }
+    const sau = the.find(z => z !== s && z[0] >= s[1] - 5); if (sau && cungNguoi_(cb, sau[2], coTen)) { kq.quenThe++; return; }   // người Citybus ghi quẹt thẻ ngay sau đó trên chính xe này
+    if (dangChay && tho.some(y => y.xe === x.xe && y.p < x.p && phu(y, s) >= can && cungNguoi_(khongDau_(y.ten), s[2], coTen))) { kq.khong++; return; }
+    const k = [x.t, x.xe, x.ms, s[2]].join('|'), e = nhom[k] = nhom[k] || { loai: 'nguoi', t: x.t, xe: x.xe, h: [], ms: x.ms, cb: x.ten, gps: coTen[s[2]] || s[2], g: [s[0], s[1]] }; e.h.push(x.p); e.g = [Math.min(e.g[0], s[0]), Math.max(e.g[1], s[1])];
   });
   kq.ds = Object.keys(nhom).map(k => nhom[k]); return kq;
 }
@@ -41,11 +39,11 @@ function luuDc_(moi) { // giữ 35 ngày
   khoa_(() => { const t = tDc_(so_()), xa = congNgay_(luc_().slice(0, 10), -35); ghi_(t, doc_(t, 3).filter(r => r[0] >= xa && !moi[r[0]]).concat(Object.keys(moi).map(d => [d, json_(moi[d]), luc_()])).sort((a, b) => a[0] < b[0] ? -1 : 1), 3); });
 }
 // Các ngày trong 2 tuần gần đây còn chỗ lệch: điều độ có thể đã sửa trên Citybus nên lấy lại chuyến
-const ngayConLech_ = (nay, toiDa) => doc_(tDc_(so_()), 3).filter(r => r[0] >= congNgay_(nay, -14) && JSON.parse(r[1]).ds.length).map(r => r[0]).slice(-toiDa);
+const ngayConLech_ = (nay, toiDa) => doc_(tDc_(so_()), 3).filter(r => r[0] >= congNgay_(nay, -14) && JSON.parse(r[1]).ds.some(e => e.loai === 'nguoi')).map(r => r[0]).slice(-toiDa);
 function soatLai_(thoNgay) { // thoNgay = { ngày: chuyến mới lấy }: chuyến nào Citybus đã sửa cho khớp thì bỏ khỏi danh sách
   const moi = {}; doc_(tDc_(so_()), 3).forEach(r => {
     const tho = thoNgay[r[0]]; if (!tho || !tho.length) return; const kq = JSON.parse(r[1]), coTen = {}, truoc = JSON.stringify(kq.ds); tho.forEach(x => { if (x.ten) coTen[khongDau_(x.ten)] = 1; });
-    kq.ds = kq.ds.map(e => Object.assign({}, e, { h: e.h.filter(p => { const x = tho.find(y => y.t === e.t && y.xe === e.xe && y.p === p); return x && (e.loai === 'quen' ? CB_CHAY_.indexOf(x.st) < 0 : !cungNguoi_(khongDau_(x.ten), khongDau_(e.gps), coTen)); }) })).filter(e => e.h.length);
+    kq.ds = kq.ds.filter(e => e.loai === 'nguoi').map(e => Object.assign({}, e, { h: e.h.filter(p => { const x = tho.find(y => y.t === e.t && y.xe === e.xe && y.p === p); return x && !cungNguoi_(khongDau_(x.ten), khongDau_(e.gps), coTen); }) })).filter(e => e.h.length);
     if (JSON.stringify(kq.ds) !== truoc) moi[r[0]] = kq;
   });
   if (Object.keys(moi).length) luuDc_(moi);
@@ -64,6 +62,7 @@ function vaoGps_(u, mk) {
 }
 const bien_ = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 function quetGps_(the, ngay, bien) { // { biển số: [[phút vào, phút ra, tên, km]] } của 1 ngày
+  if (!bien.length) return {};   // đầu ngày chưa chuyến nào chạy xong
   const p = tt_(); let ma = JSON.parse(p.getProperty('GPS_XE') || '{}');
   if (bien.some(b => ma[b] == null)) { // mã xe trên GPS3: phải lấy cả danh sách nên nhớ lại, xe không có thì nhớ 0
     const tat = {}, tim = x => { if (Array.isArray(x)) x.forEach(tim); else if (x && typeof x === 'object') { if (x.id != null && x.privateCode) tat[bien_(x.privateCode)] = x.id; Object.keys(x).forEach(k => { if (x[k] && typeof x[k] === 'object') tim(x[k]); }); } };
@@ -71,6 +70,7 @@ function quetGps_(the, ngay, bien) { // { biển số: [[phút vào, phút ra, t
     const moi = {}; Object.keys(ma).concat(bien).forEach(b => { moi[b] = tat[b] || 0; }); ma = moi; p.setProperty('GPS_XE', JSON.stringify(ma));
   }
   const cua = {}; bien.forEach(b => { if (ma[b]) cua[ma[b]] = b; });
+  if (!Object.keys(cua).length) return {};
   const r = goiGps_('/check-in-check-out-detail/page', { pageIndex: 0, pageSize: 5000, fromDate: ngay + 'T00:00:00', toDate: ngay + 'T23:59:59', vehicleIds: Object.keys(cua).map(Number), companyId: 38040, languageId: 1 }, the);
   if ([200, 204].indexOf(r.o.statusCode) < 0) throw new Error('GPS3 trả lỗi ' + (r.o.statusCode || r.ma)); const d = r.o.data || {}, ds = Array.isArray(d) ? d : d.items || [], kq = {};
   const phut = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/); return m ? +m[2] * 60 + +m[3] + (m[1] > ngay ? 1440 : m[1] < ngay ? -1440 : 0) : null; };
@@ -80,12 +80,17 @@ function quetGps_(the, ngay, bien) { // { biển số: [[phút vào, phút ra, t
 function soGpsTuDong_(thoNgay) {
   const p = tt_(), u = p.getProperty('GPS_USER'), mk = p.getProperty('GPS_PASS'); if (!u || !mk) return null;
   try {
-    const the = vaoGps_(u, mk), moi = {}; Object.keys(thoNgay).sort().slice(-14).forEach(d => { const tho = thoNgay[d]; if (tho.length) moi[d] = soGps_(tho, quetGps_(the, d, Object.keys(tho.reduce((o, x) => { o[x.xe] = 1; return o; }, {})))); });
+    const the = vaoGps_(u, mk), moi = {}, luc = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH:mm').split(/[ :]/); Object.keys(thoNgay).sort().slice(-14).forEach(d => { const nay = d === luc[0], tho = thoNgay[d].filter(x => !nay || x.q + 30 <= +luc[1] * 60 + +luc[2]); if (thoNgay[d].length) moi[d] = soGps_(tho, quetGps_(the, d, Object.keys(tho.reduce((o, x) => { o[x.xe] = 1; return o; }, {}))), nay); });
     if (Object.keys(moi).length) luuDc_(moi); p.deleteProperty('GPS_LOI'); return moi;
   } catch (e) { p.setProperty('GPS_LOI', String(e.message || e)); console.log('GPS3: ' + e.message); return null; }
 }
 function noiGps_(u, mk) { // nối xong thì so luôn ngày hôm qua
   u = String(u || '').trim(); mk = String(mk || ''); if (!u || !mk) throw new Error('Nhập đủ tài khoản và mật khẩu GPS3'); vaoGps_(u, mk);
-  tt_().setProperties({ GPS_USER: u, GPS_PASS: mk }); const d = congNgay_(Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), -1), ds = [], hong = [], tho = []; layNgay_(theCitybus_(), d, ds, {}, hong, tho);
-  const r = hong.length ? null : soGpsTuDong_({ [d]: tho }); if (!r) throw new Error(tt_().getProperty('GPS_LOI') || 'chưa lấy đủ chuyến Citybus'); return { ngay: d, n: r[d].n, khop: r[d].khop, khong: r[d].khong, quenThe: r[d].quenThe, lech: r[d].ds.length };
+  tt_().setProperties({ GPS_USER: u, GPS_PASS: mk }); const d = congNgay_(Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), -1), r = soNgay_(d); return { ngay: d, n: r.n, lech: r.ds.length };
+}
+// Điều độ mở ngày nào thì soát tên tài xế ngày đó
+function soNgay_(ngay) {
+  ngay = ngay_(ngay); if (ngay > Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd')) throw new Error('Ngày này chưa chạy'); if (!tt_().getProperty('GPS_USER')) throw new Error('Chưa nối GPS3');
+  const ds = [], ten = {}, hong = [], tho = []; layNgay_(theCitybus_(), ngay, ds, ten, hong, tho); if (hong.length) throw new Error('Chưa lấy đủ chuyến Citybus'); if (ds.length) luuCong_(ds, ten);
+  const r = soGpsTuDong_({ [ngay]: tho }); if (!r) throw new Error(tt_().getProperty('GPS_LOI') || 'GPS3 đang lỗi'); return Object.assign(r[ngay] || { n: 0, khop: 0, khong: 0, quenThe: 0, ds: [] }, { luc: luc_() });
 }

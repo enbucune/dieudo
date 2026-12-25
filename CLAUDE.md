@@ -80,6 +80,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   trên Citybus rồi lưu trang "Đối chiếu GPS3". Chỉ báo lệch, **không tự đổi** công hay lịch vì GPS cũng có lúc sai (quên đăng xuất thẻ). Sửa trên Citybus xong thì tự mất; bấm "Đã xem" thì hết nhắc. Tiếp viên không quẹt thẻ nên không so được.
   Tên GPS3 không dấu và có khi sai 1 chữ cái: `cungNguoi_` coi là cùng người nếu tên đó không phải của ai khác. So theo **Lịch chạy** (`schedule.start_time`, `finish_time`), không theo giờ bấm đi, về (anh dặn).
   Người Citybus ghi mà quẹt thẻ ngay sau đó trên chính xe ấy thì là người trước quên rút thẻ, Citybus vẫn đúng, không báo. Có chỗ Citybus sai thì **báo lại anh** (anh dặn 26/12/2026).
+  Web chỉ cảnh báo **sai tên tài xế của đúng ngày đang xem** (anh dặn), không gom nhiều ngày, không báo mất chuyến. Mở ngày chưa soát thì web tự gọi `soNgay_`.
 - Citybus giữ 2 dòng cùng lịch chạy khi đề xuất mất chuyến rồi ghi lại: `boTrung_` (và `bo_trung` trong lay-cong.py) bỏ dòng `PROPOSE_LOST_TRIP`, nếu không công bị đếm 2 lần.
 - **Ngày nghỉ**: ô có dấu "–" ở màn Đăng ký off là ngày web đang cho nghỉ sẵn. Nút "Tự xếp ngày nghỉ" (`chonNghi`, `offNhieu_`) ghi NT cho đủ 4 ngày/người từ các ngày đó, có xem trước rồi mới ghi.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.

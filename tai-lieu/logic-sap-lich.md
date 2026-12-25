@@ -55,7 +55,8 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 - Tài xế quẹt thẻ trên GPS3 mỗi lần lái, nên so được người lái thật với người ghi trên Citybus.
 - So theo cột **Lịch chạy** trên Citybus, không theo giờ bấm đi, về.
 - Apps Script tự lấy cả Citybus lẫn GPS3 lúc 3 giờ sáng rồi so các ngày vừa qua. GPS3 đổi mật khẩu thì bấm **Nối lại** ở bảng đối chiếu.
-- Web báo 2 loại: **ghi sai người lái**, và **xe có chạy mà Citybus để mất chuyến**.
+- Web chỉ cảnh báo **sai tên tài xế của đúng ngày đang xem**. Xem ngày 25 thì chỉ soát ngày 25.
+- Mở ngày nào chưa soát thì web tự soát, khoảng 10 giây. Bấm **Soát lại** sau khi sửa trên Citybus.
 - Người trước quên rút thẻ khi giao ca thì Citybus vẫn đúng, web không báo.
 - Web chỉ báo, không tự đổi trên Citybus. Điều độ xem lại, sửa trên Citybus thì chỗ đó tự mất.
 - Tiếp viên không quẹt thẻ nên không đối chiếu được.
