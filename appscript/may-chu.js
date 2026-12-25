@@ -187,7 +187,10 @@ function nhap_(goi, thangXem) {
     Object.keys(goi.xe || {}).forEach(k => datXe_(s, k, goi.xe[k]));
     if (goi.mau && Object.keys(goi.mau).length) {
       const tm = tMau_(s), m = doc_(tm, 3).filter(r => r[0]);
-      Object.keys(goi.mau).forEach(k => { const r = [tuyen_(k), json_(goi.mau[k]), luc_()], i = m.findIndex(x => x[0] === r[0]); if (i < 0) m.push(r); else m[i] = r; });
+      Object.keys(goi.mau).forEach(k => {
+        const i = m.findIndex(x => x[0] === tuyen_(k)), cu = i < 0 ? {} : JSON.parse(m[i][1]);
+        if (!goi.mau[k].chay && cu.chay) goi.mau[k].chay = cu.chay; // giờ chạy lấy từ Citybus, file Excel không có
+        const r = [tuyen_(k), json_(goi.mau[k]), luc_()]; if (i < 0) m.push(r); else m[i] = r; });
       ghi_(tm, m, 3);
       const tb = tBang_(s), b = doc_(tb, 5).filter(r => r[0]), vb = {}; b.forEach((r, i) => { vb[r[0] + '|' + r[1]] = i; });
       Object.keys(goi.lich || {}).forEach(k => Object.keys(goi.lich[k]).forEach(ngay => { // ngày đã lưu trên web thì không đè

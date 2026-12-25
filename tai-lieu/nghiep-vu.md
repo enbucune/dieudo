@@ -38,13 +38,17 @@ bảng công tuyến 30 và 55 tháng 12. Chỗ nào là suy luận thì ghi rõ
 | 157 | 13 | 1 nấc/ngày, đảo đầu bến 2 tuần/lần | thứ Hai | 26 + 26 |
 | 158 | 4 | 1 nấc/ngày | thứ Hai | 8 + 8 |
 | 30 | 13 hoặc 12, đều 154 chuyến | 1 nấc/ngày, mỗi bến một vòng, không đảo bến | **Chủ nhật** | 2 lái, 2 tiếp viên mỗi xe |
-| 55 | 17, 216 chuyến | 1 nấc/ngày, mỗi bến một vòng, không đảo bến | xoay từng ngày, xem dưới | 25 + 26 |
+| 55 | 16 (từ 18/12; trước đó 17), 216 chuyến | **2 nấc/ngày** (nguyên cặp xe), mỗi bến một vòng, không đảo bến | xoay từng ngày, xem dưới | 24 + 24 |
+
+Tuyến 30 và 55 lấy từ chuyến chạy thật tháng 12/2026 trên Citybus, vì file bảng tài có sẵn đã cũ (tuyến 55 tháng 11 chạy 17 xe, xoay 1 nấc).
+
+**Lịch chạy** (giờ xuất bến - giờ về bến) theo Citybus: 157 mỗi chuyến 55 phút, 30 là 50, 55 là 45, 158 là 25 (có 28 chuyến ghi 30).
 
 **Tuyến 55 chạy "2 xe 3 lái"** (file Excel cũng ghi vậy). Hai xe đi cặp với 3 lái xe và 3 tiếp viên cố định:
 - Xe 1: lái ca gãy chạy 4 chuyến đầu, lái ca chiều chạy phần còn lại; 1 tiếp viên cả ngày.
 - Xe 2: lái ca sáng chạy 8 chuyến đầu, lái ca gãy chạy phần còn lại; tiếp viên sáng 6 chuyến, tiếp viên chiều phần còn lại.
 - Mỗi ngày mỗi người chuyển một bước: lái xe sáng → gãy → chiều → sáng; tiếp viên sáng → cả ngày → chiều → sáng.
-- Xe thứ 17 không có người ôm, chạy bằng người lót. Kiểu ca đi theo xe, không theo giờ.
+- Khi chạy 17 xe thì xe thứ 17 không có người ôm, chạy bằng người lót. Kiểu ca đi theo xe.
 - Đối chiếu 17–29/11: đúng người đúng ca 95%; vòng xe tính từ 28/11 tới 7/12 đúng từng xe.
 
 ### Giao ca và chọn người lót
@@ -70,7 +74,7 @@ Mỗi xe cần 2 lái xe và 2 tiếp viên một ngày (ca sáng + ca chiều),
 
     suất off trong ngày = số người của tuyến − 2 × số xe chạy
 
-Riêng tuyến 55 thay "2 × số xe" bằng số người cần theo khung (25 lái, 26 tiếp viên).
+Riêng tuyến 55 thay "2 × số xe" bằng số người cần theo khung (16 xe cần 24 lái, 24 tiếp viên).
 
 Tính riêng lái xe và tiếp viên. Duyệt quá số này thì phải có người chạy 2 ca hoặc bớt xe.
 

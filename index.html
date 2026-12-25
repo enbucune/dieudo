@@ -74,6 +74,8 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 .xl th.chieu { color:#fff; font-size:16px; height:32px; background:#2b62a8; border-color:#2b62a8; } .xl th.chieu.b0 { background:#2a7455; border-color:#2a7455; } .xl th.phu { background:#2a7455; border-color:#2a7455; color:#fff; font-size:17px; height:32px; }
 .xl .cot th { position:sticky; top:0; z-index:2; background:#e9eef5; color:#17324d; box-shadow:inset 0 -2px 0 #17324d; }
 .xl .stt { color:#6b7787; } .xl .gio { font-weight:700; background:#f8fafc; border-left:2px solid #17324d; } .xl .xe { font-weight:600; }
+.xl .gio i { font-style:normal; font-weight:400; } .xl .gio { font-variant-numeric:tabular-nums; }
+.lt { display:grid; grid-template-columns:auto 1fr auto; gap:4px 14px; font-size:13px; max-height:240px; overflow:auto; margin-top:8px; } summary { cursor:pointer; }
 .xl .n0 { background:#e2f3e8; } .xl .n1 { background:#e6effb; }
 .xl td.dauca { background:#c9402a; border-color:#c9402a #c9402a #e0877a; color:#fff; } .xl td.haica { color:#c21f1f; font-weight:700; } .xl td.doix { color:#6a2fb5; text-decoration:underline; } .xl td.ca2 { background:#f4c152; font-weight:700; font-size:16px; }
 .xl td.thieu, .xl td.loi { background:#ffe39c; color:#a31515; font-weight:700; } .xl td.loi { text-decoration:line-through; }
@@ -135,7 +137,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 <div id="bao" role="status" hidden></div>
 <dialog id="hop"></dialog>
 
-<script src="sap-lich.js?v=4"></script>
+<script src="sap-lich.js?v=5"></script>
 <script src="doc-excel.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -340,7 +342,7 @@ function veBang() {
   if (SL.doiCaNgay(mau, d)) tin.push(['', 'Hôm nay đổi ca sáng, chiều']);
   const o1 = (l, i, r, c) => { const ms = l[r][c], e = s.o[i + r + c] || [], x = e.includes('thieu') || e.includes('vang') || e.includes('trung') || e.includes('ban') ? 'do' : e.includes('hai') || e.includes('gap') ? 'cam' : e.includes('lot') ? 'lot' : ''; return `<td><button class="ng ${x}" data-o="${i}|${r}|${c}" title="${esc(e.map(v => LOI[v]).filter(Boolean).join(', '))}">${ms ? esc(tenNg(ms)) : 'Thiếu'}</button></td>`; };
   const theoXe = () => '<table class="ds bt"><thead><tr><th>#</th><th>Xe</th><th>Ra bến</th><th>Lái xe ca 1</th><th>Tiếp viên ca 1</th><th>Giao ca</th><th>Lái xe ca 2</th><th>Tiếp viên ca 2</th><th>Chuyến cuối</th><th>Chuyến</th></tr></thead><tbody>' +
-    n.lot.map((l, i) => { const b = bd[i], g = b.g; if (!g.length) return `<tr><td class="mo">${i + 1}</td><td>${esc(l.xe)}</td><td colspan="8" class="mo">Đã rút cả ngày</td></tr>`; return (i && bd[i - 1].b !== b.b ? '<tr class="ngan"><td colspan="10"></td></tr>' : '') + `<tr><td class="mo">${i + 1}</td><td><button class="ng xe" data-xe="${i}">${esc(l.xe || 'Chọn xe')}${l.doi ? ' → ' + esc(l.doi.xe) : ''}</button>${l.rut ? `<span class="mo"> rút ${SL.gio(l.rut)}</span>` : l.them ? '<span class="mo"> thêm</span>' : ''}</td><td>${SL.gio(g[0][0])} <span class="mo">${esc(mau.ben[b.b] || '')}</span></td>${o1(l, i, 'lx', 0)}${o1(l, i, 'tv', 0)}<td>${[...new Set(SL.VAI.map(r => (g[b.c[r]] || g[g.length - 1])[0]))].map(SL.gio).join(' / ')}</td>${o1(l, i, 'lx', 1)}${o1(l, i, 'tv', 1)}<td>${SL.gio(g[g.length - 1][0])}</td><td>${g.length}</td></tr>`; }).join('') + '</tbody></table>';
+    n.lot.map((l, i) => { const b = bd[i], g = b.g; if (!g.length) return `<tr><td class="mo">${i + 1}</td><td>${esc(l.xe)}</td><td colspan="8" class="mo">Đã rút cả ngày</td></tr>`; return (i && bd[i - 1].b !== b.b ? '<tr class="ngan"><td colspan="10"></td></tr>' : '') + `<tr><td class="mo">${i + 1}</td><td><button class="ng xe" data-xe="${i}">${esc(l.xe || 'Chọn xe')}${l.doi ? ' → ' + esc(l.doi.xe) : ''}</button>${l.rut ? `<span class="mo"> rút ${SL.gio(l.rut)}</span>` : l.them ? '<span class="mo"> thêm</span>' : ''}</td><td>${SL.lichChay(mau, g[0][0], g[0][1])} <span class="mo">${esc(mau.ben[b.b] || '')}</span></td>${o1(l, i, 'lx', 0)}${o1(l, i, 'tv', 0)}<td>${[...new Set(SL.VAI.map(r => (g[b.c[r]] || g[g.length - 1])[0]))].map(SL.gio).join(' / ')}</td>${o1(l, i, 'lx', 1)}${o1(l, i, 'tv', 1)}<td>${SL.lichChay(mau, g[g.length - 1][0], g[g.length - 1][1])}</td><td>${g.length}</td></tr>`; }).join('') + '</tbody></table>';
   const ds = (ten, a) => a.length ? `<p><b>${ten}:</b> ${a.join(', ')}</p>` : '';
   const vang = r => S.nhanSu.filter(p => p.tuyen === t && p.chuc === r && o.vang[p.ms]).map(p => esc(p.ten) + ' <span class="mo">' + esc(o.vang[p.ms]) + '</span>');
   $('khung').innerHTML = (tin.length ? '<div class="tin">' + tin.map(x => `<span class="${x[0]}">${esc(x[1])}</span>`).join('') + '</div>' : '') + (S.kieu === 'gio' ? veExcel(n, o, s, bd, mau) : theoXe() + '<div class="chan">' + ds('Lái xe nghỉ', vang('LX')) + ds('Tiếp viên nghỉ', vang('TV')) + ds('Lái xe dư, chưa có xe', s.du.lx.map(p => esc(tenNg(p)))) + ds('Tiếp viên dư, chưa có xe', s.du.tv.map(p => esc(tenNg(p)))) + '</div>');
@@ -350,10 +352,10 @@ function veBang() {
 // (1 đầu bến: xanh trắng xen theo vòng). Tuyến 55 có cột CA: S sáng, G gãy, C chiều, SC cả ngày. Biển số có gạch chân = chuyến đã đổi xe do rút, thêm xe.
 function veExcel(n, o, s, bd, mau) {
   const t = S.tuyen, cot = cotGio(n, bd, mau), hai2 = cot.length > 1, dai = Math.max(...cot.map(x => x.length)), nn = ms => S.nhanSu.find(p => p.ms === ms) || { ten: ms, sdt: '' };
-  const tua = mau.tua || [], hoa = v => esc(String(v || '').toUpperCase()), coCa = !!mau.nhom, soCot = coCa ? 9 : 8, TEN = ['GIỜ XB'].concat(coCa ? 'CA' : [], [coCa ? 'BKS' : 'SỐ XE', 'LÁI XE', 'MSNV', 'SĐT', 'TIẾP VIÊN', 'MSNV', 'SĐT']);
+  const tua = mau.tua || [], hoa = v => esc(String(v || '').toUpperCase()), coCa = !!mau.nhom, soCot = coCa ? 9 : 8, TEN = [mau.chay ? 'LỊCH CHẠY' : 'GIỜ XB'].concat(coCa ? 'CA' : [], [coCa ? 'BKS' : 'SỐ XE', 'LÁI XE', 'MSNV', 'SĐT', 'TIẾP VIÊN', 'MSNV', 'SĐT']);
   const ng = (v, r, nx) => { const ms = v[r], k = v['k' + r], e = s.o[v.i + r + k] || [], x = !ms ? ' thieu' : e.includes('vang') || e.includes('ban') || e.includes('trung') ? ' loi' : e.includes('hai') ? ' haica' : '', p = nn(ms), at = ` data-o="${v.i}|${r}|${k}" title="${esc(e.map(z => LOI[z]).filter(Boolean).join(', '))}"`; return `<td class="ten${nx}${x}"${at}>${ms ? esc(p.ten) : 'THIẾU'}</td><td class="so${nx}${x}"${at}>${esc(ms)}</td><td class="so${nx}${x}"${at}>${esc(ms ? p.sdt : '')}</td>`; };
-  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? ' n' + (bd[v.i].b) : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}">${SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`); };
-  const ca2 = hai2 ? -1 : cot[0].findIndex(v => v.k === 1), tach = ca2 > 0 && cot[0].slice(ca2).every(v => v.k === 1), rong = [58].concat(coCa ? 34 : [], [88, 164, 58, 92, 184, 58, 92]), nua = tua[2] ? [hoa(tua[2]), hoa(tua[3])] : [`LƯỢT ĐI (${hoa(mau.ben[0])} ====&gt; ${hoa(mau.ben[1])})`, `LƯỢT VỀ (${hoa(mau.ben[1])} ====&gt; ${hoa(mau.ben[0])})`];
+  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? ' n' + (bd[v.i].b) : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}">${mau.chay ? SL.lichChay(mau, v.t, v.b).replace(' - ', '<i> - ') + '</i>' : SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`); };
+  const ca2 = hai2 ? -1 : cot[0].findIndex(v => v.k === 1), tach = ca2 > 0 && cot[0].slice(ca2).every(v => v.k === 1), rong = [mau.chay ? 98 : 58].concat(coCa ? 34 : [], [88, 164, 58, 92, 184, 58, 92]), nua = tua[2] ? [hoa(tua[2]), hoa(tua[3])] : [`LƯỢT ĐI (${hoa(mau.ben[0])} ====&gt; ${hoa(mau.ben[1])})`, `LƯỢT VỀ (${hoa(mau.ben[1])} ====&gt; ${hoa(mau.ben[0])})`];
   let h = `<table class="xl chinh1 k${esc(mau.kieu || '')}"><colgroup><col style="width:38px">${cot.map(() => rong.map(w => `<col style="width:${w}px">`).join('')).join('')}</colgroup><thead>` +
     `<tr><th class="tua" colspan="${1 + soCot * cot.length}">${hoa(tua[0] || 'Lịch làm việc tuyến buýt ' + t)}</th></tr><tr><th class="tua ngayt" colspan="${1 + soCot * cot.length}">NGÀY ${S.ngay.split('-').reverse().join('.')}</th></tr>` +
     (hai2 ? `<tr><th></th>${nua.map((x, b) => `<th class="chieu b${b}" colspan="${soCot}">${x}</th>`).join('')}</tr>` : `<tr><th class="phu" colspan="9">${hoa(tua[1] || mau.ben[0])}</th></tr>`) +
@@ -387,8 +389,8 @@ function veExcel(n, o, s, bd, mau) {
 }
 function cotGio(n, bd, mau) {
   const c = mau.ben.map(() => []), goc = {}; if (n.cx) SL.khung(mau, { lot: n.lot.filter(l => !l.them) }).forEach((l, i) => l.g.forEach(([t, b]) => { goc[b + '_' + t] = i; }));
-  n.lot.forEach((l, i) => bd[i].g.forEach(([t, ben], j) => { const kl = j >= bd[i].c.lx ? 1 : 0, kt = j >= bd[i].c.tv ? 1 : 0; (c[ben] = c[ben] || []).push({ t, i, k: kl, klx: kl, ktv: kt, xe: SL.bienSo(l, t), lx: l.lx[kl], tv: l.tv[kt], ma: SL.maCa(mau, l, kl), dau: j === 0 || j === bd[i].c.lx, doi: n.cx ? goc[ben + '_' + t] !== i : !!(l.doi && t >= l.doi.t) }); }));
-  (n.cx || []).forEach(([t, b, i]) => { if (i < 0) c[b].push({ t, i: -1, k: 0, klx: 0, ktv: 0, xe: '', lx: '', tv: '', ma: '', dau: false }); });
+  n.lot.forEach((l, i) => bd[i].g.forEach(([t, ben], j) => { const kl = j >= bd[i].c.lx ? 1 : 0, kt = j >= bd[i].c.tv ? 1 : 0; (c[ben] = c[ben] || []).push({ t, b: ben, i, k: kl, klx: kl, ktv: kt, xe: SL.bienSo(l, t), lx: l.lx[kl], tv: l.tv[kt], ma: SL.maCa(mau, l, kl), dau: j === 0 || j === bd[i].c.lx, doi: n.cx ? goc[ben + '_' + t] !== i : !!(l.doi && t >= l.doi.t) }); }));
+  (n.cx || []).forEach(([t, b, i]) => { if (i < 0) c[b].push({ t, b, i: -1, k: 0, klx: 0, ktv: 0, xe: '', lx: '', tv: '', ma: '', dau: false }); });
   c.forEach(x => x.sort((a, b) => a.t - b.t)); return c;
 }
 // sửa: luôn làm trên bản sao, bấm Lưu mới lên Sheet
@@ -438,7 +440,8 @@ function moXe(i) { // bấm vào số xe: thay biển số, đổi lốt, rút
   if (i < 0) return; const t = S.tuyen, mau = S.mau[t], n = lichCua(t, S.ngay), l = n.lot[i], h = $('hop'), bd = SL.khung(mau, n);
   h.innerHTML = `<h2>Xe ${esc(l.xe)}</h2><form><label for="xBien">Thay bằng xe</label><input id="xBien" list="dsXe" autocapitalize="characters" placeholder="Biển số, ví dụ 50H12345"><datalist id="dsXe">${mau.xe.filter(x => x !== l.xe).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     ${n.cx ? '' : `<label for="xDoi">Đổi lốt với</label><select id="xDoi"><option value="">Không đổi</option>${n.lot.map((x, j) => j === i ? '' : `<option value="${j}">${SL.gio(bd[j].g[0][0])} ${esc(x.xe)}</option>`).join('')}</select>`}
-    <div class="rong mo">Người ôm xe đi theo xe. Xe thay sẽ chạy tiếp các ngày sau, tới khi anh đổi lại.</div><div class="rong sai" id="xSai" role="alert"></div>
+    <div class="rong mo">Người ôm xe đi theo xe. Xe thay sẽ chạy tiếp các ngày sau, tới khi anh đổi lại.</div>
+    <details class="rong"><summary>Lộ trình hôm nay: ${bd[i].g.length} chuyến</summary><div class="lt">${bd[i].g.map(([g, b], j) => `<span>${SL.lichChay(mau, g, b)}</span><span>${esc(mau.ben.length > 1 ? mau.ben[b] + ' → ' + mau.ben[1 - b] : mau.ben[0])}</span><span class="mo">${esc(tenNg(n.lot[i].lx[j >= bd[i].c.lx ? 1 : 0]) || 'thiếu lái xe')}</span>`).join('')}</div></details><div class="rong sai" id="xSai" role="alert"></div>
     <div class="rong hang"><button type="button" id="xRut">Rút xe này…</button><span class="day hang"><button type="button" id="xHuy">Huỷ</button><button class="chinh">Đổi</button></span></div></form>`;
   h.onclick = null; $('xHuy').onclick = () => h.close(); $('xRut').onclick = () => { h.close(); moRut(i); };
   h.querySelector('form').onsubmit = e => {
@@ -494,8 +497,8 @@ $('themXe').onclick = () => {
 function xoayXe(huong, ben) { if (lichCua(S.tuyen, S.ngay).cx) return bao('Ngày này đã rút hoặc thêm xe giữa ngày. Bấm Hoàn tác phần đó trước rồi mới xoay.'); suaBang(m => SL.xoayTay(S.mau[S.tuyen], m, huong, ben)); }
 $('xoayToi').onclick = () => xoayXe(1, null); $('xoayLui').onclick = () => xoayXe(-1, null);
 $('xoayChon').onclick = () => {
-  const mau = S.mau[S.tuyen], h = $('hop'), hai2 = mau.ben.length > 1;
-  h.innerHTML = '<h2>Xoay xe</h2><p class="mo">Người ôm xe đi theo xe. Các ngày sau xoay tiếp từ ngày này.</p><div class="cuon">' + [[1, '', 'Tới 1 nấc' + (hai2 ? ', cả hai bến' : ''), 'như sang ngày mai'], [-1, '', 'Lùi 1 nấc' + (hai2 ? ', cả hai bến' : ''), '']].concat(hai2 ? mau.ben.flatMap((b, i) => [[1, i, 'Tới 1 nấc, chỉ ' + b, ''], [-1, i, 'Lùi 1 nấc, chỉ ' + b, '']]).concat([[0, '', 'Đảo đầu bến', 'hai bến đổi xe cho nhau']]) : []).map(x => `<button class="chonNg" data-x="${x[0]}|${x[1]}">${esc(x[2])}<small>${esc(x[3])}</small></button>`).join('') + '</div><div class="hang" style="margin-top:12px"><button class="day" id="dong">Đóng</button></div>';
+  const mau = S.mau[S.tuyen], h = $('hop'), hai2 = mau.ben.length > 1, buoc = mau.buoc > 1 ? `${mau.buoc} nấc (nguyên cặp xe)` : '1 nấc';
+  h.innerHTML = '<h2>Xoay xe</h2><p class="mo">Người ôm xe đi theo xe. Các ngày sau xoay tiếp từ ngày này.</p><div class="cuon">' + [[1, '', 'Tới ' + buoc + (hai2 ? ', cả hai bến' : ''), 'như sang ngày mai'], [-1, '', 'Lùi ' + buoc + (hai2 ? ', cả hai bến' : ''), '']].concat(hai2 ? mau.ben.flatMap((b, i) => [[1, i, 'Tới ' + buoc + ', chỉ ' + b, ''], [-1, i, 'Lùi ' + buoc + ', chỉ ' + b, '']]).concat([[0, '', 'Đảo đầu bến', 'hai bến đổi xe cho nhau']]) : []).map(x => `<button class="chonNg" data-x="${x[0]}|${x[1]}">${esc(x[2])}<small>${esc(x[3])}</small></button>`).join('') + '</div><div class="hang" style="margin-top:12px"><button class="day" id="dong">Đóng</button></div>';
   $('dong').onclick = () => h.close(); h.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; h.onclick = null; h.close(); const [g, ben] = b.dataset.x.split('|'); xoayXe(+g, ben === '' ? null : +ben); };
   h.showModal();
 };

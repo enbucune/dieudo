@@ -20,7 +20,10 @@ const SL = (function () {
   const doiCaNgay = (mau, iso) => !mau.nhom && (utc(iso) + 3 + (mau.doiCa === 'CN' ? 1 : 0)) % 7 === 0;
   const gio = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   const sucChua = bd => { const n = [0, 0]; bd.forEach(l => n[l.b]++); return n; };
-  const xoay = v => v.slice(1).concat(v.slice(0, 1));
+  const xoay = (v, n) => { const k = v.length ? (n || 1) % v.length : 0; return v.slice(k).concat(v.slice(0, k)); };   // n nấc; mẫu.buoc: tuyến 55 xoay 2 nấc (nguyên cặp xe)
+  // Giờ về bến của 1 chuyến theo lịch chạy trên Citybus: mẫu.chay = { mac: số phút, rieng: { 'bến_phút': số phút } }
+  const gioVe = (mau, t, b) => { const c = mau.chay; return c ? t + ((c.rieng || {})[b + '_' + t] || c.mac) : null; };
+  const lichChay = (mau, t, b) => { const v = gioVe(mau, t, b); return gio(t) + (v == null ? '' : ' - ' + gio(v)); };
 
   // Phút tối thiểu từ lúc xe rời bến này tới lúc rời bến kia. 30, 55, 157 lấy theo số ghi trong file của điều độ; tuyến khác lấy khoảng ngắn nhất đang chạy.
   const PHUT = { 30: 50, 55: 45, 157: 55 };
@@ -84,7 +87,7 @@ const SL = (function () {
 
   // Vòng xe của ngày hôm sau: mỗi bến xoay 1 nấc; đúng kỳ thì 2 bến đổi xe cho nhau, bến dư xe thì xe cuối vòng ở lại đúng chỗ.
   function sangNgay(mau, vong, iso) {
-    const v = vong.map(xoay);
+    const v = vong.map(x => xoay(x, mau.buoc));
     if (!laNgayDao(mau, iso) || !v[0].length || !v[1].length) return v;
     return doiBen(v);
   }
@@ -96,7 +99,7 @@ const SL = (function () {
   // Xoay tay: huong 1 = tới 1 nấc như sang ngày mai, -1 = lùi, 0 = đảo đầu bến. ben null = cả hai bến. Người đi theo xe.
   function xoayTay(mau, ngay, huong, ben) {
     const bd = bieuDo(mau, ngay.lot.length); let v = [[], []]; ngay.lot.forEach((l, i) => v[bd[i].b].push(l));
-    v = huong === 0 ? doiBen(v) : v.map((x, b) => ben != null && b !== ben ? x : huong > 0 ? xoay(x) : x.slice(-1).concat(x.slice(0, -1)));
+    v = huong === 0 ? doiBen(v) : v.map((x, b) => ben != null && b !== ben ? x : xoay(x, huong > 0 ? mau.buoc || 1 : x.length - (mau.buoc || 1) % x.length));
     const dem = [0, 0]; return { lot: bd.map(l => v[l.b][dem[l.b]++]) };
   }
   const vongCua = (mau, ngay) => { const lot = lotChinh(ngay), bd = bieuDo(mau, lot.length), v = [[], []]; lot.forEach((l, i) => v[bd[i].b].push({ to: l.to, xe: l.doi ? l.doi.xe : l.xe })); return v; };
@@ -256,6 +259,6 @@ const SL = (function () {
     return { o: oLoi, du, dem };
   }
 
-  return { VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, bienSo, xoayTay, phutToiThieu, lap, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
+  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, bienSo, xoayTay, phutToiThieu, lap, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
 })();
 if (typeof module !== 'undefined') module.exports = SL;
