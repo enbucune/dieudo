@@ -1,0 +1,132 @@
+// Máy chủ web điều độ. Dữ liệu nằm trong 1 Google Sheet do script tự tạo ở Drive của anh (lần mở đầu tiên).
+// Sheet "Nhân sự": mỗi dòng = 1 người ở 1 tuyến. Sheet "Off yyyy-mm": mỗi dòng = 1 mã NV, cột 1..31.
+// Off đi theo mã NV nên người chạy nhiều tuyến chỉ có 1 dòng off.
+const COT_NS = ['Mã NV', 'Tên', 'Chức', 'Tuyến', 'SĐT', 'Đầu tài', 'Chi nhánh'];
+const MA_OFF = ['NT', 'P', 'Ô', 'O', 'Ro', 'ĐT'];
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index').setTitle('Điều độ')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function khoa_(viec) {
+  const k = LockService.getScriptLock();
+  k.waitLock(20000);
+  try { const kq = viec(); SpreadsheetApp.flush(); return kq; } finally { k.releaseLock(); }
+}
+function so_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const s = SpreadsheetApp.create('Điều độ - dữ liệu nhân sự và off');
+  p.setProperty('SHEET_ID', s.getId());
+  return s;
+}
+function trang_(s, ten, cot) {
+  let t = s.getSheetByName(ten);
+  if (!t) {
+    t = s.insertSheet(ten);
+    const thieu = cot.length - t.getMaxColumns(); // Sheet mới chỉ có 26 cột, tháng cần 33
+    if (thieu > 0) t.insertColumnsAfter(t.getMaxColumns(), thieu);
+    t.getRange(1, 1, t.getMaxRows(), cot.length).setNumberFormat('@'); // chữ, để SĐT không mất số 0 đầu
+    t.getRange(1, 1, 1, cot.length).setValues([cot]).setFontWeight('bold');
+    t.setFrozenRows(1);
+  }
+  return t;
+}
+function doc_(t, soCot) { const n = t.getLastRow() - 1; return n > 0 ? t.getRange(2, 1, n, soCot).getDisplayValues() : []; }
+function ghi_(t, dong, soCot) {
+  const cu = t.getLastRow() - 1;
+  const thieu = dong.length + 1 - t.getMaxRows();
+  if (thieu > 0) t.insertRowsAfter(t.getMaxRows(), thieu);
+  if (dong.length) t.getRange(2, 1, dong.length, soCot).setNumberFormat('@').setValues(dong);
+  if (cu > dong.length) t.getRange(2 + dong.length, 1, cu - dong.length, soCot).clearContent();
+}
+const cotOff_ = () => ['Mã NV', 'Tên'].concat(Array.from({ length: 31 }, (_, i) => String(i + 1)));
+const tNs_ = s => trang_(s, 'Nhân sự', COT_NS);
+const tXe_ = s => trang_(s, 'Số xe', ['Tuyến', 'Số xe chạy']);
+function tOff_(s, thang) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(thang)) throw new Error('Tháng không đúng: ' + thang);
+  return trang_(s, 'Off ' + thang, cotOff_());
+}
+
+function docHet_(s, thang) {
+  const off = {}, xe = {};
+  doc_(tOff_(s, thang), 33).forEach(r => {
+    const o = {}; for (let d = 1; d <= 31; d++) if (r[d + 1]) o[d] = r[d + 1];
+    if (r[0]) off[r[0]] = o;
+  });
+  doc_(tXe_(s), 2).forEach(r => { if (r[0] && r[1] !== '') xe[r[0]] = +r[1]; });
+  return {
+    thang: thang, off: off, xe: xe, link: s.getUrl(),
+    nhanSu: doc_(tNs_(s), 7).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6] }))
+  };
+}
+
+// ---------- web gọi ----------
+function tai(thang) { return khoa_(() => docHet_(so_(), thang)); }
+
+// Đổi 1 ô. "cu" = mã web đang thấy; nếu trên Sheet đã khác (người khác vừa sửa) thì không ghi đè, trả mã thật về.
+function tickOff(thang, ms, ten, ngay, ma, cu) {
+  ngay = +ngay; ms = String(ms);
+  if (!(ngay >= 1 && ngay <= new Date(+thang.slice(0, 4), +thang.slice(5), 0).getDate())) throw new Error('Ngày không đúng');
+  if (ma && MA_OFF.indexOf(ma) < 0) throw new Error('Mã không đúng: ' + ma);
+  return khoa_(() => {
+    const t = tOff_(so_(), thang), i = doc_(t, 1).findIndex(r => r[0] === ms);
+    if (i < 0) {
+      if (cu) return { ok: false, ma: '' };
+      const r = [ms, ten].concat(Array(31).fill('')); r[ngay + 1] = ma;
+      if (ma) ghi_(t, doc_(t, 33).concat([r]), 33);
+      return { ok: true, ma: ma };
+    }
+    const o = t.getRange(i + 2, ngay + 2), that = o.getDisplayValue();
+    if (that !== (cu || '')) return { ok: false, ma: that };
+    o.setNumberFormat('@').setValue(ma);
+    return { ok: true, ma: ma };
+  });
+}
+
+// Nạp từ Excel: thêm/sửa người theo (mã NV + tuyến); ô off chỉ điền vào chỗ trống, không đè ô đã có.
+function nhap(goi, thangXem) {
+  return khoa_(() => {
+    const s = so_(), tn = tNs_(s), ds = doc_(tn, 7).filter(r => r[0]), vt = {};
+    ds.forEach((r, i) => { vt[r[0] + '|' + r[3]] = i; });
+    (goi.nhanSu || []).forEach(p => {
+      const r = [p.ms, p.ten, p.chuc, p.tuyen, p.sdt, p.dau, p.cn].map(v => String(v == null ? '' : v)), k = r[0] + '|' + r[3];
+      if (!/^\d+$/.test(r[0]) || !r[1] || !r[3]) return;
+      if (vt[k] == null) { vt[k] = ds.length; ds.push(r); }
+      else ds[vt[k]] = ds[vt[k]].map((v, c) => r[c] || v);
+    });
+    ghi_(tn, ds, 7);
+    const lech = [];
+    Object.keys(goi.off || {}).forEach(thang => {
+      const t = tOff_(s, thang), d = doc_(t, 33).filter(r => r[0]), v2 = {};
+      d.forEach((r, i) => { v2[r[0]] = i; });
+      Object.keys(goi.off[thang]).forEach(ms => {
+        if (v2[ms] == null) { v2[ms] = d.length; d.push([ms, (ds.find(r => r[0] === ms) || [])[1] || ''].concat(Array(31).fill(''))); }
+        const r = d[v2[ms]], o = goi.off[thang][ms];
+        Object.keys(o).forEach(n => {
+          if (MA_OFF.indexOf(o[n]) < 0) return;
+          if (!r[+n + 1]) r[+n + 1] = o[n]; else if (r[+n + 1] !== o[n]) lech.push(r[1] + ' ngày ' + n);
+        });
+      });
+      ghi_(t, d, 33);
+    });
+    Object.keys(goi.xe || {}).forEach(k => datXe_(s, k, goi.xe[k]));
+    return Object.assign(docHet_(s, thangXem), { lech: lech });
+  });
+}
+function datXe_(s, tuyen, so) {
+  const t = tXe_(s), d = doc_(t, 2).filter(r => r[0]), i = d.findIndex(r => r[0] === String(tuyen)), v = so === '' || so == null ? '' : String(Math.max(0, Math.round(+so)));
+  if (i < 0) d.push([String(tuyen), v]); else d[i][1] = v;
+  ghi_(t, d, 2);
+}
+function luuXe(tuyen, so) { return khoa_(() => { datXe_(so_(), tuyen, so); return true; }); }
+
+// Bỏ người khỏi 1 tuyến. Off đã đăng ký vẫn giữ (người đó có thể còn ở tuyến khác).
+function boNguoi(ms, tuyen) {
+  return khoa_(() => {
+    const t = tNs_(so_()), d = doc_(t, 7);
+    ghi_(t, d.filter(r => r[0] && !(r[0] === String(ms) && r[3] === String(tuyen))), 7);
+    return true;
+  });
+}

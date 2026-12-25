@@ -69,4 +69,5 @@ Mỗi tháng một bảng, mỗi tuyến một sheet, tách lái xe và tiếp v
 Chi nhánh `TC` có lẽ là tăng cường (suy luận). Có người ghi "HCM - 157" trong bảng công tuyến 55: người của
 tuyến 157 sang chạy lót.
 
-Bảng tài đã ghi ai chạy ngày nào, nên công tính thẳng được từ bảng tài, khỏi chấm tay lần hai.
+Anh chốt 25/12/2026: công tính bằng **số chuyến chạy thực tế** trong ngày (link dữ liệu gửi sau).
+Bảng tài chỉ là kế hoạch, không dùng để chốt công.

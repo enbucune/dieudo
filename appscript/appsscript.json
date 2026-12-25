@@ -1,7 +1,8 @@
 {
   "timeZone": "Asia/Ho_Chi_Minh",
-  "dependencies": {
-  },
+  "dependencies": {},
   "exceptionLogging": "STACKDRIVER",
-  "runtimeVersion": "V8"
+  "runtimeVersion": "V8",
+  "oauthScopes": ["https://www.googleapis.com/auth/spreadsheets"],
+  "webapp": { "executeAs": "USER_ACCESSING", "access": "MYSELF" }
 }

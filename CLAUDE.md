@@ -11,7 +11,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   và số ca từng người trong tháng 12/2026. Tên người đã thay bằng mã LX01, TV01…
 
 ## Chỗ để
-- Repo này để riêng tư. Phần máy chủ là Google Apps Script, mã dự án nằm ở `appscript/.clasp.json` (đang trống).
+- Repo này để riêng tư. Phần máy chủ là Google Apps Script, mã dự án nằm ở `appscript/.clasp.json`.
 - Đưa code lên Apps Script bằng `clasp` trên máy Mac của anh. Phiên Claude trên web không có đăng nhập đó.
 
 ## Luật cứng
@@ -20,7 +20,18 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   không theo tên và không theo từng tuyến riêng.
 - Số xe, số người, suất off khác nhau theo tuyến và theo ngày: tính từ dữ liệu, không viết cứng trong code.
 
+## Anh đã chốt (25/12/2026)
+- Điều độ tự bấm ô off, nhân viên không đăng nhập. Mỗi người mỗi tháng: 4 lần bấm đầu là `NT`, lần thứ 5 là `P`
+  (theo thứ tự bấm, không theo ngày). Bấm lại ô đã có thì xoá.
+- **Công = số chuyến chạy thực tế trong ngày**, không phải 1 ngày = 1 công. Anh sẽ gửi link dữ liệu chạy sau.
+
+## Đang có
+- `appscript/index.html`: cả trang web (lưới off theo tháng, danh sách nhân sự, nạp Excel). Đọc Excel ngay trên trình duyệt.
+- `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.
+- Bản chạy thật là web app Apps Script, chỉ tài khoản của anh mở được (`access: MYSELF`).
+  Đổi code thì `clasp push` rồi `clasp create-deployment -i <mã bản đang chạy>` để giữ nguyên link.
+- Chạy thử không cần Google: `node thu/chay.js`, mở http://localhost:5310 (dữ liệu chỉ nằm trong bộ nhớ).
+
 ## Chưa chốt (hỏi anh, đừng tự đoán)
-1. Nhân viên tự đăng ký off trên điện thoại, hay điều độ nhập hộ?
-2. Chạy 2 ca trong một ngày tính 1 hay 2 công?
-3. Mã "ĐT" trong bảng công nghĩa là gì, có tính công không?
+1. Lần bấm thứ 6 trở đi trong tháng ghi mã gì? Hiện web mở bảng cho chọn Ô / O / Ro.
+2. Mã "ĐT" trong bảng công tuyến 30, 55 nghĩa là gì? Hiện giữ nguyên khi nạp, không tính vào số người off.

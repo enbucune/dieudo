@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Điều độ</title>
+<style>
+:root { --nen:#f7f7f9; --the:#fff; --chu:#1d1d24; --mo:#6d6d7a; --vien:#e3e3ea; --tim:#6b4de6; --timnhat:#efebff;
+  --nt:#d9f0e3; --ntc:#136a3d; --p:#dbe9ff; --pc:#1a4fa8; --khac:#ffe9cf; --khacc:#8a4b00; --do:#c62828; --donhat:#fde3e3; --cn:#fafafc; }
+@media (prefers-color-scheme: dark) { :root { --nen:#141418; --the:#1d1d23; --chu:#ececf2; --mo:#9c9caa; --vien:#32323c; --tim:#a08bff; --timnhat:#2b2545;
+  --nt:#173f2a; --ntc:#8fe0b1; --p:#1a3157; --pc:#a9c9ff; --khac:#4a3111; --khacc:#ffc988; --do:#ff8a8a; --donhat:#4a2020; --cn:#22222a; } }
+* { box-sizing:border-box; }
+html, body { height:100%; margin:0; }
+body { display:flex; flex-direction:column; background:var(--nen); color:var(--chu); font:14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select { font:inherit; color:inherit; }
+button { background:var(--the); border:1px solid var(--vien); border-radius:8px; padding:6px 12px; cursor:pointer; white-space:nowrap; }
+button.on { background:var(--timnhat); border-color:var(--tim); color:var(--tim); font-weight:600; }
+button.chinh { background:var(--tim); border-color:var(--tim); color:#fff; }
+@media (prefers-color-scheme: dark) { button.chinh { color:#17132b; } }
+button:focus-visible, input:focus-visible, select:focus-visible, td.o:focus-visible { outline:2px solid var(--tim); outline-offset:-1px; }
+input, select { background:var(--the); border:1px solid var(--vien); border-radius:8px; padding:6px 8px; }
+a { color:var(--tim); }
+[hidden] { display:none !important; }
+header { padding:10px 14px 8px; display:flex; flex-direction:column; gap:8px; }
+.hang { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.day { margin-left:auto; }
+.nhom { display:inline-flex; }
+.nhom button { border-radius:0; margin-left:-1px; }
+.nhom button:first-child { border-radius:8px 0 0 8px; margin-left:0; }
+.nhom button:last-child { border-radius:0 8px 8px 0; }
+.nhom button.on { position:relative; z-index:1; }
+#thang { min-width:112px; text-align:center; font-weight:600; }
+#soxe { width:64px; }
+.mo { color:var(--mo); }
+main { flex:1; min-height:0; margin:0 14px 14px; background:var(--the); border:1px solid var(--vien); border-radius:12px; overflow:auto; }
+table { border-collapse:separate; border-spacing:0; width:100%; }
+th, td { border-bottom:1px solid var(--vien); padding:0 6px; height:34px; text-align:left; }
+thead th { position:sticky; top:0; z-index:2; background:var(--the); font-weight:600; font-size:12px; }
+.luoi th.ng, .luoi td.o { width:34px; min-width:34px; padding:0; text-align:center; border-left:1px solid var(--vien); }
+.luoi th.ng small { display:block; font-weight:400; color:var(--mo); }
+.luoi thead tr:nth-child(2) th { top:40px; height:26px; }
+.luoi thead tr:first-child th { height:40px; }
+.luoi .ten { position:sticky; left:0; z-index:1; background:var(--the); min-width:190px; max-width:230px; }
+.luoi thead .ten { z-index:3; }
+.luoi .ten b { font-weight:500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.luoi .ten small { color:var(--mo); }
+.luoi .dem { min-width:84px; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.cn { background:var(--cn); }
+.nay { box-shadow:inset 2px 0 0 var(--tim), inset -2px 0 0 var(--tim); }
+td.o { cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:12px; font-weight:600; touch-action:manipulation; }
+td.o:hover { background:var(--timnhat); }
+td.NT { background:var(--nt); color:var(--ntc); } td.P { background:var(--p); color:var(--pc); } td.K { background:var(--khac); color:var(--khacc); }
+td.cho { opacity:.55; }
+th.qua { background:var(--donhat) !important; color:var(--do); }
+.ds td { height:38px; }
+.trong { padding:48px 20px; text-align:center; color:var(--mo); }
+.trong button { margin-top:14px; }
+#chon { position:fixed; z-index:20; background:var(--the); border:1px solid var(--vien); border-radius:12px; padding:10px; box-shadow:0 8px 30px #0003; width:246px; }
+#chon p { margin:0 0 8px; font-size:13px; }
+#chon div { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+#chon button { padding:6px 8px; text-align:left; font-size:13px; }
+#bao { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--chu); color:var(--nen); padding:10px 16px; border-radius:10px; z-index:30; max-width:90vw; }
+dialog { border:1px solid var(--vien); border-radius:14px; background:var(--the); color:var(--chu); width:min(460px, 92vw); padding:18px; }
+dialog::backdrop { background:#0006; }
+dialog h2 { margin:0 0 10px; font-size:17px; }
+dialog ul { padding-left:18px; margin:8px 0 14px; }
+@media (max-width:640px) { header { padding:8px; } main { margin:0 0 0; border-radius:0; border-width:1px 0 0; } .luoi .ten { min-width:132px; max-width:132px; } .day { margin-left:0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="hang">
+    <span class="nhom" id="man"><button data-v="off">Đăng ký off</button><button data-v="ns">Nhân sự</button></span>
+    <span class="hang" id="tuyen"></span>
+    <span class="hang day"><a id="link" target="_blank" rel="noopener" hidden>Mở Sheet</a><button id="nap">Nạp Excel</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
+  </div>
+  <div class="hang" id="thanh" hidden>
+    <span class="nhom" id="chuc"><button data-v="LX">Lái xe</button><button data-v="TV">Tiếp viên</button></span>
+    <span class="nhom" id="bothang"><button id="truoc" aria-label="Tháng trước">‹</button><button id="thang" title="Về tháng này"></button><button id="sau" aria-label="Tháng sau">›</button></span>
+    <label id="boxe">Số xe chạy <input id="soxe" type="number" min="0" max="99" inputmode="numeric"></label>
+    <span class="mo" id="suat"></span>
+    <select id="sap" class="day" aria-label="Sắp xếp"><option value="">Theo danh sách</option><option value="it">Off ít nhất trước</option><option value="nhieu">Off nhiều nhất trước</option></select>
+    <input id="tim" class="day" type="search" placeholder="Tìm tên, mã NV, SĐT" hidden>
+  </div>
+</header>
+<main id="khung"><div class="trong">Đang tải…</div></main>
+<div id="chon" hidden></div>
+<div id="bao" role="status" hidden></div>
+<dialog id="hop"></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const goi = (ham, ...a) => new Promise((ok, loi) => google.script.run.withSuccessHandler(ok).withFailureHandler(loi)[ham](...a));
+const TEN_MA = { NT: 'Nghỉ tuần', P: 'Phép tháng', 'Ô': 'Ốm BHXH', O: 'Vô kỷ luật', Ro: 'Không lương', 'ĐT': 'ĐT (chưa rõ nghĩa)' };
+const SO_NT = 4, SO_P = 1;                       // mỗi tháng: 4 lần bấm đầu là NT, lần thứ 5 là P
+const NGHI = ['NT', 'P', 'Ô', 'O', 'Ro'];        // mã tính vào số người off trong ngày (ĐT chưa rõ nên chưa tính)
+const nay = new Date(), hai = n => String(n).padStart(2, '0');
+const S = { man: 'off', tuyen: '', chuc: 'LX', thang: nay.getFullYear() + '-' + hai(nay.getMonth() + 1), sap: '', tim: '', nhanSu: [], off: {}, xe: {} };
+const soNgay = t => new Date(+t.slice(0, 4), +t.slice(5), 0).getDate();
+const thu = (t, d) => new Date(+t.slice(0, 4), +t.slice(5) - 1, d).getDay();
+const offCua = ms => S.off[ms] || {};
+const dem = (ms, ma) => Object.values(offCua(ms)).filter(v => ma ? v === ma : NGHI.includes(v)).length;
+const nguoi = () => S.nhanSu.filter(p => p.tuyen === S.tuyen && p.chuc === S.chuc);
+let hBao; function bao(s) { $('bao').textContent = s; $('bao').hidden = false; clearTimeout(hBao); hBao = setTimeout(() => $('bao').hidden = true, 4500); }
+const loi = e => bao('Lỗi: ' + (e && e.message || e));
+
+// ---------- vẽ ----------
+function suatOff() { const x = S.xe[S.tuyen]; return x == null ? null : Math.max(0, nguoi().length - 2 * x); }
+function ve() {
+  const ds = [...new Set(S.nhanSu.map(p => p.tuyen))].sort((a, b) => a - b);
+  if (!ds.includes(S.tuyen)) S.tuyen = ds[0] || '';
+  $('tuyen').innerHTML = ds.map(t => `<button data-v="${esc(t)}" class="${t === S.tuyen ? 'on' : ''}">${esc(t)}</button>`).join('');
+  for (const [k, v] of [['man', S.man], ['chuc', S.chuc]]) for (const b of $(k).children) b.classList.toggle('on', b.dataset.v === v);
+  $('thanh').hidden = !ds.length;
+  const off = S.man === 'off';
+  $('bothang').hidden = $('boxe').hidden = $('suat').hidden = $('sap').hidden = !off; $('tim').hidden = off;
+  $('thang').textContent = 'Tháng ' + +S.thang.slice(5) + '/' + S.thang.slice(0, 4);
+  if (document.activeElement !== $('soxe')) $('soxe').value = S.xe[S.tuyen] == null ? '' : S.xe[S.tuyen];
+  if (!ds.length) { $('khung').innerHTML = '<div class="trong">Chưa có nhân sự.<br>Nạp file bảng công hoặc bảng tài để lấy danh sách.<br><button class="chinh" id="nap2">Nạp Excel</button></div>'; $('nap2').onclick = () => $('file').click(); return; }
+  off ? veLuoi() : veDs();
+}
+function veLuoi() {
+  const n = soNgay(S.thang), ds = nguoi(), T = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const homNay = S.thang === nay.getFullYear() + '-' + hai(nay.getMonth() + 1) ? nay.getDate() : 0;
+  if (S.sap) { const dau = S.sap === 'it' ? 1 : -1; ds.sort((a, b) => dau * (dem(a.ms) - dem(b.ms))); }
+  const lop = d => (thu(S.thang, d) === 0 ? ' cn' : '') + (d === homNay ? ' nay' : '');
+  const N = Array.from({ length: n }, (_, i) => i + 1);
+  $('khung').innerHTML = '<table class="luoi"><thead><tr><th class="ten">' + ds.length + (S.chuc === 'LX' ? ' lái xe' : ' tiếp viên') + '</th><th class="dem">Đã off</th>' +
+    N.map(d => `<th class="ng${lop(d)}">${d}<small>${T[thu(S.thang, d)]}</small></th>`).join('') +
+    '</tr><tr><th class="ten mo">Người off / suất</th><th class="dem"></th>' + N.map(d => `<th class="ng" data-tong="${d}"></th>`).join('') + '</tr></thead><tbody>' +
+    ds.map(p => `<tr data-ms="${esc(p.ms)}"><td class="ten" title="${esc(p.ten)}"><b>${esc(p.ten)}</b><small>${esc([p.ms, p.dau].filter(Boolean).join(' · '))}</small></td><td class="dem"></td>` +
+      N.map(d => `<td class="o" tabindex="0" data-d="${d}" data-l="${lop(d)}"></td>`).join('') + '</tr>').join('') + '</tbody></table>';
+  for (const tr of $('khung').querySelectorAll('tbody tr')) veDong(tr);
+  veTong();
+}
+function veDong(tr) {
+  const ms = tr.dataset.ms, o = offCua(ms);
+  for (const td of tr.querySelectorAll('td.o')) {
+    const m = o[td.dataset.d] || '';
+    td.className = 'o' + td.dataset.l + (m ? m === 'NT' || m === 'P' ? ' ' + m : ' K' : '') + (dangGui.has(ms + '|' + td.dataset.d) ? ' cho' : '');
+    td.textContent = m; td.title = m ? TEN_MA[m] || m : '';
+  }
+  const khac = dem(ms) - dem(ms, 'NT') - dem(ms, 'P');
+  tr.querySelector('.dem').textContent = `NT ${dem(ms, 'NT')} · P ${dem(ms, 'P')}` + (khac ? ' · +' + khac : '');
+}
+const soOff = d => nguoi().filter(p => NGHI.includes(offCua(p.ms)[d])).length;
+function veTong() {
+  const s = suatOff();
+  $('suat').textContent = s == null ? 'Nhập số xe để tính suất off' : 'Suất off: ' + s + ' người/ngày';
+  for (const th of $('khung').querySelectorAll('[data-tong]')) {
+    const c = soOff(+th.dataset.tong);
+    th.textContent = s == null ? c || '' : c + '/' + s;
+    th.classList.toggle('qua', s != null && c > s);
+    th.classList.toggle('cn', thu(S.thang, +th.dataset.tong) === 0);
+  }
+}
+function veDs() {
+  const q = S.tim.trim().toLowerCase(), ds = nguoi().filter(p => !q || [p.ten, p.ms, p.sdt].some(v => String(v).toLowerCase().includes(q)));
+  const o = {}; S.nhanSu.forEach(p => (o[p.ms] = o[p.ms] || []).push(p.tuyen));
+  $('khung').innerHTML = '<table class="ds"><thead><tr><th>#</th><th>Mã NV</th><th>Tên</th><th>SĐT</th><th>Đầu tài</th><th>Tuyến khác</th><th></th></tr></thead><tbody>' +
+    ds.map((p, i) => `<tr><td class="mo">${i + 1}</td><td>${esc(p.ms)}</td><td>${esc(p.ten)}</td><td>${p.sdt ? `<a href="tel:${esc(p.sdt)}">${esc(p.sdt)}</a>` : ''}</td><td>${esc(p.dau)}</td><td>${esc(o[p.ms].filter(t => t !== S.tuyen).join(', '))}</td><td><button data-bo="${esc(p.ms)}">Bỏ khỏi tuyến</button></td></tr>`).join('') + '</tbody></table>';
+}
+
+// ---------- bấm ô off ----------
+const dangGui = new Set();
+function maKeTiep(ms) { return dem(ms, 'NT') < SO_NT ? 'NT' : dem(ms, 'P') < SO_P ? 'P' : ''; }
+async function dat(td, ma) {
+  const tr = td.closest('tr'), ms = tr.dataset.ms, d = td.dataset.d, k = ms + '|' + d, thang = S.thang, off = S.off;
+  if (dangGui.has(k)) return;
+  const cu = offCua(ms)[d] || '', p = S.nhanSu.find(x => x.ms === ms);
+  if (cu === ma) return;
+  const gan = m => { const o = off[ms] = off[ms] || {}; if (m) o[d] = m; else delete o[d]; if (S.off === off && tr.isConnected) { veDong(tr); veTong(); } };
+  dangGui.add(k); gan(ma);
+  const s = suatOff(), c = soOff(+d);
+  if (NGHI.includes(ma) && s != null && c > s) bao(`Ngày ${d} đã off ${c}/${s} người: phải có ${c - s} người chạy 2 ca hoặc bớt xe.`);
+  try {
+    const r = await goi('tickOff', thang, ms, p.ten, +d, ma, cu);
+    dangGui.delete(k); gan(r.ma);
+    if (!r.ok) bao(`Ô này vừa được sửa ở máy khác, giờ là ${r.ma || 'trống'}.`);
+  } catch (e) { dangGui.delete(k); gan(cu); loi(e); }
+}
+function bam(td) {
+  const ms = td.closest('tr').dataset.ms;
+  if (offCua(ms)[td.dataset.d]) return dat(td, '');
+  const m = maKeTiep(ms);
+  m ? dat(td, m) : moChon(td, 'Đã đủ 4 NT và 1 P trong tháng. Chọn mã khác:');
+}
+function moChon(td, chu) {
+  const ms = td.closest('tr').dataset.ms, p = S.nhanSu.find(x => x.ms === ms), c = $('chon'), r = td.getBoundingClientRect();
+  c.innerHTML = `<p>${esc(chu || p.ten + ', ngày ' + td.dataset.d)}</p><div>` + NGHI.map(m => `<button data-m="${m}"><b>${m}</b> ${TEN_MA[m]}</button>`).join('') + '<button data-m="">Xoá ô</button></div>';
+  c.hidden = false;
+  c.style.left = Math.max(8, Math.min(r.left, innerWidth - c.offsetWidth - 8)) + 'px';
+  c.style.top = (r.bottom + c.offsetHeight + 8 > innerHeight ? Math.max(8, r.top - c.offsetHeight - 4) : r.bottom + 4) + 'px';
+  c.onclick = e => { const b = e.target.closest('button'); if (b) { c.hidden = true; dat(td, b.dataset.m); } };
+}
+let hGiu, vuaGiu = false;
+$('khung').addEventListener('click', e => {
+  if (vuaGiu) { vuaGiu = false; return; }
+  const td = e.target.closest('td.o'); if (td) return bam(td);
+  const b = e.target.closest('[data-bo]');
+  if (b) { const p = nguoi().find(x => x.ms === b.dataset.bo); hoi(`Bỏ ${p.ten} khỏi tuyến ${p.tuyen}?`, 'Off đã đăng ký vẫn được giữ.', 'Bỏ khỏi tuyến', async () => { await goi('boNguoi', p.ms, p.tuyen); S.nhanSu = S.nhanSu.filter(x => x !== p); ve(); }); }
+});
+$('khung').addEventListener('keydown', e => { const td = e.target.closest('td.o'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bam(td); } });
+$('khung').addEventListener('contextmenu', e => { const td = e.target.closest('td.o'); if (td) { e.preventDefault(); moChon(td); } });
+$('khung').addEventListener('touchstart', e => { vuaGiu = false; const td = e.target.closest('td.o'); if (td) hGiu = setTimeout(() => { vuaGiu = true; moChon(td); }, 500); }, { passive: true });
+for (const s of ['touchend', 'touchmove', 'touchcancel']) $('khung').addEventListener(s, () => clearTimeout(hGiu), { passive: true });
+document.addEventListener('pointerdown', e => { if (!$('chon').hidden && !$('chon').contains(e.target)) $('chon').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('chon').hidden = true; });
+$('khung').addEventListener('scroll', () => $('chon').hidden = true);
+
+// ---------- thanh trên ----------
+$('man').onclick = e => { if (e.target.dataset.v) { S.man = e.target.dataset.v; ve(); } };
+$('tuyen').onclick = e => { if (e.target.dataset.v) { S.tuyen = e.target.dataset.v; $('soxe').blur(); ve(); } };
+$('chuc').onclick = e => { if (e.target.dataset.v) { S.chuc = e.target.dataset.v; ve(); } };
+$('sap').onchange = e => { S.sap = e.target.value; ve(); };
+$('tim').oninput = e => { S.tim = e.target.value; ve(); };
+$('soxe').onchange = async e => {
+  const t = S.tuyen, cu = S.xe[t], v = e.target.value.trim();
+  if (v === '') delete S.xe[t]; else S.xe[t] = Math.max(0, Math.round(+v));
+  veTong();
+  try { await goi('luuXe', t, v); } catch (x) { if (cu == null) delete S.xe[t]; else S.xe[t] = cu; ve(); loi(x); }
+};
+const doiThang = n => { const d = new Date(+S.thang.slice(0, 4), +S.thang.slice(5) - 1 + n, 1); tai(d.getFullYear() + '-' + hai(d.getMonth() + 1)); };
+$('truoc').onclick = () => doiThang(-1); $('sau').onclick = () => doiThang(1);
+$('thang').onclick = () => tai(nay.getFullYear() + '-' + hai(nay.getMonth() + 1));
+let luot = 0;
+function nhan(r) { S.thang = r.thang; S.nhanSu = r.nhanSu; S.off = r.off; S.xe = r.xe; $('link').href = r.link; $('link').hidden = false; ve(); }
+async function tai(thang) {
+  const l = ++luot; $('khung').style.opacity = .5;
+  try { const r = await goi('tai', thang); if (l === luot) nhan(r); }
+  catch (e) { loi(e); if (!S.nhanSu.length) $('khung').innerHTML = '<div class="trong">Không tải được dữ liệu. Tải lại trang để thử lại.</div>'; }
+  finally { if (l === luot) $('khung').style.opacity = ''; }
+}
+function hoi(tieuDe, noiDung, nut, lam) {
+  const h = $('hop');
+  h.innerHTML = `<h2>${esc(tieuDe)}</h2><div>${noiDung}</div><div class="hang" style="margin-top:14px;justify-content:flex-end"><button id="hKhong">Để sau</button><button class="chinh" id="hCo">${esc(nut)}</button></div>`;
+  $('hKhong').onclick = () => h.close();
+  $('hCo').onclick = async () => { $('hCo').disabled = true; try { await lam(); h.close(); } catch (e) { h.close(); loi(e); } };
+  h.showModal();
+}
+
+// ---------- đọc Excel ngay trên trình duyệt (rút gọn từ lapbt.js của web edit) ----------
+const gon = s => String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim(), HOA = v => gon(v).toUpperCase();
+const sdt = v => { const d = String(v == null ? '' : v).replace(/\D/g, ''); return d.length === 9 && d[0] !== '0' ? '0' + d : d; };
+async function moZip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder(); let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('không phải file .xlsx');
+  const n = dv.getUint16(e + 10, true), ents = {}; let p = dv.getUint32(e + 16, true);
+  for (let i = 0; i < n && dv.getUint32(p, true) === 0x02014b50; i++) {
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    ents[td.decode(u8.subarray(p + 46, p + 46 + nl))] = { kieu: dv.getUint16(p + 10, true), dai: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+    p += 46 + nl + xl + cl;
+  }
+  return async k => {
+    const x = ents[k]; if (!x) return '';
+    const st = x.off + 30 + dv.getUint16(x.off + 26, true) + dv.getUint16(x.off + 28, true), data = u8.subarray(st, st + x.dai);
+    return x.kieu === 0 ? td.decode(data) : new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  };
+}
+const moX = s => s.replace(/&(lt|gt|quot|apos|amp|#x[0-9a-f]+|#\d+);/gi, (m, k) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' })[k] || String.fromCodePoint(/^#x/i.test(k) ? parseInt(k.slice(2), 16) : +k.slice(1)));
+const tt = (s, k) => { const m = s.match(new RegExp('(?:^|\\s)' + k + '="([^"]*)"')); return m ? moX(m[1]) : ''; };
+const chuT = s => moX([...s.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(m => m[1]).join(''));
+async function moExcel(buf) {
+  const z = await moZip(buf), dich = {};
+  for (const m of (await z('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\b([^>]*)>/g)) dich[tt(m[1], 'Id')] = tt(m[1], 'Target');
+  const trang = [...(await z('xl/workbook.xml')).matchAll(/<sheet\b([^>]*)>/g)].map(m => { const t = dich[tt(m[1], 'r:id')] || ''; return { ten: tt(m[1], 'name'), duong: t[0] === '/' ? t.slice(1) : 'xl/' + t }; });
+  const chung = [...(await z('xl/sharedStrings.xml')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => chuT(m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, '')));
+  return { trang, o: async sh => {
+    const g = [];
+    for (const c of (await z(sh.duong)).matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const ref = tt(c[1], 'r').match(/^([A-Z]+)(\d+)$/); if (!ref || !c[2] || +ref[2] > 200) continue;
+      let cot = 0; for (const ch of ref[1]) cot = cot * 26 + ch.charCodeAt(0) - 64; if (cot > 50) continue;
+      const t = tt(c[1], 't'), v = c[2].match(/<v>([\s\S]*?)<\/v>/);
+      (g[+ref[2] - 1] = g[+ref[2] - 1] || [])[cot - 1] = t === 'inlineStr' ? chuT(c[2]) : t === 's' ? chung[+v[1]] || '' : t === 'e' ? '' : v ? moX(v[1]) : '';
+    }
+    return Array.from(g, r => Array.from(r || [], v => gon(v)));
+  } };
+}
+// Bảng công: có cột "MÃ NV" + "LÁI XE"/"TIẾP VIÊN" + ngày 1..31, tuyến ghi "(MST 30)"
+function docCong(g, kq) {
+  const dau = g.slice(0, 6).flat().join(' '), tuyen = (dau.match(/MST\s*(\d+\w?)/i) || [])[1];
+  const th = (dau.match(/THÁNG\s*:?\s*(\d{1,2})/i) || [])[1], nam = (dau.match(/NĂM\s*(\d{4})/i) || [])[1];
+  if (!tuyen || !th || !nam) return false;
+  const thang = nam + '-' + hai(+th); let c = null, co = false;
+  for (const r of g) {
+    const h = r.map(HOA), i = h.indexOf('MÃ NV');
+    if (i >= 0) {
+      const lx = h.indexOf('LÁI XE'), tv = h.indexOf('TIẾP VIÊN');
+      c = { ms: i, ten: lx >= 0 ? lx : tv, chuc: lx >= 0 ? 'LX' : 'TV', sdt: h.indexOf('SỐ ĐIỆN THOẠI'), dau: h.indexOf('ĐẦU TÀI'), cn: h.indexOf('CHI NHÁNH'), ngay: {} };
+      h.forEach((v, k) => { if (k > c.ten && /^\d{1,2}$/.test(v) && +v >= 1 && +v <= 31) c.ngay[k] = +v; });
+      continue;
+    }
+    if (!c || c.ten < 0 || !/^\d{3,}$/.test(r[c.ms] || '') || !r[c.ten]) continue;
+    const ms = r[c.ms]; co = true;
+    kq.nhanSu.push({ ms, ten: r[c.ten], chuc: c.chuc, tuyen, sdt: sdt(r[c.sdt]), dau: r[c.dau] || '', cn: r[c.cn] || '' });
+    for (const k in c.ngay) { const m = Object.keys(TEN_MA).find(x => HOA(x) === HOA(r[k])); if (m) { const o = kq.off[thang] = kq.off[thang] || {}; (o[ms] = o[ms] || {})[c.ngay[k]] = m; } }
+  }
+  return co;
+}
+// Bảng tài: cột "GIỜ XB | SỐ XE | LÁI XE | MSNV | SĐT | TIẾP VIÊN | MSNV | SĐT", cuối trang có danh sách "XUỐNG CA"
+function docTai(g, kq) {
+  const i = g.findIndex(r => r.some(v => HOA(v) === 'GIỜ XB') && r.some(v => HOA(v) === 'LÁI XE')); if (i < 0) return false;
+  const tuyen = (g.slice(0, i).flat().join(' ').match(/TUYẾN[^0-9]{0,20}(\d{2,3}\w?)/i) || [])[1]; if (!tuyen) return false;
+  const thay = {}, xe = new Set(); let khoi = [];
+  const tim = r => { const o = []; r.forEach((v, k) => { const m = HOA(v).match(/^(LÁI XE|TIẾP VIÊN)( XUỐNG CA)?$/); if (m && /^MSNV$/i.test(r[k + 1] || '')) o.push({ ten: k, chuc: m[1] === 'LÁI XE' ? 'LX' : 'TV' }); }); return o; };
+  g.slice(i).forEach(r => {
+    const k = tim(r); if (k.length) { khoi = k; return; }
+    r.slice(0, 17).forEach(v => { const b = HOA(v).replace(/[\s.\-]/g, ''); if (/^\d\d[A-Z]{1,2}\d{4,6}$/.test(b)) xe.add(b); });
+    for (const b of khoi) { const ms = r[b.ten + 1] || '', ten = gon((r[b.ten] || '').replace(/\([^)]*\)/g, ' ')); if (/^\d{3,}$/.test(ms) && ten) thay[ms] = thay[ms] || { ms, ten, chuc: b.chuc, tuyen, sdt: sdt(r[b.ten + 2]), dau: '', cn: '' }; }
+  });
+  if (!Object.keys(thay).length) return false;
+  kq.nhanSu.push(...Object.values(thay)); kq.xe[tuyen] = xe.size; return true;
+}
+function ngaySheet(ten) { const m = ten.match(/^\s*(\d{1,2})[.,](\d{1,2})(?!\d)/); if (!m || +m[2] > 12 || +m[1] > 31) return 0; let d = new Date(nay.getFullYear(), +m[2] - 1, +m[1]); if (d - nay > 60 * 864e5) d.setFullYear(d.getFullYear() - 1); return +d; }
+async function docFile(f, kq) {
+  const x = await moExcel(await f.arrayBuffer()), theoNgay = x.trang.filter(s => ngaySheet(s.ten)).sort((a, b) => ngaySheet(b.ten) - ngaySheet(a.ten)); let co = false;
+  if (theoNgay.length) { for (const s of theoNgay.slice(0, 5)) if (docTai(await x.o(s), kq)) { co = true; break; } }  // bảng tài: chỉ lấy ngày mới nhất
+  else for (const s of x.trang) co = docCong(await x.o(s), kq) || co;
+  if (!co) throw new Error('không thấy danh sách nhân sự');
+}
+$('nap').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  const kq = { nhanSu: [], off: {}, xe: {} }, hong = [];
+  bao('Đang đọc file…');
+  for (const f of files) try { await docFile(f, kq); } catch (x) { hong.push(f.name + ': ' + x.message); }
+  $('bao').hidden = true;
+  if (!kq.nhanSu.length) return bao('Không đọc được. ' + hong.join('; '));
+  const soO = Object.values(kq.off).reduce((a, t) => a + Object.values(t).reduce((b, o) => b + Object.keys(o).length, 0), 0);
+  const dong = [...new Set(kq.nhanSu.map(p => p.tuyen))].map(t => { const c = r => new Set(kq.nhanSu.filter(p => p.tuyen === t && p.chuc === r).map(p => p.ms)).size; return `<li>Tuyến ${esc(t)}: ${c('LX')} lái xe, ${c('TV')} tiếp viên${kq.xe[t] ? ', ' + kq.xe[t] + ' xe' : ''}</li>`; });
+  hoi('Lưu danh sách này?', '<ul>' + dong.join('') + (soO ? `<li>${soO} ô off đã ghi trong file</li>` : '') + hong.map(h => `<li>Bỏ qua ${esc(h)}</li>`).join('') + '</ul>Ô off đã có trên web được giữ nguyên.', 'Lưu', async () => {
+    const r = await goi('nhap', kq, S.thang); nhan(r);
+    bao(r.lech.length ? `Đã lưu. ${r.lech.length} ô khác với file, giữ theo web: ` + r.lech.slice(0, 3).join(', ') : 'Đã lưu.');
+  });
+};
+tai(S.thang);
+</script>
+</body>
+</html>
