@@ -32,6 +32,15 @@ bảng công tuyến 30 và 55 tháng 12. Chỗ nào là suy luận thì ghi rõ
    Cách làm: xoay 1 nấc như thường, rồi hai vòng đổi chỗ cho nhau. Khi 7 + 6 xe thì 1 xe ở lại đầu Văn Thánh
    (30/11 và 14/12 là hai vị trí khác nhau, nên để điều độ chọn).
 
+### Giao ca và chọn người lót
+- **Giao ca cố định theo lốt**, không theo xe: tuyến 157 lốt Văn Thánh giao sau 6 chuyến, lốt Trương Gia Mô sau 5 chuyến; tuyến 158 sau 10 chuyến.
+- **Biểu đồ giờ cố định theo số xe**: 157 có sẵn bản 13, 12 và 11 xe, đều đủ 158 chuyến.
+- **Chủ xe nghỉ thì người lót vào thay.** Web chọn theo thứ tự: không off, không đang chạy tuyến khác, đúng ca nếu người đó cố định ca;
+  tránh người vừa chạy ca 2 chiều hôm trước vào ca 1 sáng nay; ưu tiên người ít chuyến trong tháng; chủ xe nghỉ nhiều ngày thì giữ người lót cũ.
+- **Hết người lót thì để "Thiếu"**, không tự xếp ai chạy 2 ca. Điều độ tự chọn.
+- Đối chiếu 24/11–26/12 (máy chỉ biết dữ liệu tới hôm trước và ai nghỉ): tuyến 157 xe đúng lốt 97% ngày thường, chủ xe đúng xe đúng ca 95%;
+  tuyến 158 lần lượt 100% và 98%. Số chỗ máy báo thiếu bằng đúng số lượt chạy 2 ca thật. Người lót cụ thể chỉ trùng 53% và 67%.
+
 ## 4. Suất off mỗi ngày
 Mỗi xe cần 2 lái xe và 2 tiếp viên một ngày (ca sáng + ca chiều), nên:
 
@@ -47,7 +56,7 @@ Tính riêng lái xe và tiếp viên. Duyệt quá số này thì phải có ng
 | 158 tiếp viên | 9 | 8 | 1 |
 
 "Người" là ai có chạy ít nhất 1 ngày trong tháng, gồm cả người nghỉ dài và người đang chạy ở tuyến khác,
-nên suất thật có thể thấp hơn.
+nên suất thật có thể thấp hơn. Trên web, người để "Tạm không sắp" không tính vào đây.
 
 Từ 01 đến 26/12 tuyến 157 có 22 lượt lái xe và 28 lượt tiếp viên chạy 2 ca (đếm theo số chuyến:
 từ 1,5 ca bình thường trở lên là 2 ca). Riêng 26/12 có 7 tiếp viên chạy 2 ca.

@@ -29,7 +29,11 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Công = số chuyến chạy thực tế trong ngày**, không phải 1 ngày = 1 công. Anh sẽ gửi link dữ liệu chạy sau.
 
 ## Đang có
-- `index.html`: cả trang web (đăng nhập, lưới off theo tháng, nhân sự có thêm/bỏ người và ghi đầu bến, nạp Excel ngay trên trình duyệt).
+- `index.html`: giao diện (đăng nhập, lưới off theo tháng, bảng tài, nhân sự).
+- `sap-lich.js`: phần tính sắp lịch (xoay xe, đổi ca, đảo bến, chọn người lót, soát lỗi). Không đụng giao diện, chạy được bằng Node.
+- `doc-excel.js`: đọc bảng công và bảng tài Excel ngay trên trình duyệt, tự rút ra biểu đồ giờ, tổ ôm xe, ca cố định, kỳ đảo bến.
+- Sửa `sap-lich.js` hay `doc-excel.js` thì tăng `?v=` trong `index.html`, không thì máy người dùng còn giữ bản cũ.
+- Bảng tài: ngày đã lưu thì hiện bản lưu, ngày chưa lưu thì web tự sắp nối tiếp từ ngày trước. Chỉ khi bấm Lưu mới ghi vào Sheet.
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.
 - Đăng nhập: 1 mật khẩu chung, thẻ 30 ngày. Máy chủ mở cho mọi người gọi nên mọi việc phải qua `xuLy_`;
   hàm mới phải có dấu `_` ở cuối tên, thêm vào bảng `viec`. Mã băm mật khẩu nằm trong Script Properties, không bao giờ ghi vào repo.

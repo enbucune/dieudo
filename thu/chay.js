@@ -46,6 +46,8 @@ function taoMayChu() {
 function moCong(cong) {
   const m = taoMayChu(), sv = http.createServer((q, s) => {
     if (q.method === 'POST' && q.url === '/api') { let b = ''; q.on('data', d => { b += d; }); q.on('end', () => s.end(m.post(b))); return; }
+    const js = (q.url.match(/^\/(sap-lich|doc-excel)\.js/) || [])[1];
+    if (js) { s.setHeader('content-type', 'text/javascript; charset=utf-8'); s.end(fs.readFileSync(path.join(GOC, js + '.js'))); return; }
     s.setHeader('content-type', 'text/html; charset=utf-8');
     s.end(fs.readFileSync(path.join(GOC, 'index.html')));
   });

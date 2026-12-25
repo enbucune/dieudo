@@ -3,7 +3,8 @@
 // xuLy_ (kiểm thẻ đăng nhập). Hàm nào không có dấu _ ở cuối tên là người lạ gọi được: chỉ để doGet và doPost.
 // Sheet "Nhân sự": mỗi dòng = 1 người ở 1 tuyến. Sheet "Off yyyy-mm": mỗi dòng = 1 mã NV, cột 1..31.
 // Off đi theo mã NV nên người chạy nhiều tuyến chỉ có 1 dòng off.
-const COT_NS = ['Mã NV', 'Tên', 'Chức', 'Tuyến', 'SĐT', 'Đầu tài', 'Chi nhánh'];
+const COT_NS = ['Mã NV', 'Tên', 'Chức', 'Tuyến', 'SĐT', 'Đầu tài', 'Chi nhánh', 'Ca']; // Ca: '-' đổi theo tuần, S cố định sáng, C cố định chiều, X tạm không sắp
+const CA_ = ['', '-', 'S', 'C', 'X'];
 const MA_OFF = ['NT', 'P', 'Ô', 'O', 'Ro', 'ĐT'];
 
 // NT, P, Ro không chọn tay: đếm ngày nghỉ trong tháng từ đầu tháng, 4 ngày đầu NT, ngày thứ 5 P, từ ngày thứ 6 Ro.
@@ -25,7 +26,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }
@@ -101,7 +102,11 @@ function ghi_(t, dong, soCot) {
   if (cu > dong.length) t.getRange(2 + dong.length, 1, cu - dong.length, soCot).clearContent();
 }
 const cotOff_ = () => ['Mã NV', 'Tên'].concat(Array.from({ length: 31 }, (_, i) => String(i + 1)));
-const tNs_ = s => trang_(s, 'Nhân sự', COT_NS);
+function tNs_(s) { const t = trang_(s, 'Nhân sự', COT_NS), o = t.getRange(1, 8); if (!o.getDisplayValue()) o.setValue('Ca').setFontWeight('bold'); return t; }
+const tMau_ = s => trang_(s, 'Mẫu bảng tài', ['Tuyến', 'Dữ liệu', 'Lúc lưu']);
+const tBang_ = s => trang_(s, 'Bảng tài', ['Ngày', 'Tuyến', 'Nguồn', 'Dữ liệu', 'Lúc lưu']);
+const luc_ = () => new Date().toISOString();
+const congNgay_ = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const tXe_ = s => trang_(s, 'Số xe', ['Tuyến', 'Số xe chạy']);
 function tOff_(s, thang) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(thang)) throw new Error('Tháng không đúng: ' + thang);
@@ -114,9 +119,21 @@ function docHet_(s, thang) {
   if (doi) ghi_(t, moi, 33);
   moi.forEach(r => { off[r[0]] = ngayCua_(r); });
   doc_(tXe_(s), 2).forEach(r => { if (r[0] && r[1] !== '') xe[r[0]] = +r[1]; });
+  // off tháng trước: để sắp nối các ngày đầu tháng
+  const thT = congNgay_(thang + '-01', -1).slice(0, 7), t0 = s.getSheetByName('Off ' + thT), offTruoc = {};
+  if (t0) doc_(t0, 33).forEach(r => { if (r[0]) offTruoc[r[0]] = ngayCua_(r); });
+  const mau = {}; doc_(tMau_(s), 2).forEach(r => { if (r[0]) mau[r[0]] = JSON.parse(r[1]); });
+  // bảng tài: cả tháng + 7 ngày trước đó + ngày gần nhất trước nữa của mỗi tuyến (để biết vòng xe đang tới đâu)
+  const tu = congNgay_(thang + '-01', -7), den = thang + '-31', cu2 = {}, bang = [];
+  doc_(tBang_(s), 5).forEach(r => {
+    if (!r[0]) return; const x = { ngay: r[0], tuyen: r[1], nguon: r[2], lot: r[3], luc: r[4] };
+    if (r[0] >= tu && r[0] <= den) bang.push(x); else if (r[0] < tu && (!cu2[r[1]] || cu2[r[1]].ngay < r[0])) cu2[r[1]] = x;
+  });
+  Object.keys(cu2).forEach(k => bang.push(cu2[k]));
+  bang.forEach(x => { x.lot = JSON.parse(x.lot); });
   return {
-    thang: thang, off: off, xe: xe, doi: doi,
-    nhanSu: doc_(tNs_(s), 7).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6] }))
+    thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, doi: doi,
+    nhanSu: doc_(tNs_(s), 8).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: CA_.indexOf(r[7]) > 0 ? r[7] : '-' }))
   };
 }
 
@@ -144,15 +161,15 @@ function tickOff_(thang, ms, ten, ngay, loai, cu) {
 // Nạp từ Excel: thêm/sửa người theo (mã NV + tuyến); ô off chỉ điền vào chỗ trống, không đè ô đã có.
 function nhap_(goi, thangXem) {
   return khoa_(() => {
-    const s = so_(), tn = tNs_(s), ds = doc_(tn, 7).filter(r => r[0]), vt = {};
+    const s = so_(), tn = tNs_(s), ds = doc_(tn, 8).filter(r => r[0]), vt = {};
     ds.forEach((r, i) => { vt[r[0] + '|' + r[3]] = i; });
     (goi.nhanSu || []).forEach(p => {
-      const r = [p.ms, p.ten, p.chuc, p.tuyen, p.sdt, p.dau, p.cn].map(chu_), k = r[0] + '|' + r[3];
+      const r = [p.ms, p.ten, p.chuc, p.tuyen, p.sdt, p.dau, p.cn].map(chu_).concat([CA_.indexOf(p.ca) > 0 ? p.ca : '']), k = r[0] + '|' + r[3];
       if (!/^\d+$/.test(r[0]) || !r[1] || !r[3]) return;
       if (vt[k] == null) { vt[k] = ds.length; ds.push(r); }
-      else ds[vt[k]] = ds[vt[k]].map((v, c) => c === 5 ? v || r[c] : r[c] || v); // đầu bến đã ghi trên web thì giữ
+      else ds[vt[k]] = ds[vt[k]].map((v, c) => c === 5 || c === 7 ? v || r[c] : r[c] || v); // đầu bến, ca đã ghi trên web thì giữ
     });
-    ghi_(tn, ds, 7);
+    ghi_(tn, ds, 8);
     const lech = [];
     Object.keys(goi.off || {}).forEach(thang => {
       const t = tOff_(s, thang), d = doc_(t, 33).filter(r => r[0]), v2 = {};
@@ -168,7 +185,45 @@ function nhap_(goi, thangXem) {
       ghi_(t, d, 33);
     });
     Object.keys(goi.xe || {}).forEach(k => datXe_(s, k, goi.xe[k]));
+    if (goi.mau && Object.keys(goi.mau).length) {
+      const tm = tMau_(s), m = doc_(tm, 3).filter(r => r[0]);
+      Object.keys(goi.mau).forEach(k => { const r = [tuyen_(k), json_(goi.mau[k]), luc_()], i = m.findIndex(x => x[0] === r[0]); if (i < 0) m.push(r); else m[i] = r; });
+      ghi_(tm, m, 3);
+      const tb = tBang_(s), b = doc_(tb, 5).filter(r => r[0]), vb = {}; b.forEach((r, i) => { vb[r[0] + '|' + r[1]] = i; });
+      Object.keys(goi.lich || {}).forEach(k => Object.keys(goi.lich[k]).forEach(ngay => { // ngày đã lưu trên web thì không đè
+        const r = [ngay_(ngay), tuyen_(k), 'excel', json_(goi.lich[k][ngay].lot), luc_()], i = vb[r[0] + '|' + r[1]];
+        if (i == null) { vb[r[0] + '|' + r[1]] = b.length; b.push(r); } else if (b[i][2] === 'excel') b[i] = r;
+      }));
+      b.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : 1);
+      ghi_(tb, b, 5);
+    }
     return Object.assign(docHet_(s, thangXem), { lech: lech });
+  });
+}
+function tuyen_(t) { t = String(t); if (!/^\d{1,3}[A-Za-z]?$/.test(t)) throw new Error('Tuyến không đúng'); return t; }
+function ngay_(n) { n = String(n); if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(n)) throw new Error('Ngày không đúng'); return n; }
+function json_(o) { const j = JSON.stringify(o); if (j.length > 45000) throw new Error('Dữ liệu quá lớn'); return j; }
+// Lưu bảng tài 1 ngày. "cu" = lúc lưu mà web đang thấy ('' = chưa có); khác thì người khác vừa lưu, không đè.
+function luuBang_(ngay, tuyen, lot, cu) {
+  ngay = ngay_(ngay); tuyen = tuyen_(tuyen);
+  if (!Array.isArray(lot) || !lot.length || lot.length > 40) throw new Error('Bảng tài trống');
+  const chu = v => { v = String(v || ''); if (!/^[0-9A-Z]{0,12}$/.test(v)) throw new Error('Dữ liệu không đúng'); return v; };
+  const doi = v => [chu((v || [])[0]), chu((v || [])[1])];
+  const j = json_(lot.map(l => ({ to: Number.isInteger(l.to) ? l.to : -1, xe: chu(l.xe), lx: doi(l.lx), tv: doi(l.tv) })));
+  return khoa_(() => {
+    const t = tBang_(so_()), d = doc_(t, 5), i = d.findIndex(r => r[0] === ngay && r[1] === tuyen);
+    if ((i < 0 ? '' : d[i][4]) !== (cu || '')) throw new Error('Người khác vừa lưu bảng tài ngày này, tải lại trang để xem');
+    const r = [ngay, tuyen, 'web', j, luc_()];
+    if (i < 0) ghi_(t, d.filter(x => x[0]).concat([r]), 5); else t.getRange(i + 2, 1, 1, 5).setNumberFormat('@').setValues([r]);
+    return { ngay: ngay, tuyen: tuyen, nguon: 'web', lot: JSON.parse(j), luc: r[4] };
+  });
+}
+function luuCa_(ms, tuyen, ca) {
+  if (CA_.indexOf(ca) < 1) throw new Error('Ca không đúng');
+  return khoa_(() => {
+    const t = tNs_(so_()), i = doc_(t, 8).findIndex(r => r[0] === String(ms) && r[3] === String(tuyen));
+    if (i < 0) throw new Error('Người này không còn trong tuyến ' + tuyen);
+    t.getRange(i + 2, 8).setNumberFormat('@').setValue(ca); return ca;
   });
 }
 function datXe_(s, tuyen, so) {
@@ -187,12 +242,12 @@ function themNguoi_(p) {
   if (!/^\d{1,3}[A-Za-z]?$/.test(r[3])) throw new Error('Tuyến không đúng');
   if (!/^0\d{9}$/.test(r[4])) throw new Error('SĐT phải đủ 10 số, bắt đầu bằng 0');
   return khoa_(() => {
-    const t = tNs_(so_()), d = doc_(t, 7).filter(x => x[0]), cung = d.filter(x => x[0] === r[0]);
+    const t = tNs_(so_()), d = doc_(t, 8).filter(x => x[0]), cung = d.filter(x => x[0] === r[0]);
     const khac = cung.find(x => x[1].toLowerCase() !== r[1].toLowerCase());
     if (khac) throw new Error('Mã ' + r[0] + ' đang là ' + khac[1] + ' (tuyến ' + khac[3] + ')');
     if (cung.some(x => x[3] === r[3])) throw new Error(r[1] + ' đã có trong tuyến ' + r[3]);
-    ghi_(t, d.concat([r]), 7);
-    return { ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6] };
+    ghi_(t, d.concat([r.concat(['-'])]), 8);
+    return { ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: '-' };
   });
 }
 // Ghi đầu bến của 1 người ở 1 tuyến (cột "Đầu tài").
@@ -208,8 +263,8 @@ function luuBen_(ms, tuyen, ben) {
 // Bỏ người khỏi 1 tuyến. Off đã đăng ký vẫn giữ (người đó có thể còn ở tuyến khác).
 function boNguoi_(ms, tuyen) {
   return khoa_(() => {
-    const t = tNs_(so_()), d = doc_(t, 7);
-    ghi_(t, d.filter(r => r[0] && !(r[0] === String(ms) && r[3] === String(tuyen))), 7);
+    const t = tNs_(so_()), d = doc_(t, 8);
+    ghi_(t, d.filter(r => r[0] && !(r[0] === String(ms) && r[3] === String(tuyen))), 8);
     return true;
   });
 }
