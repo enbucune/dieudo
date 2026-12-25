@@ -214,7 +214,7 @@ const SL = (function () {
   //   đổi ca    chạy 1 ca đủ GIA.tuan ngày thì tới lượt đổi, càng trễ càng đắt. Cặp ôm xe đổi ca vào lúc người ca chiều được nghỉ nên không ai bị lật ca
   //   nghỉ      sáng qua chiều không cần nghỉ ở giữa, nên ngày nghỉ dành cho người đang chạy chiều để hôm sau lên sáng
   //   liền ngày chạy quá GIA.lien ngày không nghỉ thì đắt dần
-  const GIA = { lot: 2.5, xeKhac: 6, nghi: 660, moiGio: 6, tuan: 4, tre: 0.5, treMax: 4, som: 1.5, giuSang: 1.6, haiCa: 8, giuCho: 14, lien: 6, lienThem: 2.5, tran: 6 };
+  const GIA = { lot: 2.5, xeKhac: 6, nghi: 660, moiGio: 6, tuan: 4, tre: 0.5, treMax: 4, som: 1.5, giuSang: 1.6, haiCa: 8, giuCho: 14, maiNghi: 3, lien: 6, lienThem: 2.5, tran: 6 };
   const NGHI_IT = 600;   // nghỉ dưới 10 tiếng giữa 2 ca = lật ca
   // Giờ đi sớm nhất và về muộn nhất của từng người trong 1 ngày: { mã NV: [đi, về, số chuyến] }
   function gioNguoi(mau, ngay, r) {
@@ -224,7 +224,7 @@ const SL = (function () {
   }
   // Giờ chạy hôm trước của từng người: số thật trên Citybus (o.gioQua) nếu có, không thì theo lịch
   const gioHomQua = (o, r) => o.gioQua || gioNguoi(o.mau, o.homQua, r);
-  const gioViec = (bd, r, v) => { let a = 1e9, n = 0; v.cho.forEach(([i, k]) => { const g = k ? bd[i].g.slice(bd[i].c[r]) : bd[i].g.slice(0, bd[i].c[r]); n += g.length; if (g.length) a = Math.min(a, g[0][0]); }); return { di: a, n }; };
+  const gioViec = (bd, r, v) => { let a = 1e9, z = 0, n = 0; v.cho.forEach(([i, k]) => { const g = k ? bd[i].g.slice(bd[i].c[r]) : bd[i].g.slice(0, bd[i].c[r]); n += g.length; if (g.length) { a = Math.min(a, g[0][0]); z = Math.max(z, g[g.length - 1][0]); } }); return { di: a, cuoi: z, n }; };
   // Đang chạy ca nào, được mấy ngày rồi. lichSu = [{ ngay, lot, ... }] mới nhất trước; trước đó thì coi như đổi ca đúng thứ của tuyến.
   function caDangChay(mau, lichSu, r, iso) {
     const o = {}; if (mau.nhom) return o; const xong = {};
@@ -248,6 +248,7 @@ const SL = (function () {
       if (qua[ms]) g += Math.max(0, GIA.nghi - (w.di + 1440 - qua[ms][1])) / 60 * GIA.moiGio * (!mau.nhom && qua[ms][1] - qua[ms][0] > 840 ? 1.5 : 1);   // lật ca, càng tránh nếu hôm qua chạy 2 ca
       const d = dang[ms], k = v.cho[0][1]; if (d && !f) { if (k === d.k) { if (d.n > GIA.tuan) g += Math.min(GIA.treMax, (d.n - GIA.tuan) * GIA.tre); } else if (d.n < GIA.tuan) g += (GIA.tuan - d.n) * GIA.som; }
       if (d && d.k === 0) g -= GIA.giuSang;                                                                 // ngày nghỉ quý: dành cho người đang chạy chiều sắp lên sáng, sáng qua chiều thì đi thẳng
+      if (o.vangMai && o.vangMai[ms]) g += w.cuoi >= 1080 ? -GIA.maiNghi : GIA.maiNghi;                       // mai đã xin nghỉ: tối nay chạy muộn là hợp nhất, ngày kia lên sáng không bị lật ca
       if ((lien[ms] || 0) >= GIA.lien) g += GIA.lienThem * (lien[ms] - GIA.lien + 1);
       if (choQua[v.khoa] === ms) g -= 0.6;                                                                  // đang chạy xe đó thì giữ
       if (oCu(v, ms)) g -= GIA.giuCho;                                                                       // thay người bận: ai đang có chỗ thì giữ chỗ
@@ -257,7 +258,7 @@ const SL = (function () {
 
   // o = { mau, ngay: 'yyyy-mm-dd', truoc: { ngay, lot } | null, homQua: { lot } | null, nhanSu: [{ ms, chuc, ca }], vang: {ms: mã off},
   //       ban: {ms: tuyến khác đang chạy hôm đó}, chuyen: {ms: số chuyến trong tháng}, lien: {ms: số ngày đã chạy liền tới hôm qua},
-  //       lichSu: [các ngày trước, mới nhất trước; ca: { mã NV: [0|1] } nếu biết ca chạy thật], gioQua: { mã NV: [đi, về, số chuyến] } thật của hôm trước, soXe: số xe phải chạy của tháng, duPhong: [biển số đang rảnh], vong: vòng xe đã sửa tay (không có thì tự tính) }
+  //       lichSu: [các ngày trước, mới nhất trước; ca: { mã NV: [0|1] } nếu biết ca chạy thật], gioQua: { mã NV: [đi, về, số chuyến] } thật của hôm trước, vangMai: { mã NV: mã off của ngày hôm sau }, soXe: số xe phải chạy của tháng, duPhong: [biển số đang rảnh], vong: vòng xe đã sửa tay (không có thì tự tính) }
   function sap(o) {
     const mau = o.mau; let v = o.vong;
     if (!v) {
@@ -307,6 +308,31 @@ const SL = (function () {
     if (m.sua) { Object.keys(m.sua).forEach(k => { const e = m.sua[k]; VAI.forEach(r => { if (e[r] && nghi(e[r])) delete e[r]; }); if (e.lx == null && e.tv == null) delete m.sua[k]; }); if (!Object.keys(m.sua).length) delete m.sua; }
     return lap(Object.assign({}, o, { giu: ngay }), m);
   }
+  // Bảng phân công thật trên Citybus -> lịch 1 ngày. pc = { l: [tên chiều], c: [[phút, chiều, xe, mã lái xe, mã tiếp viên]] }; xeTo = { biển số: tổ }.
+  // Xe đi không theo khung của tuyến (khớp dưới 85%) thì trả về null, không đoán bừa.
+  function tuPhanCong(mau, pc, xeTo) {
+    const moi = (Object.values(mau.bd)[0] || []).flatMap(l => l.g), ben = pc.l.map((_, i) => { const g = new Set(pc.c.filter(x => x[1] === i).map(x => x[0])), n = mau.ben.map((_, b) => moi.filter(y => y[1] === b && g.has(y[0])).length); return n.indexOf(Math.max(...n)); });
+    const theo = {}; pc.c.forEach(x => { theo[ben[x[1]] + '_' + x[0]] = x; });
+    const nhieu = a => { const c = {}; let t = ''; a.forEach(x => { if (x) { c[x] = (c[x] || 0) + 1; if (!t || c[x] > c[t]) t = x; } }); return t; };
+    const so = new Set(pc.c.map(x => x[2]).filter(Boolean)).size; let tot = null;
+    new Set([so, so - 1, mau.goc.lot.length].concat(Object.keys(mau.bd).map(Number))).forEach(n => {
+      const bd = n > 1 && bieuDo(mau, n); if (!bd) return; const ch = bd.map(l => l.g.map(([t, b]) => theo[b + '_' + t])), xe = ch.map(a => nhieu(a.map(x => x && x[2])));
+      const khop = ch.reduce((s, a, i) => s + a.filter(x => x && x[2] === xe[i]).length, 0), tong = bd.reduce((s, l) => s + l.g.length, 0); if (new Set(xe).size === xe.length && khop >= 0.85 * Math.max(tong, pc.c.length) && (!tot || khop > tot.khop)) tot = { khop, bd, ch, xe };
+    });
+    if (!tot) return null;
+    const dung = new Set(), to = tot.xe.map(x => { const i = (xeTo || {})[x]; if (i == null || i < 0 || dung.has(i)) return -1; dung.add(i); return i; });
+    to.forEach((x, i) => { // xe lạ (xe thay): tổ nào chưa có xe mà người của tổ đang chạy xe đó
+      if (x >= 0) return; const ng = new Set(tot.ch[i].flatMap(y => y ? [y[3], y[4]] : [])), con = mau.to.map((_, k) => k).filter(k => !dung.has(k)); const diem = k => mau.nhom ? 0 : mau.to[k].lx.concat(mau.to[k].tv).filter(p => p && ng.has(p)).length;
+      con.sort((a, b) => diem(b) - diem(a)); if (con.length) { to[i] = con[0]; dung.add(con[0]); }
+    });
+    const ngay = { lot: tot.bd.map((l, i) => ({ to: to[i], xe: tot.xe[i], lx: ['', ''], tv: ['', ''] })) }, k = khung(mau, ngay), rieng = {};
+    ngay.lot.forEach((l, i) => {
+      let nay = l.xe; const doi = []; tot.ch[i].forEach((x, j) => { if (x && x[2] && x[2] !== nay) { nay = x[2]; doi.push({ t: k[i].g[j][0], xe: nay }); } }); if (doi.length) l.doi = doi;
+      VAI.forEach((r, n) => { const c = k[i].c[r], a = tot.ch[i].map(x => x ? x[3 + n] : null); l[r] = [nhieu(a.slice(0, c)), nhieu(a.slice(c))]; a.forEach((p, j) => { const ca = j >= c ? 1 : 0; if (p != null && p !== l[r][ca]) { const [t, b] = k[i].g[j], e = rieng[b + '_' + t] = rieng[b + '_' + t] || { c: ca }; e[r] = p; } }); });
+    });
+    if (Object.keys(rieng).length) ngay.sua = rieng;
+    return ngay;
+  }
   // Soát 1 ngày (tự sắp hay sửa tay đều dùng). Trả về lỗi từng ô + danh sách người dư.
   function soat(o, ngay) {
     const nguoi = {}, oLoi = {}, dem = { thieu: { lx: 0, tv: 0 }, hai: [], gap: [], vang: [], ban: [], trungXe: [] }; o.nhanSu.forEach(p => { nguoi[p.ms] = p; });
@@ -336,6 +362,6 @@ const SL = (function () {
     return { o: oLoi, du, dem };
   }
 
-  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, chamGio, bienSo, dsDoi, xeCuoi, nguoiChuyen, gioNguoi, GIA, NGHI_IT, xoayTay, phutToiThieu, lap, thayNguoi, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
+  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, chamGio, bienSo, dsDoi, xeCuoi, nguoiChuyen, gioNguoi, GIA, NGHI_IT, xoayTay, phutToiThieu, lap, thayNguoi, tuPhanCong, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
 })();
 if (typeof module !== 'undefined') module.exports = SL;

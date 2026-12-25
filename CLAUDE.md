@@ -44,6 +44,11 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Thực tế luôn khác dự tính** (anh nhắc 26/12/2026): có người báo bận sau khi chốt lịch thì `SL.thayNguoi` thay người đó, ai không liên quan giữ chỗ (nút Báo bận, hoặc bấm dòng đỏ "đã off mà còn lịch").
   Lịch ngày sau nối theo **người chạy thật trên Citybus**, không theo lịch trên web: `congMoi_` (web mở ra thì hỏi hôm qua, hôm nay, 30 phút/lần) và lịch 3 giờ sáng lưu `gio` = [phút đi, phút về, số chuyến] từng người.
   Trong bộ sắp, `o.gioQua` và `lichSu[].ca` là số thật; thiếu thì mới dùng lịch trên web.
+- **Mục tiêu: hệ thống tự động sắp lịch cho nhân viên** (anh nói 26/12/2026), điều độ chỉ xem lại. Không cần bấm Lưu mỗi ngày: máy chủ lấy **bảng phân công trên Citybus** (`phanCong_`, trang "Phân công Citybus")
+  lúc 3 giờ sáng hoặc khi mở web, chỉ khi ≥ 60% chuyến chưa chạy, vì trong ngày xe bị dồn đổi nên không còn đúng thứ tự gốc. `SL.tuPhanCong` dựng lại thành lịch, `duKien` lấy đó làm mốc cho ngày sau.
+  Thứ tự ưu tiên của 1 ngày: bản đang sửa, bản đã lưu, phân công Citybus, rồi mới tới web tự sắp.
+- Người 7 ngày liền không chạy tuyến nào và không đăng ký off (`nghiDai`) thì web tạm không xếp: đo trên chuyến thật, 90–100% hôm sau họ vẫn nghỉ. Có tên trên Citybus lại hoặc bấm "Cho chạy lại" thì xếp như thường.
+- Ngày mai ai đã xin nghỉ thì hôm nay ưu tiên cho chạy ca chiều (`GIA.maiNghi`), để ngày nghỉ rơi đúng lúc chiều lên sáng.
 - Sửa bộ sắp thì thử lại bằng chuyến thật 1–2 tháng gần nhất (cho đúng những người có mặt từng ngày rồi so lật ca, 2 ca, lệch công với thực tế), đừng chỉ thử với ngày nghỉ bịa.
 - Màn **Sắp lịch** (`veKeHoach`): lưới người × ngày của tháng, ngày qua là số chuyến thật, ngày tới là lịch web sắp. Bấm ô để cho nghỉ, bấm ngày để mở bảng tài, "Lưu lịch…" lưu nhiều ngày.
 - Màn Bảng tài giữ **bố cục** như file Excel của anh (tiêu đề, cột, bảng bàn giao, danh sách xuống ca); tuyến 55 có cột CA.

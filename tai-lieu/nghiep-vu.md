@@ -66,12 +66,13 @@ Tuyến 30 và 55 lấy từ chuyến chạy thật tháng 12/2026 trên Citybus
     Không còn cách nào khác mới có người lật ca. Lái xe tuyến 55 không ghép 2 ca được, nên thiếu người thì 2 lái còn lại của cặp xe chạy xe mình cả ngày.
   - Giả lập cả tháng 1 so với cách cũ, mỗi người không hoặc có 3 ngày off: lật ca 157 từ 93–96 lượt còn 0–3, tuyến 30 từ 93–96 còn 0–3, 158 từ 26–27 còn 0, 55 từ 434–479 còn 246–315.
   - **Chạy lại bằng chuyến thật 01/11–25/12/2026** (đúng những người có mặt từng ngày, đúng số xe), thật → web sắp:
-    | Tuyến | Lật ca T11 | Lật ca T12 (tới 25) | Chạy 2 ca T11 | Chạy 2 ca T12 |
+    | Tuyến | Lật ca | Nghỉ dưới 8 tiếng | Chạy 2 ca | 2 ca hai ngày liền |
     |---|---|---|---|---|
-    | 157 | 140 → 21 | 129 → 11 | 70 → 70 | 68 → 66 |
-    | 158 | 39 → 3 | 38 → 6 | 11 → 13 | 9 → 9 |
-    | 30 | 221 → 54 | 162 → 26 | 158 → 175 | 68 → 75 |
-    | 55 | 475 → 391 | 383 → 316 | 36 → 4 | 39 → 54 |
+    | 157 | 269 → 28 | 217 → 18 | 138 → 136 | 11 → 0 |
+    | 158 | 77 → 8 | 72 → 8 | 20 → 22 | 3 → 0 |
+    | 30 | 383 → 68 | 229 → 20 | 226 → 250 | 37 → 10 |
+    | 55 | 858 → 671 | 413 → 124 | 75 → 60 | 2 → 0 |
+  - Tuyến 55 không giảm thêm được: tính theo số người có mặt thì ít nhất cũng khoảng 610 lượt trong 55 ngày. Muốn hết phải có 2 lái xe, 2 tiếp viên cho mỗi xe (32 + 32 người).
   - Người thật sự đi làm ít hơn danh sách: tuyến 157 có 33 lái xe nhưng mỗi ngày khoảng 25 người đi, cần 26. Tuyến 30 khoảng 23 người đi, cần 26 (13 xe). Nên tháng nào cũng phải có người chạy 2 ca.
   - Nếu 30% số người nghỉ chỉ báo bận sau khi chốt lịch: web vẫn đủ người, lật ca tuyến 157 T11 là 39 lượt; quên ghi thay người lên web thì thành 85, có số Citybus thì còn 45.
 - Cách cũ, để đối chiếu: **Chủ xe nghỉ thì người lót vào thay.** Web chọn theo thứ tự: không off, không đang chạy tuyến khác, đúng ca nếu người đó cố định ca;
