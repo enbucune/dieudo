@@ -11,8 +11,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   và số ca từng người trong tháng 12/2026. Tên người đã thay bằng mã LX01, TV01…
 
 ## Chỗ để
-- Repo này để riêng tư. Phần máy chủ là Google Apps Script, mã dự án nằm ở `appscript/.clasp.json`.
-- Đưa code lên Apps Script bằng `clasp` trên máy Mac của anh. Phiên Claude trên web không có đăng nhập đó.
+- Web: https://enbucune.github.io/dieudo/ (GitHub Pages, file `index.html` ở gốc repo). **Repo CÔNG KHAI**, ai cũng đọc được.
+- Máy chủ: Google Apps Script trong `appscript/` (mã dự án ở `.clasp.json`), trang web gọi bằng `fetch` POST.
+- Đưa máy chủ lên bằng `clasp` trên máy Mac của anh. Phiên Claude trên web không có đăng nhập đó.
 
 ## Luật cứng
 - KHÔNG đưa tên, số điện thoại, mã nhân viên thật lên GitHub. File Excel thật để ở máy hoặc Google Sheet.
@@ -28,8 +29,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Công = số chuyến chạy thực tế trong ngày**, không phải 1 ngày = 1 công. Anh sẽ gửi link dữ liệu chạy sau.
 
 ## Đang có
-- `appscript/index.html`: cả trang web (lưới off theo tháng, danh sách nhân sự có thêm/bỏ người và ghi đầu bến, nạp Excel). Đọc Excel ngay trên trình duyệt.
+- `index.html`: cả trang web (đăng nhập, lưới off theo tháng, nhân sự có thêm/bỏ người và ghi đầu bến, nạp Excel ngay trên trình duyệt).
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.
-- Bản chạy thật là web app Apps Script, chỉ tài khoản của anh mở được (`access: MYSELF`).
-  Đổi code thì `clasp push` rồi `clasp create-deployment -i <mã bản đang chạy>` để giữ nguyên link.
-- Chạy thử không cần Google: `node thu/chay.js`, mở http://localhost:5310 (dữ liệu chỉ nằm trong bộ nhớ).
+- Đăng nhập: 1 mật khẩu chung, thẻ 30 ngày. Máy chủ mở cho mọi người gọi nên mọi việc phải qua `xuLy_`;
+  hàm mới phải có dấu `_` ở cuối tên, thêm vào bảng `viec`. Mã băm mật khẩu nằm trong Script Properties, không bao giờ ghi vào repo.
+- Đổi máy chủ: `clasp push` rồi `clasp create-deployment -i <mã trong biến API của index.html>` để giữ nguyên link.
+- Chạy thử không cần Google: `node thu/chay.js`, mở http://localhost:5310, mật khẩu `thu` (dữ liệu chỉ nằm trong bộ nhớ).

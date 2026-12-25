@@ -1,7 +1,7 @@
 // Chạy thử web trên máy, không cần Google:  node thu/chay.js  rồi mở http://localhost:5310
 // Giả lập Google Sheet trong bộ nhớ (tắt là mất), chạy đúng code appscript/may-chu.js.
 const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
-const G = path.join(__dirname, '..', 'appscript');
+const crypto = require('crypto'), GOC = path.join(__dirname, '..'), G = path.join(GOC, 'appscript'), MK = 'thu';
 
 function taoMayChu() {
   class Trang {
@@ -25,29 +25,31 @@ function taoMayChu() {
       return vung;
     }
   }
-  const so = { trang: {}, getId: () => 'gia', getUrl: () => 'about:blank', getSheetByName: t => so.trang[t] || null, insertSheet: t => (so.trang[t] = new Trang(t)) }, tt = {};
+  const so = { trang: {}, getId: () => 'gia', getUrl: () => 'about:blank', getSheetByName: t => so.trang[t] || null, insertSheet: t => (so.trang[t] = new Trang(t)) }, tt = {}, nho = {};
   const c = vm.createContext({
     console, SpreadsheetApp: { create: () => so, openById: () => so, flush() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => tt[k] || null, setProperty: (k, v) => { tt[k] = v; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => tt[k] || null, setProperty: (k, v) => { tt[k] = v; }, deleteProperty: k => { delete tt[k]; } }) },
+    MK_DAU: { muoi: 'm', bam: crypto.createHash('sha256').update('m|' + MK).digest('base64') },
+    CacheService: { getScriptCache: () => ({ get: k => nho[k] || null, put: (k, v) => { nho[k] = v; } }) },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: x => ({ setMimeType: () => x }) },
+    Utilities: {
+      DigestAlgorithm: {}, Charset: {}, sleep() {}, getUuid: () => crypto.randomUUID(),
+      computeDigest: (_, x) => crypto.createHash('sha256').update(x).digest(), computeHmacSha256Signature: (x, k) => crypto.createHmac('sha256', k).update(x).digest(),
+      base64Encode: b => b.toString('base64'), base64EncodeWebSafe: b => b.toString('base64url')
+    },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }
   });
   vm.runInContext(fs.readFileSync(path.join(G, 'may-chu.js'), 'utf8'), c);
-  return { goi: (ham, a) => JSON.parse(JSON.stringify(c[ham](...a))), so };
+  return { goi: (ham, a) => JSON.parse(JSON.stringify(c[ham + '_'](...a))), post: b => c.doPost({ postData: { contents: b } }), so, nho, c };
 }
 
-const GIA = `<script>window.google={script:{get run(){let ok,loi;const p=new Proxy({},{get:(_,k)=>k==='withSuccessHandler'?f=>(ok=f,p):k==='withFailureHandler'?f=>(loi=f,p):(...a)=>{fetch('/goi/'+k,{method:'POST',body:JSON.stringify(a)}).then(async r=>{const j=await r.json();r.ok?ok(j):loi(new Error(j.loi))}).catch(loi)}});return p}}};</script>`;
 function moCong(cong) {
   const m = taoMayChu(), sv = http.createServer((q, s) => {
-    if (q.method === 'POST' && q.url.startsWith('/goi/')) {
-      let b = ''; q.on('data', d => { b += d; }); q.on('end', () => {
-        const ham = q.url.slice(5);
-        try { if (/_$/.test(ham)) throw new Error('hàm riêng'); s.end(JSON.stringify(m.goi(ham, JSON.parse(b)))); } catch (e) { s.statusCode = 500; s.end(JSON.stringify({ loi: e.message })); }
-      }); return;
-    }
+    if (q.method === 'POST' && q.url === '/api') { let b = ''; q.on('data', d => { b += d; }); q.on('end', () => s.end(m.post(b))); return; }
     s.setHeader('content-type', 'text/html; charset=utf-8');
-    s.end(fs.readFileSync(path.join(G, 'index.html'), 'utf8').replace('<script>', () => GIA + '\n<script>'));
+    s.end(fs.readFileSync(path.join(GOC, 'index.html')));
   });
   return new Promise(ok => sv.listen(cong, '127.0.0.1', () => ok({ sv, m, cong: sv.address().port })));
 }
 module.exports = { moCong };
-if (require.main === module) moCong(5310).then(() => console.log('Mở http://localhost:5310'));
+if (require.main === module) moCong(5310).then(() => console.log('Mở http://localhost:5310, mật khẩu: ' + MK));

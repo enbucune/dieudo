@@ -6,4 +6,5 @@ du-lieu-that/
 *.csv
 # đăng nhập
 .clasprc.json
+appscript/mat-khau.js
 .env

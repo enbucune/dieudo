@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Điều độ</title>
 <style>
 :root { --nen:#f7f7f9; --the:#fff; --chu:#1d1d24; --mo:#6d6d7a; --vien:#e3e3ea; --tim:#6b4de6; --timnhat:#efebff;
@@ -57,7 +58,9 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 #hop form { display:grid; grid-template-columns:auto 1fr; gap:10px 12px; align-items:center; }
 #hop form input, #hop form select { width:100%; }
 #hop form .rong { grid-column:1 / -1; }
-#hop form .sai { color:var(--do); min-height:20px; font-size:13px; }
+#cua { margin:auto; width:min(320px, 90vw); display:grid; gap:8px; background:var(--the); border:1px solid var(--vien); border-radius:14px; padding:22px; }
+#cua h1 { margin:0 0 6px; font-size:20px; }
+.sai { color:var(--do); min-height:20px; font-size:13px; }
 .trong { padding:48px 20px; text-align:center; color:var(--mo); }
 .trong button { margin-top:14px; }
 #chon { position:fixed; z-index:20; background:var(--the); border:1px solid var(--vien); border-radius:12px; padding:10px; box-shadow:0 8px 30px #0003; width:246px; }
@@ -73,11 +76,17 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 </style>
 </head>
 <body>
-<header>
+<form id="cua" hidden>
+  <h1>Điều độ</h1>
+  <label for="cMk">Mật khẩu</label><input id="cMk" type="password" autocomplete="current-password">
+  <div class="sai" id="cSai" role="alert"></div>
+  <button class="chinh" id="cVao">Vào</button>
+</form>
+<header id="dau" hidden>
   <div class="hang">
     <span class="nhom" id="man"><button data-v="off">Đăng ký off</button><button data-v="ns">Nhân sự</button></span>
     <span class="hang" id="tuyen"></span>
-    <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><a id="link" target="_blank" rel="noopener" hidden>Mở Sheet</a><button id="nap">Nạp Excel</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
+    <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><button id="nap">Nạp Excel</button><button id="mk">Mật khẩu</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
   </div>
   <div class="hang" id="thanh" hidden>
     <span class="nhom" id="chuc"><button data-v="LX">Lái xe</button><button data-v="TV">Tiếp viên</button></span>
@@ -89,7 +98,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
     <button class="chinh" id="them" hidden>+ Thêm người</button>
   </div>
 </header>
-<main id="khung"><div class="trong">Đang tải…</div></main>
+<main id="khung" hidden><div class="trong">Đang tải…</div></main>
 <div id="chon" hidden></div>
 <div id="bao" role="status" hidden></div>
 <dialog id="hop"></dialog>
@@ -97,7 +106,16 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const goi = (ham, ...a) => new Promise((ok, loi) => google.script.run.withSuccessHandler(ok).withFailureHandler(loi)[ham](...a));
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/api' : 'https://script.google.com/macros/s/AKfycbzCx7ZgRjxWUdklmHFeMcjV-kBJIkYEAb7d6HsbtPLV0e-Yl_xTuzqIS3YH94b5SONv/exec';
+let the = localStorage.getItem('dd_the') || '';
+async function goi(ham, ...a) { // không gửi cookie Google: máy đăng nhập nhiều Gmail hay bị lỗi
+  let r;
+  try { r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ ham, a, the }), credentials: 'omit', cache: 'no-store' })).json(); }
+  catch (e) { throw new Error('không gọi được máy chủ, kiểm tra mạng rồi thử lại'); }
+  if (r.ok) return r.kq;
+  if (r.dangNhap) moCua();
+  throw new Error(r.loi);
+}
 const TEN_MA = { NT: 'Nghỉ tuần', P: 'Phép tháng', 'Ô': 'Ốm BHXH', O: 'Vô kỷ luật', Ro: 'Không lương', 'ĐT': 'Đào tạo' };
 const SO_NT = 4, SO_P = 1;                       // ngày nghỉ trong tháng: 4 ngày đầu NT, ngày thứ 5 P, sau đó Ro
 const NGHI = ['NT', 'P', 'Ô', 'O', 'Ro'];        // mã tính vào số ngày off của từng người
@@ -239,13 +257,39 @@ const doiThang = n => { const d = new Date(+S.thang.slice(0, 4), +S.thang.slice(
 $('truoc').onclick = () => doiThang(-1); $('sau').onclick = () => doiThang(1);
 $('thang').onclick = () => tai(nay.getFullYear() + '-' + hai(nay.getMonth() + 1));
 let luot = 0; const xepLai = n => `${n} ô đổi mã cho đúng thứ tự NT, P, Ro.`;
-function nhan(r) { S.thang = r.thang; S.nhanSu = r.nhanSu; S.off = r.off; S.xe = r.xe; $('link').href = r.link; $('link').hidden = false; ve(); }
+function nhan(r) { S.thang = r.thang; S.nhanSu = r.nhanSu; S.off = r.off; S.xe = r.xe; ve(); }
 async function tai(thang) {
   const l = ++luot; $('khung').style.opacity = .5;
-  try { await Promise.all(Object.values(hang)); const r = await goi('tai', thang); if (l === luot) { nhan(r); if (r.doi) bao(xepLai(r.doi)); } }
-  catch (e) { loi(e); if (!S.nhanSu.length) $('khung').innerHTML = '<div class="trong">Không tải được dữ liệu. Tải lại trang để thử lại.</div>'; }
+  try { await Promise.all(Object.values(hang)); const r = await goi('tai', thang); if (l === luot) { lanTai = Date.now(); nhan(r); if (r.doi) bao(xepLai(r.doi)); } }
+  catch (e) { if (!the) return; loi(e); if (!S.nhanSu.length) $('khung').innerHTML = '<div class="trong">Không tải được dữ liệu. Tải lại trang để thử lại.</div>'; }
   finally { if (l === luot) $('khung').style.opacity = ''; }
 }
+// ---------- đăng nhập ----------
+function moCua() { the = ''; localStorage.removeItem('dd_the'); S.nhanSu = []; S.off = {}; $('khung').innerHTML = ''; if ($('hop').open) $('hop').close(); $('dau').hidden = $('khung').hidden = true; $('cua').hidden = false; $('cMk').focus(); }
+function vao(t) { if (t) { the = t; localStorage.setItem('dd_the', t); } $('cua').hidden = true; $('dau').hidden = $('khung').hidden = false; $('khung').innerHTML = '<div class="trong">Đang tải…</div>'; return tai(S.thang); }
+const cau = e => String(e.message || e).replace(/^./, c => c.toUpperCase()) + '.';
+$('cua').onsubmit = async e => {
+  e.preventDefault(); $('cVao').disabled = true; $('cSai').textContent = '';
+  try { const t = await goi('dangNhap', $('cMk').value.trim()); $('cMk').value = ''; vao(t); } catch (x) { $('cSai').textContent = cau(x); }
+  $('cVao').disabled = false;
+};
+$('mk').onclick = () => {
+  const h = $('hop');
+  h.innerHTML = `<h2>Đổi mật khẩu</h2><form><label for="kCu">Mật khẩu cũ</label><input id="kCu" type="password" autocomplete="current-password"><label for="kMoi">Mật khẩu mới</label><input id="kMoi" autocomplete="new-password" placeholder="Từ 8 ký tự">
+    <div class="rong mo">Đổi xong, mọi máy khác phải nhập mật khẩu mới.</div><div class="rong sai" id="kSai" role="alert"></div>
+    <div class="rong hang"><button type="button" id="kThoat">Đăng xuất</button><span class="day hang"><button type="button" id="kHuy">Huỷ</button><button class="chinh" id="kLuu">Đổi</button></span></div></form>`;
+  $('kHuy').onclick = () => h.close(); $('kThoat').onclick = moCua;
+  h.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); $('kLuu').disabled = true; $('kSai').textContent = '';
+    try { the = await goi('doiMatKhau', $('kCu').value.trim(), $('kMoi').value.trim()); localStorage.setItem('dd_the', the); h.close(); bao('Đã đổi mật khẩu.'); }
+    catch (x) { if (h.open) { $('kLuu').disabled = false; $('kSai').textContent = cau(x); } }
+  };
+  h.showModal();
+};
+// nhiều người cùng dùng: quay lại trang sau 1 phút thì lấy số mới
+let lanTai = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && the && !dangLuu && !$('hop').open && Date.now() - lanTai > 6e4 && !$('khung').contains(document.activeElement)) tai(S.thang); });
+
 function hoi(tieuDe, noiDung, nut, lam) {
   const h = $('hop');
   h.innerHTML = `<h2>${esc(tieuDe)}</h2><div>${noiDung}</div><div class="hang" style="margin-top:14px;justify-content:flex-end"><button id="hKhong">Để sau</button><button class="chinh" id="hCo">${esc(nut)}</button></div>`;
@@ -377,7 +421,7 @@ $('file').onchange = async e => {
     bao(r.lech.length ? `Đã lưu. ${r.lech.length} ô khác với file, giữ theo web: ` + r.lech.slice(0, 3).join(', ') : 'Đã lưu.' + (r.doi ? ' ' + xepLai(r.doi) : ''));
   });
 };
-tai(S.thang);
+the ? vao() : moCua();
 </script>
 </body>
 </html>
