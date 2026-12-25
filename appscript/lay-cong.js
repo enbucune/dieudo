@@ -32,13 +32,13 @@ function theCitybus_() {
   if (c.o.refresh_token && c.o.refresh_token !== rt) p.setProperty('CITYBUS_RT', c.o.refresh_token);
   return c.o.id_token;
 }
-function demCong_(ds) { // 1 chuyến tính cho lái xe và tiếp viên, bỏ người ảo "Mất Chuyến"
+function demCong_(ds, ten) { // ten: gom tên người chạy. 1 chuyến tính cho lái xe và tiếp viên, bỏ người ảo "Mất Chuyến"
   const c = {};
-  ds.forEach(t => { if (CB_CHAY_.indexOf(t.status) >= 0) ['driver', 'conductor'].forEach(r => { const p = t[r] || {}, ms = String(p.employee_id || ''); if (/^\d{3,}$/.test(ms) && String(p.full_name || '').normalize('NFC').toLowerCase().indexOf('mất chuy') < 0) c[ms] = (c[ms] || 0) + 1; }); });
+  ds.forEach(t => { if (CB_CHAY_.indexOf(t.status) >= 0) ['driver', 'conductor'].forEach(r => { const p = t[r] || {}, ms = String(p.employee_id || ''); if (/^\d{3,}$/.test(ms) && String(p.full_name || '').normalize('NFC').toLowerCase().indexOf('mất chuy') < 0) { c[ms] = (c[ms] || 0) + 1; ten[ms] = [p.full_name || '', r === 'driver' ? 'LX' : 'TV']; } }); });
   return c;
 }
 function layCong_() {
-  const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), tuyen = Object.keys(CB_TUYEN_), cuoi = {}, ds = [], hong = [];
+  const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), tuyen = Object.keys(CB_TUYEN_), cuoi = {}, ds = [], hong = [], ten = {};
   doc_(tCong_(so_()), 4).forEach(r => { if (r[0] && !(cuoi[r[1]] > r[0])) cuoi[r[1]] = r[0]; });
   const xa = congNgay_(nay, -CB_TOI_DA), tu = tuyen.map(t => cuoi[t] || xa).concat([congNgay_(nay, -CB_LAI_NGAY)]).sort()[0];   // lấy bù từ ngày cuối cùng đã có của tuyến thiếu nhất
   for (let d = tu < xa ? xa : tu; d < nay; d = congNgay_(d, 1)) {
@@ -47,10 +47,10 @@ function layCong_() {
     tuyen.forEach((t, i) => { // tuyến nào lấy không đủ thì để nguyên số cũ
       let x = null; try { if (kq[i].getResponseCode() === 200) x = JSON.parse(kq[i].getContentText()).data; } catch (e) { x = null; }
       const items = Array.isArray(x) ? x : x && x.items; if (!Array.isArray(items) || !Array.isArray(x) && x.total > items.length) { hong.push('tuyến ' + t + ' ngày ' + d); return; }
-      const c = demCong_(items); if (Object.keys(c).length) ds.push({ ngay: d, tuyen: t, c: c });
+      const c = demCong_(items, ten); if (Object.keys(c).length) ds.push({ ngay: d, tuyen: t, c: c });
     });
   }
-  if (ds.length) luuCong_(ds);
+  if (ds.length) luuCong_(ds, ten);
   if (hong.length) throw new Error('Chưa lấy được công: ' + hong.slice(0, 8).join(', ') + (hong.length > 8 ? '…' : '') + '. Đêm sau tự lấy bù.');
   return !ds.length ? 'Citybus chưa có chuyến nào.' : 'Đã lấy công từ ' + ds[0].ngay + ' đến ' + ds[ds.length - 1].ngay + '.';
 }

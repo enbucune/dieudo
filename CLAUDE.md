@@ -17,8 +17,9 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 
 ## Luật cứng
 - KHÔNG đưa tên, số điện thoại, mã nhân viên thật lên GitHub. File Excel thật để ở máy hoặc Google Sheet.
-- Một người = một mã nhân viên. Có người chạy lót ở tuyến khác, nên công phải cộng mọi tuyến theo mã,
-  không theo tên và không theo từng tuyến riêng.
+- Một người = một mã nhân viên, tính công theo mã, không theo tên. **Bảng công tuyến nào chỉ đếm chuyến chạy trên tuyến đó** (anh chốt 25/12/2026):
+  người đi tăng cường thì công nằm ở tuyến họ chạy, ghi rõ tăng cường tuyến nào mấy chuyến. Tổng mọi tuyến chỉ dùng để xếp off và chọn người lót cho công bằng.
+  Không tự thêm người chạy trên Citybus vào Nhân sự; họ nằm ở trang "Người ngoài danh sách" và hiện ở phần tăng cường của bảng công.
 - Số xe, số người, suất off khác nhau theo tuyến và theo ngày: tính từ dữ liệu, không viết cứng trong code.
 
 ## Anh đã chốt (25/12/2026)

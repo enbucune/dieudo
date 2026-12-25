@@ -27,7 +27,7 @@ def chuyen(tuyen, ngay):
     return d if isinstance(d, list) else d['items']
 
 
-def dem(ds):
+def dem(ds, ten):
     c = collections.Counter()
     for t in ds:
         if t.get('status') in CHAY:
@@ -35,6 +35,7 @@ def dem(ds):
                 p = t.get(vai) or {}
                 if str(p.get('employee_id') or '').isdigit() and 'mất chuy' not in (p.get('full_name') or '').lower():
                     c[str(p['employee_id'])] += 1
+                    ten[str(p['employee_id'])] = [p.get('full_name') or '', 'LX' if vai == 'driver' else 'TV']
     return dict(c)
 
 
@@ -50,11 +51,11 @@ def main():
     nay = datetime.datetime.now(VN).date()
     tu = datetime.date.fromisoformat(ds[0]) if ds else nay - datetime.timedelta(1)
     den = datetime.date.fromisoformat(ds[1]) if len(ds) > 1 else nay if not ds else tu
-    kq = []
+    kq, ten = [], {}
     while tu <= den:
         dong = []
         for t in TUYEN:
-            c = dem(chuyen(t, tu))
+            c = dem(chuyen(t, tu), ten)
             if c:
                 kq.append({'ngay': tu.isoformat(), 'tuyen': t, 'c': c})
             dong.append(f'{t}: {sum(c.values())} lượt/{len(c)} người')
@@ -64,7 +65,7 @@ def main():
         pathlib.Path('/tmp/cong-dieudo.json').write_text(json.dumps(kq))
         return
     the = goi('dangNhap', os.environ['DIEUDO_MK'])
-    print('Đã đưa lên web:', goi('luuCong', kq, the=the), 'ngày-tuyến')
+    print('Đã đưa lên web:', goi('luuCong', kq, ten, the=the), 'ngày-tuyến')
 
 
 if __name__ == '__main__':
