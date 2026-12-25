@@ -27,7 +27,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }
@@ -107,6 +107,7 @@ function tNs_(s) { const t = trang_(s, 'Nhân sự', COT_NS), o = t.getRange(1, 
 const tMau_ = s => trang_(s, 'Mẫu bảng tài', ['Tuyến', 'Dữ liệu', 'Lúc lưu']);
 const tBang_ = s => trang_(s, 'Bảng tài', ['Ngày', 'Tuyến', 'Nguồn', 'Dữ liệu', 'Lúc lưu']);
 const tGc_ = s => trang_(s, 'Ghi chú', ['Ngày', 'Tuyến', 'Ô', 'Nội dung']);   // Ô: "t<số>" = 1 tờ note, "p<mã NV>" = người xuống ca
+const tCong_ = s => trang_(s, 'Công', ['Ngày', 'Tuyến', 'Số chuyến từng mã NV', 'Lúc lấy']);   // chuyến chạy thật trên Citybus
 const luc_ = () => new Date().toISOString();
 const congNgay_ = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const tXe_ = s => trang_(s, 'Số xe', ['Tuyến', 'Số xe chạy']);
@@ -134,8 +135,9 @@ function docHet_(s, thang) {
   Object.keys(cu2).forEach(k => bang.push(cu2[k]));
   bang.forEach(moBang_);
   const ghiChu = {}; doc_(tGc_(s), 4).forEach(r => { if (r[0] >= tu && r[0] <= den && r[3]) (ghiChu[r[1] + '|' + r[0]] = ghiChu[r[1] + '|' + r[0]] || {})[r[2]] = r[3]; });
+  const cong = {}; let congLuc = ''; doc_(tCong_(s), 4).forEach(r => { if (r[0].slice(0, 7) === thang) { cong[r[1] + '|' + r[0]] = JSON.parse(r[2]); if (r[3] > congLuc) congLuc = r[3]; } });
   return {
-    thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
+    cong: cong, congLuc: congLuc, thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
     nhanSu: doc_(tNs_(s), 8).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: CA_.indexOf(r[7]) > 0 ? r[7] : '-' }))
   };
 }
@@ -243,6 +245,16 @@ function luuGhiChu_(ngay, tuyen, o, nd, cu) {
     if (that !== (cu || '')) return { ok: false, nd: that };
     if (i >= 0) t.getRange(i + 2, 4).setNumberFormat('@').setValue(nd); else if (nd) ghi_(t, d.filter(r => r[0]).concat([[ngay, tuyen, o, nd]]), 4);
     return { ok: true, nd: nd };
+  });
+}
+// Số chuyến chạy thật: ds = [{ ngay, tuyen, c: { mã NV: số chuyến } }], đưa lên bằng cong-cu/lay-cong.py. Ngày đã có thì thay bằng số mới.
+function luuCong_(ds) {
+  if (!Array.isArray(ds) || ds.length > 400) throw new Error('Dữ liệu không đúng');
+  const moi = ds.map(x => { const c = {}; Object.keys(x.c || {}).forEach(k => { const n = x.c[k]; if (!/^\d{3,}$/.test(k) || !Number.isInteger(n) || n < 0 || n > 60) throw new Error('Số chuyến không đúng'); c[k] = n; }); return [ngay_(x.ngay), tuyen_(x.tuyen), json_(c), luc_()]; });
+  return khoa_(() => {
+    const t = tCong_(so_()), d = doc_(t, 4).filter(r => r[0]), vt = {}; d.forEach((r, i) => { vt[r[0] + '|' + r[1]] = i; });
+    moi.forEach(r => { const i = vt[r[0] + '|' + r[1]]; if (i == null) { vt[r[0] + '|' + r[1]] = d.length; d.push(r); } else d[i] = r; });
+    d.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : 1); ghi_(t, d, 4); return moi.length;
   });
 }
 function luuTo_(tuyen, i, vai, k, ms, cu) { // tuyến 2 xe 3 lái thì sửa trong nhom, còn lại sửa trong to

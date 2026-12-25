@@ -43,6 +43,10 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   Tự lưu vào trang "Ghi chú", không đi theo nút Lưu của bảng tài. Khoá ô: `t<số>` = 1 tờ note, `p<mã NV>` = người xuống ca. Hai người sửa cùng tờ thì chữ gõ sau thành tờ mới.
 - Chạm giờ (`SL.chamGio`): chuyến sau phải xuất bến SAU giờ về của chuyến trước, bằng cũng là chạm. Xét từng xe và từng người khi đổi xe. Báo đỏ, có dấu ⚠.
 - Tô vàng ô người ở chuyến giao ca khi ca sau là người khác; cùng một người chạy tiếp thì không tô.
+- Trên bảng tài chỉ TÊN và số xe bấm được; MSNV, SĐT không gắn thao tác (anh yêu cầu).
+- Kéo thả (`thaNguoi`): kéo tên từ bảng bên phải hoặc trong lịch, thả vào ô tên trong lịch. Kéo trong lịch = 2 người đổi chỗ. Khác vai hoặc đã off thì không cho.
+- Công = số chuyến chạy thật trên Citybus, trang "Công" trong Sheet, đưa lên bằng `cong-cu/lay-cong.py` (chạy trên máy Mac của anh).
+  Ngày chưa lấy về thì tạm đếm theo bảng tài đã lưu. Web dùng số này để chọn người lót.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
   (có cột CA, tên sheet `29-11-17`) và file biểu đồ `30+157`; muốn nạp lại thì phải viết thêm.
