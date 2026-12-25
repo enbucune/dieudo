@@ -6,21 +6,22 @@
 <meta name="robots" content="noindex">
 <title>Điều độ</title>
 <style>
-:root { --nen:#f7f7f9; --the:#fff; --chu:#1d1d24; --mo:#6d6d7a; --vien:#e3e3ea; --tim:#6b4de6; --timnhat:#efebff;
-  --nt:#d9f0e3; --ntc:#136a3d; --p:#dbe9ff; --pc:#1a4fa8; --khac:#ffe9cf; --khacc:#8a4b00; --do:#c62828; --donhat:#fde3e3; --cn:#fafafc; }
-@media (prefers-color-scheme: dark) { :root { --nen:#141418; --the:#1d1d23; --chu:#ececf2; --mo:#9c9caa; --vien:#32323c; --tim:#a08bff; --timnhat:#2b2545;
-  --nt:#173f2a; --ntc:#8fe0b1; --p:#1a3157; --pc:#a9c9ff; --khac:#4a3111; --khacc:#ffc988; --do:#ff8a8a; --donhat:#4a2020; --cn:#22222a; } }
+/* Bộ màu chung cả web, mỗi màu một nghĩa:
+   dam / xanh / xanhvua / xanhnhat = khung, nút, bình thường · do = cảnh báo · vang = giao ca · cam = lưu ý · xam = phụ */
+:root, .giay { --dam:#17324d; --xanh:#1f5fa8; --xanhvua:#cfe0f3; --xanhnhat:#eaf2fb; --trenxanh:#fff; --do:#c62828; --donhat:#fbdada; --vang:#ffe45c; --cam:#ffdcb5; --camc:#9a4a00; --xam:#e6ebf2;
+  --nen:#f4f6f9; --the:#fff; --chu:#1d2733; --mo:#66727f; --vien:#d3dbe5; --cn:#f7f9fc; }
+@media (prefers-color-scheme: dark) { :root { --dam:#0f2236; --xanh:#7fb2ee; --xanhvua:#2a4566; --xanhnhat:#1d2d42; --trenxanh:#0f1c2b; --do:#ff8a8a; --donhat:#4a2020; --cam:#4a3111; --camc:#ffc988; --xam:#2a313b;
+  --nen:#12171d; --the:#1a2129; --chu:#e8edf3; --mo:#98a4b1; --vien:#303a46; --cn:#202832; } }
 * { box-sizing:border-box; }
 html, body { height:100%; margin:0; }
 body { display:flex; flex-direction:column; background:var(--nen); color:var(--chu); font:14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; }
 button, input, select { font:inherit; color:inherit; }
 button { background:var(--the); border:1px solid var(--vien); border-radius:8px; padding:6px 12px; cursor:pointer; white-space:nowrap; }
-button.on { background:var(--timnhat); border-color:var(--tim); color:var(--tim); font-weight:600; }
-button.chinh { background:var(--tim); border-color:var(--tim); color:#fff; }
-@media (prefers-color-scheme: dark) { button.chinh { color:#17132b; } }
-button:focus-visible, input:focus-visible, select:focus-visible, td.o:focus-visible { outline:2px solid var(--tim); outline-offset:-1px; }
+button.on { background:var(--xanhnhat); border-color:var(--xanh); color:var(--xanh); font-weight:600; }
+button.chinh { background:var(--xanh); border-color:var(--xanh); color:var(--trenxanh); }
+button:focus-visible, input:focus-visible, select:focus-visible, td.o:focus-visible { outline:2px solid var(--xanh); outline-offset:-1px; }
 input, select { background:var(--the); border:1px solid var(--vien); border-radius:8px; padding:6px 8px; }
-a { color:var(--tim); }
+a { color:var(--xanh); }
 [hidden] { display:none !important; }
 header { padding:10px 14px 8px; display:flex; flex-direction:column; gap:8px; }
 .hang { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
@@ -37,7 +38,8 @@ main { flex:1; min-height:0; margin:0 14px 14px; background:var(--the); border:1
 table { border-collapse:separate; border-spacing:0; width:100%; }
 th, td { border-bottom:1px solid var(--vien); padding:0 6px; height:34px; text-align:left; }
 thead th { position:sticky; top:0; z-index:2; background:var(--the); font-weight:600; font-size:12px; }
-.luoi th.ng, .luoi td.o { width:34px; min-width:34px; padding:0; text-align:center; border-left:1px solid var(--vien); }
+.luoi th.ten { width:230px; } .luoi th.dem { width:190px; }
+.luoi th.ng, .luoi td.o { min-width:34px; padding:0; text-align:center; border-left:1px solid var(--vien); }
 .luoi th.ng small { display:block; font-weight:400; color:var(--mo); }
 .luoi thead tr:nth-child(2) th { top:40px; height:26px; }
 .luoi thead tr:first-child th { height:40px; }
@@ -47,10 +49,10 @@ thead th { position:sticky; top:0; z-index:2; background:var(--the); font-weight
 .luoi .ten small { color:var(--mo); }
 .luoi .dem { min-width:84px; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .cn { background:var(--cn); }
-.nay { box-shadow:inset 2px 0 0 var(--tim), inset -2px 0 0 var(--tim); }
+.nay { box-shadow:inset 2px 0 0 var(--xanh), inset -2px 0 0 var(--xanh); }
 td.o { cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:12px; font-weight:600; touch-action:manipulation; }
-td.o:hover { background:var(--timnhat); }
-td.NT { background:var(--nt); color:var(--ntc); } td.P { background:var(--p); color:var(--pc); } td.K { background:var(--khac); color:var(--khacc); } td.DT { background:var(--timnhat); color:var(--tim); }
+td.o:hover { background:var(--xanhnhat); }
+td.NT { background:var(--xanhvua); color:var(--chu); } td.P { background:var(--xanh); color:var(--trenxanh); } td.K { background:var(--cam); color:var(--camc); } td.DT { background:var(--xam); color:var(--mo); }
 th.qua { background:var(--donhat) !important; color:var(--do); }
 .ds td { height:38px; }
 .ds input { width:100%; min-width:130px; padding:4px 8px; }
@@ -62,43 +64,45 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 #cua h1 { margin:0 0 6px; font-size:20px; }
 .sai { color:var(--do); min-height:20px; font-size:13px; }
 .ng { border:0; background:none; padding:5px 8px; margin:0 -8px; border-radius:6px; font-weight:500; }
-.ng:hover { background:var(--timnhat); }
+.ng:hover { background:var(--xanhnhat); }
 .ng.xe { font-variant-numeric:tabular-nums; font-weight:600; }
-.ng.lot { color:var(--pc); } .ng.cam { background:var(--khac); color:var(--khacc); } .ng.do, .thieu { background:var(--donhat); color:var(--do); }
+.ng.lot { color:var(--xanh); } .ng.cam { background:var(--cam); color:var(--camc); } .ng.do, .thieu { background:var(--donhat); color:var(--do); }
 .bt td, .bt th { white-space:nowrap; } .ngan td { height:10px; background:var(--nen); }
-.giay { display:flex; gap:18px; align-items:flex-start; padding:12px; width:max-content; background:#f4f6f9; color:#1d2733; font-family:"Times New Roman", Times, serif; }
-.xl { border-collapse:collapse; table-layout:fixed; width:auto; margin-bottom:18px; font-size:14px; background:#fff; box-shadow:0 1px 4px #17324d22; }
-.xl th, .xl td { border:1px solid #ccd5e0; height:25px; padding:0 4px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:#fff; color:#1d2733; }
+.giay { display:flex; gap:18px; align-items:flex-start; padding:12px; width:max-content; background:var(--nen); color:var(--chu); font-family:"Times New Roman", Times, serif; }
+.xl { border-collapse:collapse; table-layout:fixed; width:auto; margin-bottom:18px; font-size:14px; background:var(--the); box-shadow:0 1px 4px #17324d22; }
+.xl th, .xl td { border:1px solid var(--vien); height:25px; padding:0 4px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:var(--the); color:var(--chu); } .xl th { background:var(--xanhvua); color:var(--dam); }
 .xl thead th { position:static; font-size:13px; }
-.xl th.tua { background:#17324d; border-color:#17324d; color:#fff; font-size:23px; height:40px; letter-spacing:.3px; } .xl th.ngayt { background:#24507a; border-color:#24507a; font-size:18px; height:32px; }
-.xl th.chieu { color:#fff; font-size:16px; height:32px; background:#2b62a8; border-color:#2b62a8; } .xl th.chieu.b0 { background:#2a7455; border-color:#2a7455; } .xl th.phu { background:#2a7455; border-color:#2a7455; color:#fff; font-size:17px; height:32px; }
-.xl .cot th { position:sticky; top:0; z-index:2; background:#e9eef5; color:#17324d; box-shadow:inset 0 -2px 0 #17324d, 0 -10px 0 #f4f6f9; }
-.xl .stt { color:#6b7787; } .xl .gio { font-weight:700; background:#f8fafc; border-left:2px solid #17324d; } .xl .xe { font-weight:600; }
+.xl th.tua { background:var(--dam); border-color:var(--dam); color:#fff; font-size:23px; height:40px; letter-spacing:.3px; } .xl th.ngayt { font-size:17px; height:30px; font-weight:400; }
+.xl th.chieu, .xl th.phu { color:#fff; font-size:16px; height:32px; background:var(--xanh); border-color:var(--xanh); } .xl th.chieu.b1 { border-left:2px solid var(--dam); }
+.xl .cot th { position:sticky; top:0; z-index:2; box-shadow:inset 0 -2px 0 var(--dam), 0 -10px 0 var(--nen); }
+.xl .stt { color:var(--mo); } .xl .gio { font-weight:700; border-left:2px solid var(--dam); } .xl .xe { font-weight:600; }
 .xl .gio i { font-style:normal; font-weight:400; } .xl .gio { font-variant-numeric:tabular-nums; }
 .lt { display:grid; grid-template-columns:auto 1fr auto; gap:4px 14px; font-size:13px; max-height:240px; overflow:auto; margin-top:8px; } summary { cursor:pointer; }
-.xl td.gc { text-align:left; background:#fffdf5; color:#5b4300; font-size:13px; cursor:text; } .xl td.gc:focus { outline:2px solid #6b4de6; outline-offset:-2px; background:#fff; text-overflow:clip; }
-.notes { width:880px; } .noteH { display:flex; align-items:center; justify-content:space-between; background:#17324d; color:#fff; padding:4px 6px 4px 12px; font-size:14px; } .noteH button { padding:2px 10px; font:13px -apple-system, "Segoe UI", Roboto, sans-serif; color:#17324d; background:#fff; border:0; }
+.xl td.gc { text-align:left; background:var(--cn); font-size:13px; cursor:text; } .xl td.gc:focus { outline:2px solid var(--xanh); outline-offset:-2px; background:var(--the); text-overflow:clip; }
+.notes { width:880px; } .noteH { display:flex; align-items:center; justify-content:space-between; background:var(--dam); color:#fff; padding:4px 6px 4px 12px; font-size:14px; } .noteH button { padding:2px 10px; font:13px -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--dam); background:#fff; border:0; }
 .noteG { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; padding:14px 0; align-items:start; }
-.note { position:relative; background:#fff2a6; border-radius:2px 2px 12px 2px; box-shadow:0 3px 8px #17324d2e; } .note:nth-child(3n+2) { background:#ffe3c2; } .note:nth-child(3n) { background:#d9f0d4; }
-.note textarea { display:block; width:100%; min-height:96px; resize:none; overflow:hidden; border:0; background:none; color:#33290a; padding:22px 12px 14px; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; } .note textarea::placeholder { color:#33290a80; } .note textarea:focus { outline:2px solid #6b4de6; outline-offset:-2px; border-radius:inherit; }
+.note { position:relative; background:#fff7cf; border:1px solid #ecdf9c; border-radius:2px 2px 12px 2px; box-shadow:0 2px 6px #17324d24; }
+.note textarea { display:block; width:100%; min-height:96px; resize:none; overflow:hidden; border:0; background:none; color:#33290a; padding:22px 12px 14px; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; } .note textarea::placeholder { color:#33290a80; } .note textarea:focus { outline:2px solid var(--xanh); outline-offset:-2px; border-radius:inherit; }
 .note button { position:absolute; top:2px; right:4px; border:0; background:none; color:#33290a; opacity:.55; padding:0 6px; font-size:17px; line-height:1.2; } .note button:hover { opacity:1; background:none; }
-.xl .n0 { background:#e2f3e8; } .xl .n1 { background:#e6effb; }
-.xl td.dauca { background:#c9402a; border-color:#c9402a #c9402a #e0877a; color:#fff; } .xl td.haica { color:#c21f1f; font-weight:700; } .xl td.doix { color:#6a2fb5; text-decoration:underline; } .xl td.cham { background:#e00000 !important; color:#fff !important; font-weight:700; border-color:#8f0000; } .xl td.chamtruoc { background:#fff !important; color:#e00000 !important; box-shadow:inset 0 0 0 2px #e00000; } .xl td.chamng { background:#e00000 !important; color:#fff !important; font-weight:700; } .xl td.ca2 { background:#f4c152; font-weight:700; font-size:16px; }
-.xl td.giaoca { background:#ffeb52; } .xl td.thieu, .xl td.loi { background:#f9cdc8; color:#a31515; font-weight:700; } .xl td.loi { text-decoration:line-through; }
-.xl .caS { background:#1f7a5c; color:#fff; font-weight:700; } .xl .caG { background:#c9402a; color:#fff; font-weight:700; } .xl .caC { background:#f4c152; color:#3b2a00; font-weight:700; } .xl .caSC { background:#5f6b7a; color:#fff; font-weight:700; } .xl td.cach { height:8px; border-left:0; border-right:0; background:#f4f6f9; }
-.xl th.lam { background:#17324d; border-color:#17324d; color:#fff; } .xl th.v1 { background:#dcefe4; } .xl th.v2 { background:#dde8f8; } .xl th.codong { background:#fdf0cc; } .xl th.tangc { background:#ece0f8; }
-.xl td[data-keo] { cursor:grab; } .xl td.tha { outline:3px solid #6b4de6 !important; outline-offset:-3px; background:#e4dcff !important; color:#1d2733 !important; }
+.xl .n0 { background:var(--xanhnhat); }
+.xl td.dauca { background:var(--xanh); color:#fff; } .xl td.haica { color:var(--camc); font-weight:700; } .xl td.doix { color:var(--xanh); text-decoration:underline; } .xl td.ca2 { background:var(--xanhvua); color:var(--dam); font-weight:700; font-size:16px; }
+.xl td.giaoca { background:var(--vang); } .xl td.thieu, .xl td.loi { background:var(--donhat); color:var(--do); font-weight:700; } .xl td.loi { text-decoration:line-through; }
+.xl td.cham, .xl td.chamng { background:var(--do) !important; color:#fff !important; font-weight:700; } .xl td.chamtruoc { background:var(--the) !important; color:var(--do) !important; box-shadow:inset 0 0 0 2px var(--do); }
+.xl .caS, .xl .caG, .xl .caC, .xl .caSC { font-weight:700; } .xl .caS { background:var(--xanhvua); color:var(--dam); } .xl .caC { background:var(--xanh); color:#fff; } .xl .caG { background:var(--dam); color:#fff; } .xl .caSC { background:var(--xam); color:var(--chu); } .xl td.cach { height:8px; border-left:0; border-right:0; background:var(--nen); }
+.xl th.lam { background:var(--dam); border-color:var(--dam); color:#fff; }
+.xl td[data-keo] { cursor:grab; } .xl td.tha { outline:3px solid var(--xanh) !important; outline-offset:-3px; background:var(--xanhvua) !important; color:var(--chu) !important; }
 .keo-lx .chinh1 td.ten[data-o*="|tv|"], .keo-tv .chinh1 td.ten[data-o*="|lx|"] { opacity:.35; }
-.bcong { --thanh:#cfe0f5; } .bcong th.lam { position:relative; } .bcong th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bcong th button { position:absolute; right:6px; top:2px; padding:1px 8px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; background:#fff; color:#17324d; border:0; border-radius:6px; }
-.bcong td.chc { text-align:left; font-variant-numeric:tabular-nums; } .bcong td.nhieu { --thanh:#ffd0a8; } .bcong td.it { --thanh:#bfe6cf; }
-.xl td[data-o], .xl td[data-xe], .xl td[data-to] { cursor:pointer; } .xl td[data-o]:hover, .xl td[data-xe]:hover, .xl td[data-to]:hover { outline:2px solid #6b4de6; outline-offset:-2px; }
-.the { background:var(--timnhat); color:var(--tim); border-radius:6px; padding:1px 7px; font-size:12px; white-space:nowrap; }
+.bcong { --thanh:var(--xam); } .bcong th.lam { position:relative; } .bcong th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bcong th button { position:absolute; right:6px; top:2px; padding:1px 8px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; background:#fff; color:var(--dam); border:0; border-radius:6px; }
+.bcong td.chc { text-align:left; font-variant-numeric:tabular-nums; } .bcong td.nhieu { --thanh:var(--cam); } .bcong td.it { --thanh:var(--xanhvua); }
+.xl td[data-o], .xl td[data-xe], .xl td[data-to] { cursor:pointer; } .xl td[data-o]:hover, .xl td[data-xe]:hover, .xl td[data-to]:hover { outline:2px solid var(--xanh); outline-offset:-2px; }
+.the { background:var(--xanhnhat); color:var(--xanh); border-radius:6px; padding:1px 7px; font-size:12px; white-space:nowrap; }
 #tyLe { min-width:58px; font-variant-numeric:tabular-nums; }
 .tin { display:flex; flex-wrap:wrap; gap:6px; padding:10px; position:sticky; left:0; }
-.tin span { background:var(--nen); border-radius:8px; padding:4px 10px; font-size:13px; } .tin .do { background:var(--donhat); color:var(--do); } .tin .cham { background:#e00000; color:#fff; font-weight:600; cursor:pointer; } .tin .cam { background:var(--khac); color:var(--khacc); }
+.tin span { background:var(--xam); border-radius:8px; padding:4px 10px; font-size:13px; } .tin .do { background:var(--donhat); color:var(--do); } .tin .cham { background:var(--do); color:var(--trenxanh); font-weight:600; cursor:pointer; } .tin .cam { background:var(--cam); color:var(--camc); }
+.chugiai { display:flex; flex-wrap:wrap; gap:4px 16px; padding:10px 12px 0; font-size:12px; color:var(--mo); position:sticky; left:0; width:max-content; max-width:100%; } .chugiai i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; border:1px solid var(--vien); }
 .chan { padding:4px 12px 14px; font-size:13px; } .chan p { margin:8px 0 0; }
 .cuon { max-height:min(56vh, 460px); overflow:auto; } .cuon h3 { margin:12px 0 4px; font-size:12px; color:var(--mo); font-weight:600; } .cuon h3:first-child { margin-top:0; }
-.chonNg { display:flex; width:100%; justify-content:space-between; gap:12px; align-items:baseline; border:0; padding:7px 8px; text-align:left; white-space:normal; } .chonNg:hover { background:var(--timnhat); } .chonNg small { color:var(--mo); text-align:right; }
+.chonNg { display:flex; width:100%; justify-content:space-between; gap:12px; align-items:baseline; border:0; padding:7px 8px; text-align:left; white-space:normal; } .chonNg:hover { background:var(--xanhnhat); } .chonNg small { color:var(--mo); text-align:right; }
 .trong { padding:48px 20px; text-align:center; color:var(--mo); }
 .trong button { margin-top:14px; }
 #chon { position:fixed; z-index:20; background:var(--the); border:1px solid var(--vien); border-radius:12px; padding:10px; box-shadow:0 8px 30px #0003; width:246px; }
@@ -422,18 +426,20 @@ function veBang() {
   const ds = (ten, a) => a.length ? `<p><b>${ten}:</b> ${a.join(', ')}</p>` : '';
   const vang = r => S.nhanSu.filter(p => p.tuyen === t && p.chuc === r && o.vang[p.ms]).map(p => esc(p.ten) + ' <span class="mo">' + esc(o.vang[p.ms]) + '</span>');
   const sauVe = () => { for (const o of $('khung').querySelectorAll('[data-note]')) gianNote(o); };
-  $('khung').innerHTML = (tin.length ? '<div class="tin">' + tin.map(x => `<span class="${x[0]}"${x[0] === 'cham' ? ' data-toi="1" title="Bấm để tới chỗ bị chạm"' : ''}>${esc(x[1])}</span>`).join('') + '</div>' : '') + (S.kieu === 'gio' ? veExcel(n, o, s, bd, mau) : theoXe() + '<div class="chan">' + ds('Lái xe nghỉ', vang('LX')) + ds('Tiếp viên nghỉ', vang('TV')) + ds('Lái xe dư, chưa có xe', s.du.lx.map(p => esc(tenNg(p)))) + ds('Tiếp viên dư, chưa có xe', s.du.tv.map(p => esc(tenNg(p)))) + '</div>');
+  const cg = (mau.nhom ? [['xanhvua', 'S: sáng'], ['dam', 'G: gãy'], ['xanh', 'C: chiều']] : [['xanh', 'Chuyến đầu ca']]).concat([['vang', 'Giao ca, đổi người'], ['cam', 'Lưu ý (2 ca, đi nhiều)'], ['do', 'Cảnh báo']], mau.ben.length > 1 ? [['xanhnhat', 'Xe xuất phát từ ' + mau.ben[0]]] : []);
+  const chuGiai = S.kieu === 'gio' ? '<div class="chugiai">' + cg.map(x => `<span><i style="background:var(--${x[0]})"></i>${esc(x[1])}</span>`).join('') + '</div>' : '';
+  $('khung').innerHTML = (tin.length ? '<div class="tin">' + tin.map(x => `<span class="${x[0]}"${x[0] === 'cham' ? ' data-toi="1" title="Bấm để tới chỗ bị chạm"' : ''}>${esc(x[1])}</span>`).join('') + '</div>' : '') + chuGiai + (S.kieu === 'gio' ? veExcel(n, o, s, bd, mau) : theoXe() + '<div class="chan">' + ds('Lái xe nghỉ', vang('LX')) + ds('Tiếp viên nghỉ', vang('TV')) + ds('Lái xe dư, chưa có xe', s.du.lx.map(p => esc(tenNg(p)))) + ds('Tiếp viên dư, chưa có xe', s.du.tv.map(p => esc(tenNg(p)))) + '</div>');
   sauVe();
 }
 // Trình bày y như file Excel bảng tài của từng tuyến.
-// Bố cục theo Excel, màu phối lại cho dịu: ô giờ đỏ = chuyến đầu ca, chữ đỏ = chạy 2 ca, nền xanh lá / xanh dương = xe xuất phát ở bến đầu / bến kia
-// (1 đầu bến: xanh trắng xen theo vòng). Tô vàng = giao ca, người mới lên thay. Tuyến 55 có cột CA: S sáng, G gãy, C chiều, SC cả ngày. Biển số có gạch chân = chuyến đã đổi xe do rút, thêm xe.
+// Bố cục theo Excel, màu theo bộ chung ở đầu <style>: ô giờ xanh = chuyến đầu ca, chữ cam = chạy 2 ca, nền xanh nhạt = xe xuất phát ở bến đầu
+// (1 đầu bến: xanh nhạt và trắng xen theo vòng). Tô vàng = giao ca, người mới lên thay. Tuyến 55 có cột CA: S sáng, G gãy, C chiều, SC cả ngày. Biển số có gạch chân = chuyến đã đổi xe do rút, thêm xe.
 function veExcel(n, o, s, bd, mau) {
   const t = S.tuyen, cot = cotGio(n, bd, mau), hai2 = cot.length > 1, dai = Math.max(...cot.map(x => x.length)), nn = ms => S.nhanSu.find(p => p.ms === ms) || { ten: ms, sdt: '' };
   const tua = mau.tua || [], hoa = v => esc(String(v || '').toUpperCase()), coCa = !!mau.nhom, soCot = coCa ? 9 : 8, gcNgay = S.ghiChu[khoaNgay(t, S.ngay)] || {}, oGc = k => `<td class="gc" contenteditable="true" spellcheck="false" data-gc="${k}" title="${esc(gcNgay[k] || '')}">${esc(gcNgay[k] || '')}</td>`, TEN = [mau.chay ? 'LỊCH CHẠY' : 'GIỜ XB'].concat(coCa ? 'CA' : [], [coCa ? 'BKS' : 'SỐ XE', 'LÁI XE', 'MSNV', 'SĐT', 'TIẾP VIÊN', 'MSNV', 'SĐT']);
   const chX = {}, chN = {}; s.dem.cham.forEach(c => [[c.truoc, 'truoc'], [c.sau, 'sau']].forEach(([v, z]) => { const k = v.b + '_' + v.t; if (c.loai === 'xe') chX[k] = chX[k] === 'sau' ? 'sau' : z; else chN[c.loai + k] = 1; }));
   const ng = (v, r, nx) => { if (chN[r + v.b + '_' + v.t]) nx += ' chamng'; if (v['g' + r]) nx += ' giaoca'; const ms = v[r], k = v['k' + r], e = s.o[v.i + r + k] || [], x = !ms ? ' thieu' : e.includes('vang') || e.includes('ban') || e.includes('trung') ? ' loi' : e.includes('hai') ? ' haica' : '', p = nn(ms), at = ` data-o="${v.i}|${r}|${k}"${keo(ms)} title="${esc(e.map(z => LOI[z]).filter(Boolean).join(', '))}"`; return `<td class="ten${nx}${x}"${at}>${ms ? esc(p.ten) : 'THIẾU'}</td><td class="so${nx}${x}">${esc(ms)}</td><td class="so${nx}${x}">${esc(ms ? p.sdt : '')}</td>`; };
-  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? ' n' + (bd[v.i].b) : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; const ch = chX[v.b + '_' + v.t], cx = ch ? ' cham cham' + ch : ''; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}${cx}"${ch ? ' title="Chạm giờ với chuyến ' + (ch === 'sau' ? 'trước' : 'sau') + ' của xe này"' : ''}>${ch === 'sau' ? '⚠ ' : ''}${mau.chay ? SL.lichChay(mau, v.t, v.b).replace(' - ', '<i> - ') + '</i>' : SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}${cx}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`); };
+  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? (bd[v.i].b ? '' : ' n0') : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; const ch = chX[v.b + '_' + v.t], cx = ch ? ' cham cham' + ch : ''; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}${cx}"${ch ? ' title="Chạm giờ với chuyến ' + (ch === 'sau' ? 'trước' : 'sau') + ' của xe này"' : ''}>${ch === 'sau' ? '⚠ ' : ''}${mau.chay ? SL.lichChay(mau, v.t, v.b).replace(' - ', '<i> - ') + '</i>' : SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}${cx}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`); };
   const ca2 = hai2 ? -1 : cot[0].findIndex(v => v.k === 1), tach = ca2 > 0 && cot[0].slice(ca2).every(v => v.k === 1), rong = [mau.chay ? 98 : 58].concat(coCa ? 34 : [], [88, 164, 58, 92, 184, 58, 92]), nua = tua[2] ? [hoa(tua[2]), hoa(tua[3])] : [`LƯỢT ĐI (${hoa(mau.ben[0])} ====&gt; ${hoa(mau.ben[1])})`, `LƯỢT VỀ (${hoa(mau.ben[1])} ====&gt; ${hoa(mau.ben[0])})`];
   let h = `<table class="xl chinh1 k${esc(mau.kieu || '')}"><colgroup><col style="width:38px">${cot.map(() => rong.map(w => `<col style="width:${w}px">`).join('')).join('')}</colgroup><thead>` +
     `<tr><th class="tua" colspan="${1 + soCot * cot.length}">${hoa(tua[0] || 'Lịch làm việc tuyến buýt ' + t)}</th></tr><tr><th class="tua ngayt" colspan="${1 + soCot * cot.length}">NGÀY ${S.ngay.split('-').reverse().join('.')}</th></tr>` +
