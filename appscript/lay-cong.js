@@ -32,25 +32,46 @@ function theCitybus_() {
   if (c.o.refresh_token && c.o.refresh_token !== rt) p.setProperty('CITYBUS_RT', c.o.refresh_token);
   return c.o.id_token;
 }
+// gio[mã NV] = [đi, về, số chuyến] trong ngày (phút), tính cả chuyến đã phân công mà chưa tới giờ: để sắp lịch hôm sau không bắt người về muộn đi sớm
+function gioCong_(ds, ngay, gio) {
+  const goc = Date.parse(ngay + 'T00:00:00+07:00'), nay = Date.now(), ph = s => { const m = String(s || '').match(/(\d{4}-\d\d-\d\d)?T?(\d\d):(\d\d)/); return m ? +m[2] * 60 + +m[3] + (m[1] && m[1] > ngay ? 1440 : 0) : null; };
+  ds.forEach(t => {
+    const di = ph((t.schedule || {}).start_time); if (di == null || !(CB_CHAY_.indexOf(t.status) >= 0 || t.status === 'IDLE' && goc + di * 6e4 > nay)) return;
+    let ve = ph(t.return_time || t.checkout_at); if (ve == null || ve <= di || ve > di + 240) ve = di + 60;
+    ['driver', 'conductor'].forEach(r => { const p = t[r] || {}, ms = String(p.employee_id || ''); if (!/^\d{3,}$/.test(ms) || laMat_(p)) return; const x = gio[ms] = gio[ms] || [di, ve, 0]; x[0] = Math.min(x[0], di); x[1] = Math.max(x[1], ve); x[2]++; });
+  });
+  return gio;
+}
+const laMat_ = p => String(p.full_name || '').normalize('NFC').toLowerCase().indexOf('mất chuy') >= 0;
 function demCong_(ds, ten) { // ten: gom tên người chạy. 1 chuyến tính cho lái xe và tiếp viên, bỏ người ảo "Mất Chuyến"
   const c = {};
-  ds.forEach(t => { if (CB_CHAY_.indexOf(t.status) >= 0) ['driver', 'conductor'].forEach(r => { const p = t[r] || {}, ms = String(p.employee_id || ''); if (/^\d{3,}$/.test(ms) && String(p.full_name || '').normalize('NFC').toLowerCase().indexOf('mất chuy') < 0) { c[ms] = (c[ms] || 0) + 1; ten[ms] = [p.full_name || '', r === 'driver' ? 'LX' : 'TV']; } }); });
+  ds.forEach(t => { if (CB_CHAY_.indexOf(t.status) >= 0) ['driver', 'conductor'].forEach(r => { const p = t[r] || {}, ms = String(p.employee_id || ''); if (/^\d{3,}$/.test(ms) && !laMat_(p)) { c[ms] = (c[ms] || 0) + 1; ten[ms] = [p.full_name || '', r === 'driver' ? 'LX' : 'TV']; } }); });
   return c;
 }
 function layCong_() {
   const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), tuyen = Object.keys(CB_TUYEN_), cuoi = {}, ds = [], hong = [], ten = {};
   doc_(tCong_(so_()), 4).forEach(r => { if (r[0] && !(cuoi[r[1]] > r[0])) cuoi[r[1]] = r[0]; });
   const xa = congNgay_(nay, -CB_TOI_DA), tu = tuyen.map(t => cuoi[t] || xa).concat([congNgay_(nay, -CB_LAI_NGAY)]).sort()[0];   // lấy bù từ ngày cuối cùng đã có của tuyến thiếu nhất
-  for (let d = tu < xa ? xa : tu; d < nay; d = congNgay_(d, 1)) {
-    const a = Date.parse(d + 'T00:00:00+07:00'), hoi = tuyen.map(t => ({ url: 'https://api.futabus.vn/bus-management/routes/' + CB_TUYEN_[t] + '/trips?from=' + a + '&to=' + (a + 864e5 - 1) + '&page=0&size=500', headers: { 'x-access-token': the }, muteHttpExceptions: true }));
-    let kq = null; for (let lan = 0; lan < 2 && !kq; lan++) try { if (lan) Utilities.sleep(3000); kq = UrlFetchApp.fetchAll(hoi); if (!lan && kq.some(r => r.getResponseCode() >= 500)) kq = null; } catch (e) { /* đứt mạng: thử lại 1 lần */ }
-    tuyen.forEach((t, i) => { // tuyến nào lấy không đủ thì để nguyên số cũ
-      let x = null; try { if (kq[i].getResponseCode() === 200) x = JSON.parse(kq[i].getContentText()).data; } catch (e) { x = null; }
-      const items = Array.isArray(x) ? x : x && x.items; if (!Array.isArray(items) || !Array.isArray(x) && x.total > items.length) { hong.push('tuyến ' + t + ' ngày ' + d); return; }
-      const c = demCong_(items, ten); if (Object.keys(c).length) ds.push({ ngay: d, tuyen: t, c: c });
-    });
-  }
+  for (let d = tu < xa ? xa : tu; d < nay; d = congNgay_(d, 1)) layNgay_(the, d, ds, ten, hong);
   if (ds.length) luuCong_(ds, ten);
   if (hong.length) throw new Error('Chưa lấy được công: ' + hong.slice(0, 8).join(', ') + (hong.length > 8 ? '…' : '') + '. Đêm sau tự lấy bù.');
   return !ds.length ? 'Citybus chưa có chuyến nào.' : 'Đã lấy công từ ' + ds[0].ngay + ' đến ' + ds[ds.length - 1].ngay + '.';
+}
+function layNgay_(the, d, ds, ten, hong) { // 1 ngày của mọi tuyến
+  const tuyen = Object.keys(CB_TUYEN_), a = Date.parse(d + 'T00:00:00+07:00'), hoi = tuyen.map(t => ({ url: 'https://api.futabus.vn/bus-management/routes/' + CB_TUYEN_[t] + '/trips?from=' + a + '&to=' + (a + 864e5 - 1) + '&page=0&size=500', headers: { 'x-access-token': the }, muteHttpExceptions: true }));
+  let kq = null; for (let lan = 0; lan < 2 && !kq; lan++) try { if (lan) Utilities.sleep(3000); kq = UrlFetchApp.fetchAll(hoi); if (!lan && kq.some(r => r.getResponseCode() >= 500)) kq = null; } catch (e) { /* đứt mạng: thử lại 1 lần */ }
+  tuyen.forEach((t, i) => { // tuyến nào lấy không đủ thì để nguyên số cũ
+    let x = null; try { if (kq[i].getResponseCode() === 200) x = JSON.parse(kq[i].getContentText()).data; } catch (e) { x = null; }
+    const items = Array.isArray(x) ? x : x && x.items; if (!Array.isArray(items) || !Array.isArray(x) && x.total > items.length) { hong.push('tuyến ' + t + ' ngày ' + d); return; }
+    const c = demCong_(items, ten), g = gioCong_(items, d, {}); if (Object.keys(g).length) ds.push({ ngay: d, tuyen: t, c: c, g: g });
+  });
+}
+// Web mở ra thì hỏi lại hôm qua, hôm nay ai chạy thật, để lịch ngày mai nối theo thực tế. Cả nhóm dùng chung: 30 phút mới hỏi Citybus 1 lần.
+function congMoi_(thang) {
+  const c = CacheService.getScriptCache(); if (c.get('congMoi')) return null; c.put('congMoi', '1', 1800);
+  try {
+    const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), ds = [], ten = {}, hong = []; [congNgay_(nay, -1), nay].forEach(d => layNgay_(the, d, ds, ten, hong));
+    if (ds.length) luuCong_(ds, ten); if (hong.length) throw new Error('thiếu ' + hong.slice(0, 4).join(', '));
+  } catch (e) { c.put('congMoi', '1', 600); throw e; }
+  return khoa_(() => Object.assign({ thang: thang }, docCong_(so_(), thang)));
 }

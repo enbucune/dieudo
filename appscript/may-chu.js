@@ -27,7 +27,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }
@@ -107,7 +107,7 @@ function tNs_(s) { const t = trang_(s, 'Nhân sự', COT_NS), o = t.getRange(1, 
 const tMau_ = s => trang_(s, 'Mẫu bảng tài', ['Tuyến', 'Dữ liệu', 'Lúc lưu']);
 const tBang_ = s => trang_(s, 'Bảng tài', ['Ngày', 'Tuyến', 'Nguồn', 'Dữ liệu', 'Lúc lưu']);
 const tGc_ = s => trang_(s, 'Ghi chú', ['Ngày', 'Tuyến', 'Ô', 'Nội dung']);   // Ô: "t<số>" = 1 tờ note, "p<mã NV>" = người xuống ca
-const tCong_ = s => trang_(s, 'Công', ['Ngày', 'Tuyến', 'Số chuyến từng mã NV', 'Lúc lấy']);   // chuyến chạy thật trên Citybus
+const tCong_ = s => { const t = trang_(s, 'Công', ['Ngày', 'Tuyến', 'Số chuyến từng mã NV', 'Lúc lấy', 'Giờ đi, về từng mã NV']), o = t.getRange(1, 5); if (!o.getDisplayValue()) o.setValue('Giờ đi, về từng mã NV').setFontWeight('bold'); return t; };   // chuyến chạy thật trên Citybus
 const tLa_ = s => trang_(s, 'Người ngoài danh sách', ['Mã NV', 'Tên', 'Chức']);   // có chạy trên Citybus mà không có trong Nhân sự: để bảng công hiện được tên
 const luc_ = () => new Date().toISOString();
 const congNgay_ = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -136,12 +136,17 @@ function docHet_(s, thang) {
   Object.keys(cu2).forEach(k => bang.push(cu2[k]));
   bang.forEach(moBang_);
   const ghiChu = {}; doc_(tGc_(s), 4).forEach(r => { if (r[0] >= tu && r[0] <= den && r[3]) (ghiChu[r[1] + '|' + r[0]] = ghiChu[r[1] + '|' + r[0]] || {})[r[2]] = r[3]; });
-  const cong = {}; let congLuc = ''; doc_(tCong_(s), 4).forEach(r => { const th = r[0].slice(0, 7); if (th === thang || th === thT) cong[r[1] + '|' + r[0]] = JSON.parse(r[2]); if (th === thang && r[3] > congLuc) congLuc = r[3]; });   // kèm tháng trước để sắp nối
-  const nguoiLa = {}; doc_(tLa_(s), 3).forEach(r => { if (r[0]) nguoiLa[r[0]] = { ten: r[1], chuc: r[2] }; });
-  return {
-    nguoiLa: nguoiLa, cong: cong, congLuc: congLuc, thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
+  return Object.assign(docCong_(s, thang), {
+    thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
     nhanSu: doc_(tNs_(s), 8).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: CA_.indexOf(r[7]) > 0 ? r[7] : '-' }))
-  };
+  });
+}
+// Số chạy thật: cong = tháng đang xem và tháng trước (để sắp nối), gio = giờ đi, về của 14 ngày gần nhất
+function docCong_(s, thang) {
+  const cong = {}, gio = {}, nguoiLa = {}, thT = congNgay_(thang + '-01', -1).slice(0, 7), gan = congNgay_(new Date().toISOString().slice(0, 10), -14); let congLuc = '';
+  doc_(tCong_(s), 5).forEach(r => { const th = r[0].slice(0, 7), k = r[1] + '|' + r[0]; if ((th === thang || th === thT) && r[2] !== '{}') cong[k] = JSON.parse(r[2]); if (r[4] && r[0] >= gan) gio[k] = JSON.parse(r[4]); if (th === thang && r[3] > congLuc) congLuc = r[3]; });
+  doc_(tLa_(s), 3).forEach(r => { if (r[0]) nguoiLa[r[0]] = { ten: r[1], chuc: r[2] }; });
+  return { cong: cong, congLuc: congLuc, gio: gio, nguoiLa: nguoiLa };
 }
 
 // ---------- web gọi ----------
@@ -256,11 +261,11 @@ function luuGhiChu_(ngay, tuyen, o, nd, cu) {
 // ten = { mã NV: [tên, chức] } của những người có chạy; chỉ giữ lại ai không có trong Nhân sự.
 function luuCong_(ds, ten) {
   if (!Array.isArray(ds) || ds.length > 400) throw new Error('Dữ liệu không đúng');
-  const moi = ds.map(x => { const c = {}; Object.keys(x.c || {}).forEach(k => { const n = x.c[k]; if (!/^\d{3,}$/.test(k) || !Number.isInteger(n) || n < 0 || n > 60) throw new Error('Số chuyến không đúng'); c[k] = n; }); return [ngay_(x.ngay), tuyen_(x.tuyen), json_(c), luc_()]; });
+  const moi = ds.map(x => { const c = {}; Object.keys(x.c || {}).forEach(k => { const n = x.c[k]; if (!/^\d{3,}$/.test(k) || !Number.isInteger(n) || n < 0 || n > 60) throw new Error('Số chuyến không đúng'); c[k] = n; }); const g = x.g ? {} : null; if (g) Object.keys(x.g).forEach(k => { const v = x.g[k]; if (!/^\d{3,}$/.test(k) || !Array.isArray(v) || v.length !== 3 || v.some(n => !Number.isInteger(n) || n < 0 || n > 2000)) throw new Error('Giờ chạy không đúng'); g[k] = v; }); return [ngay_(x.ngay), tuyen_(x.tuyen), json_(c), luc_(), g ? json_(g) : null]; });
   return khoa_(() => {
-    const t = tCong_(so_()), d = doc_(t, 4).filter(r => r[0]), vt = {}; d.forEach((r, i) => { vt[r[0] + '|' + r[1]] = i; });
-    moi.forEach(r => { const i = vt[r[0] + '|' + r[1]]; if (i == null) { vt[r[0] + '|' + r[1]] = d.length; d.push(r); } else d[i] = r; });
-    d.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : 1); ghi_(t, d, 4);
+    const t = tCong_(so_()), d = doc_(t, 5).filter(r => r[0]), vt = {}; d.forEach((r, i) => { vt[r[0] + '|' + r[1]] = i; });
+    moi.forEach(r => { const i = vt[r[0] + '|' + r[1]]; if (r[4] == null) r[4] = i == null ? '' : d[i][4]; if (i == null) { vt[r[0] + '|' + r[1]] = d.length; d.push(r); } else d[i] = r; });
+    d.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : 1); ghi_(t, d, 5);
     const coTen = {}, tl = tLa_(so_()), la = {}; doc_(tNs_(so_()), 8).forEach(r => { coTen[r[0]] = 1; }); doc_(tl, 3).forEach(r => { if (r[0] && !coTen[r[0]]) la[r[0]] = r; });
     Object.keys(ten || {}).forEach(k => { const x = ten[k]; if (/^\d{3,}$/.test(k) && !coTen[k] && Array.isArray(x)) la[k] = [k, chu_(x[0]).slice(0, 60), x[1] === 'TV' ? 'TV' : 'LX']; });
     ghi_(tl, Object.keys(la).map(k => la[k]), 3); return moi.length;

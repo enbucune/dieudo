@@ -41,6 +41,10 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Luôn đủ xe, đủ người** (anh chốt 25/12/2026): tháng đặt mấy xe thì ngày nào cũng phải chạy đủ mấy xe, xe hư cũng phải có xe khác vào. `soXe(t, tháng)` đọc `S.xe`, khoá `tuyến|yyyy-mm` (tháng sau theo tháng trước tới khi đổi)
   hoặc khoá `tuyến` (số ban đầu). `duXe` tự thêm xe dự phòng hoặc bớt xe; hết xe dự phòng thì lốt vẫn có, biển số để trống, báo đỏ CHƯA CÓ XE. Hết người rảnh thì `lap` xếp người chạy 2 ca,
   ưu tiên người ít chuyến, không để trống. Ai đăng ký off thì vẫn luôn được nghỉ. Người mượn tuyến khác web không tự lấy.
+- **Thực tế luôn khác dự tính** (anh nhắc 26/12/2026): có người báo bận sau khi chốt lịch thì `SL.thayNguoi` thay người đó, ai không liên quan giữ chỗ (nút Báo bận, hoặc bấm dòng đỏ "đã off mà còn lịch").
+  Lịch ngày sau nối theo **người chạy thật trên Citybus**, không theo lịch trên web: `congMoi_` (web mở ra thì hỏi hôm qua, hôm nay, 30 phút/lần) và lịch 3 giờ sáng lưu `gio` = [phút đi, phút về, số chuyến] từng người.
+  Trong bộ sắp, `o.gioQua` và `lichSu[].ca` là số thật; thiếu thì mới dùng lịch trên web.
+- Sửa bộ sắp thì thử lại bằng chuyến thật 1–2 tháng gần nhất (cho đúng những người có mặt từng ngày rồi so lật ca, 2 ca, lệch công với thực tế), đừng chỉ thử với ngày nghỉ bịa.
 - Màn **Sắp lịch** (`veKeHoach`): lưới người × ngày của tháng, ngày qua là số chuyến thật, ngày tới là lịch web sắp. Bấm ô để cho nghỉ, bấm ngày để mở bảng tài, "Lưu lịch…" lưu nhiều ngày.
 - Màn Bảng tài giữ **bố cục** như file Excel của anh (tiêu đề, cột, bảng bàn giao, danh sách xuống ca); tuyến 55 có cột CA.
   Khung giờ, cách xoay xe, đổi ca đều theo bảng tài có sẵn của anh, đừng tự bày luật mới.
