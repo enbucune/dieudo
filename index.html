@@ -77,11 +77,13 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 .xl .gio i { font-style:normal; font-weight:400; } .xl .gio { font-variant-numeric:tabular-nums; }
 .lt { display:grid; grid-template-columns:auto 1fr auto; gap:4px 14px; font-size:13px; max-height:240px; overflow:auto; margin-top:8px; } summary { cursor:pointer; }
 .xl td.gc { text-align:left; background:#fffdf5; color:#5b4300; font-size:13px; cursor:text; } .xl td.gc:focus { outline:2px solid #6b4de6; outline-offset:-2px; background:#fff; text-overflow:clip; }
-.bangGc { counter-reset:gc; } .bangGc tr[data-dong] { counter-increment:gc; } .bangGc tr[data-dong] .stt::before { content:counter(gc); }
-.xl.bangGc td { white-space:normal; overflow-wrap:anywhere; height:27px; line-height:1.3; padding:3px 6px; } .xl.bangGc td.gc { font-size:14px; } .xl th.v3 { background:#fdf0cc; }
-.xoaGc { border:0; background:none; color:#a31515; padding:0 6px; font-size:16px; line-height:1; } .xoaGc:hover { background:#f9cdc8; }
+.notes { width:880px; } .noteH { display:flex; align-items:center; justify-content:space-between; background:#17324d; color:#fff; padding:4px 6px 4px 12px; font-size:14px; } .noteH button { padding:2px 10px; font:13px -apple-system, "Segoe UI", Roboto, sans-serif; color:#17324d; background:#fff; border:0; }
+.noteG { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; padding:14px 0; align-items:start; }
+.note { position:relative; background:#fff2a6; border-radius:2px 2px 12px 2px; box-shadow:0 3px 8px #17324d2e; } .note:nth-child(3n+2) { background:#ffe3c2; } .note:nth-child(3n) { background:#d9f0d4; }
+.note textarea { display:block; width:100%; min-height:96px; resize:none; overflow:hidden; border:0; background:none; color:#33290a; padding:22px 12px 14px; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; } .note textarea::placeholder { color:#33290a80; } .note textarea:focus { outline:2px solid #6b4de6; outline-offset:-2px; border-radius:inherit; }
+.note button { position:absolute; top:2px; right:4px; border:0; background:none; color:#33290a; opacity:.55; padding:0 6px; font-size:17px; line-height:1.2; } .note button:hover { opacity:1; background:none; }
 .xl .n0 { background:#e2f3e8; } .xl .n1 { background:#e6effb; }
-.xl td.dauca { background:#c9402a; border-color:#c9402a #c9402a #e0877a; color:#fff; } .xl td.haica { color:#c21f1f; font-weight:700; } .xl td.doix { color:#6a2fb5; text-decoration:underline; } .xl td.ca2 { background:#f4c152; font-weight:700; font-size:16px; }
+.xl td.dauca { background:#c9402a; border-color:#c9402a #c9402a #e0877a; color:#fff; } .xl td.haica { color:#c21f1f; font-weight:700; } .xl td.doix { color:#6a2fb5; text-decoration:underline; } .xl td.cham { background:#e00000 !important; color:#fff !important; font-weight:700; border-color:#8f0000; } .xl td.chamtruoc { background:#fff !important; color:#e00000 !important; box-shadow:inset 0 0 0 2px #e00000; } .xl td.chamng { background:#e00000 !important; color:#fff !important; font-weight:700; } .xl td.ca2 { background:#f4c152; font-weight:700; font-size:16px; }
 .xl td.giaoca { background:#ffeb52; } .xl td.thieu, .xl td.loi { background:#f9cdc8; color:#a31515; font-weight:700; } .xl td.loi { text-decoration:line-through; }
 .xl .caS { background:#1f7a5c; color:#fff; font-weight:700; } .xl .caG { background:#c9402a; color:#fff; font-weight:700; } .xl .caC { background:#f4c152; color:#3b2a00; font-weight:700; } .xl .caSC { background:#5f6b7a; color:#fff; font-weight:700; } .xl td.cach { height:8px; border-left:0; border-right:0; background:#f4f6f9; }
 .xl th.lam { background:#17324d; border-color:#17324d; color:#fff; } .xl th.v1 { background:#dcefe4; } .xl th.v2 { background:#dde8f8; } .xl th.codong { background:#fdf0cc; } .xl th.tangc { background:#ece0f8; }
@@ -89,7 +91,7 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 .the { background:var(--timnhat); color:var(--tim); border-radius:6px; padding:1px 7px; font-size:12px; white-space:nowrap; }
 #tyLe { min-width:58px; font-variant-numeric:tabular-nums; }
 .tin { display:flex; flex-wrap:wrap; gap:6px; padding:10px; position:sticky; left:0; }
-.tin span { background:var(--nen); border-radius:8px; padding:4px 10px; font-size:13px; } .tin .do { background:var(--donhat); color:var(--do); } .tin .cam { background:var(--khac); color:var(--khacc); }
+.tin span { background:var(--nen); border-radius:8px; padding:4px 10px; font-size:13px; } .tin .do { background:var(--donhat); color:var(--do); } .tin .cham { background:#e00000; color:#fff; font-weight:600; cursor:pointer; } .tin .cam { background:var(--khac); color:var(--khacc); }
 .chan { padding:4px 12px 14px; font-size:13px; } .chan p { margin:8px 0 0; }
 .cuon { max-height:min(56vh, 460px); overflow:auto; } .cuon h3 { margin:12px 0 4px; font-size:12px; color:var(--mo); font-weight:600; } .cuon h3:first-child { margin-top:0; }
 .chonNg { display:flex; width:100%; justify-content:space-between; gap:12px; align-items:baseline; border:0; padding:7px 8px; text-align:left; white-space:normal; } .chonNg:hover { background:var(--timnhat); } .chonNg small { color:var(--mo); text-align:right; }
@@ -141,7 +143,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 <div id="bao" role="status" hidden></div>
 <dialog id="hop"></dialog>
 
-<script src="sap-lich.js?v=5"></script>
+<script src="sap-lich.js?v=6"></script>
 <script src="doc-excel.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -300,14 +302,26 @@ async function luuGc(o) {
   try { const r = await goi('luuGhiChu', d, t, key, nd, cu); if (r.nd !== nd) dat(r.nd); if (!r.ok) bao('Ô ghi chú này vừa được sửa ở máy khác, giờ là: ' + (r.nd || 'trống')); } catch (x) { dat(cu); loi(x); }
   $('luu').hidden = !--dangLuu;
 }
-// gõ vào dòng trống gần cuối thì tự thêm dòng trống mới
-$('khung').addEventListener('input', e => {
-  const r = e.target.closest('.bangGc tr[data-dong]'); if (!r) return; const b = r.parentElement, ds = [...b.querySelectorAll('tr[data-dong]')], i = +ds[ds.length - 1].dataset.dong;
-  if (ds.length - ds.indexOf(r) <= 2 && i < 200) b.insertAdjacentHTML('beforeend', dongGc(i + 1, k => `<td class="gc" contenteditable="true" spellcheck="false" data-gc="${k}"></td>`));
-});
-$('khung').addEventListener('click', async e => { // nút × xoá cả dòng ghi chú
-  const b = e.target.closest('[data-xoagc]'); if (!b) return; const r = b.closest('tr'), ds = [...r.querySelectorAll('[data-gc]')].filter(o => o.textContent.trim()); if (!ds.length) return;
-  for (const o of ds) o.textContent = ''; await Promise.all(ds.map(luuGc)); if (!r.querySelector('[data-gc]').textContent && r.isConnected && r.parentElement.querySelectorAll('tr[data-dong]').length > 3) r.remove();
+// tờ note: gõ xong 1 giây hoặc rời ô là lưu. gcMay = nội dung máy chủ đang có, để biết người khác có vừa sửa không
+const gcMay = {}, hangNote = {}, choNote = {};
+function luuNote(o) {
+  const k = khoaNgay(S.tuyen, S.ngay), key = o.dataset.note, id = k + '/' + key, nd = o.value.replace(/^[\s=]+|\s+$/g, ''), t = S.tuyen, d = S.ngay, m = S.ghiChu[k] = S.ghiChu[k] || {}; clearTimeout(choNote[id]);
+  if (!(id in gcMay)) gcMay[id] = m[key] || ''; if (nd === (m[key] || '')) return; if (nd) m[key] = nd; else delete m[key];
+  $('luu').hidden = !++dangLuu;
+  hangNote[id] = (hangNote[id] || Promise.resolve()).then(async () => {
+    if (nd === gcMay[id]) return; const r = await goi('luuGhiChu', d, t, key, nd, gcMay[id]); gcMay[id] = r.nd; if (r.ok) return;
+    const moi = 't' + (Math.max(0, ...Object.keys(m).filter(x => x[0] === 't').map(x => +x.slice(1))) + 1); if (r.nd) m[key] = r.nd; else delete m[key]; // người khác vừa sửa tờ này: giữ của họ, chữ mình gõ thành tờ mới
+    if (nd) { m[moi] = nd; gcMay[k + '/' + moi] = (await goi('luuGhiChu', d, t, moi, nd, '')).nd; }
+    if (khoaNgay(S.tuyen, S.ngay) === k && S.man === 'bt') veBang(); bao('Note này vừa được người khác sửa. Phần vừa gõ được để thành tờ note mới.');
+  }).catch(e => { loi(e); if (gcMay[id]) m[key] = gcMay[id]; else delete m[key]; }).then(() => { $('luu').hidden = !--dangLuu; });
+}
+$('khung').addEventListener('input', e => { const o = e.target.closest('[data-note]'); if (!o) return; gianNote(o); const id = khoaNgay(S.tuyen, S.ngay) + '/' + o.dataset.note; clearTimeout(choNote[id]); choNote[id] = setTimeout(() => { if (o.isConnected) luuNote(o); }, 1000); });
+$('khung').addEventListener('focusout', e => { const o = e.target.closest('[data-note]'); if (o) luuNote(o); });
+$('khung').addEventListener('click', e => {
+  const x = e.target.closest('[data-xoanote]');
+  if (x) { const o = x.parentElement.querySelector('textarea'), xoa = async () => { o.value = ''; luuNote(o); if ($('khung').querySelectorAll('.note').length > 1) x.parentElement.remove(); else gianNote(o); }; return o.value.trim() ? hoi('Xoá note này?', esc(o.value.trim().slice(0, 160)), 'Xoá', xoa) : xoa(); }
+  if (e.target.closest('#themNote')) { const g = $('khung').querySelector('.noteG'), trong = [...g.querySelectorAll('textarea')].find(o => !o.value.trim()); if (!trong) g.insertAdjacentHTML('beforeend', toNote('t' + soNote(), '')); const o = trong || g.lastElementChild.querySelector('textarea'); gianNote(o); o.focus(); }
+  const c = e.target.closest('[data-toi]'); if (c) { const o = $('khung').querySelector('.chamsau'); if (o) o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); }
 });
 $('khung').addEventListener('keydown', e => {
   const o = e.target.closest('[data-gc]'); if (!o) return;
@@ -360,6 +374,7 @@ function veBang() {
   $('trangThai').textContent = nhap[k] ? 'Đang sửa, chưa lưu' : luu ? (luu.nguon === 'excel' ? 'Lấy từ Excel' : 'Đã lưu') : 'Web tự sắp, chưa lưu';
   $('luuBt').hidden = !!luu && !nhap[k]; $('sapLai').hidden = false; $('chep').hidden = $('nutZoom').hidden = S.kieu !== 'gio'; $('nutXe').hidden = false; $('hoanTac').hidden = !(lichSua[k] || []).length;
   const tin = [];
+  if (s.dem.cham.length) { const c = s.dem.cham, ta = x => x.loai === 'xe' ? `xe ${x.ai}: chuyến ${SL.lichChay(mau, x.truoc.t, x.truoc.b)} chạm chuyến ${SL.lichChay(mau, x.sau.t, x.sau.b)}` : `${tenNg(x.ai)}: ${SL.lichChay(mau, x.truoc.t, x.truoc.b)} xe ${x.truoc.xe} chạm ${SL.lichChay(mau, x.sau.t, x.sau.b)} xe ${x.sau.xe}`; tin.push(['cham', '⚠ Chạm giờ ' + c.length + ' chỗ. ' + c.slice(0, 3).map(ta).join('; ') + (c.length > 3 ? '; …' : '')]); }
   if (s.dem.thieuXe) tin.push(['do', s.dem.thieuXe + ' chuyến không có xe chạy']);
   if (s.dem.gapXe) tin.push(['cam', `${s.dem.gapXe} chuyến xe quay đầu dưới ${SL.phutToiThieu(mau)} phút, dễ trễ`]);
   if (s.dem.thieu.lx || s.dem.thieu.tv) tin.push(['do', 'Thiếu ' + [s.dem.thieu.lx && s.dem.thieu.lx + ' lái xe', s.dem.thieu.tv && s.dem.thieu.tv + ' tiếp viên'].filter(Boolean).join(', ') + '. Bấm vào ô THIẾU để chọn người hoặc lấy tăng cường']);
@@ -375,7 +390,9 @@ function veBang() {
     n.lot.map((l, i) => { const b = bd[i], g = b.g; if (!g.length) return `<tr><td class="mo">${i + 1}</td><td>${esc(l.xe)}</td><td colspan="8" class="mo">Đã rút cả ngày</td></tr>`; return (i && bd[i - 1].b !== b.b ? '<tr class="ngan"><td colspan="10"></td></tr>' : '') + `<tr><td class="mo">${i + 1}</td><td><button class="ng xe" data-xe="${i}">${esc(l.xe || 'Chọn xe')}${l.doi ? ' → ' + esc(l.doi.xe) : ''}</button>${l.rut ? `<span class="mo"> rút ${SL.gio(l.rut)}</span>` : l.them ? '<span class="mo"> thêm</span>' : ''}</td><td>${SL.lichChay(mau, g[0][0], g[0][1])} <span class="mo">${esc(mau.ben[b.b] || '')}</span></td>${o1(l, i, 'lx', 0)}${o1(l, i, 'tv', 0)}<td>${[...new Set(SL.VAI.map(r => (g[b.c[r]] || g[g.length - 1])[0]))].map(SL.gio).join(' / ')}</td>${o1(l, i, 'lx', 1)}${o1(l, i, 'tv', 1)}<td>${SL.lichChay(mau, g[g.length - 1][0], g[g.length - 1][1])}</td><td>${g.length}</td></tr>`; }).join('') + '</tbody></table>';
   const ds = (ten, a) => a.length ? `<p><b>${ten}:</b> ${a.join(', ')}</p>` : '';
   const vang = r => S.nhanSu.filter(p => p.tuyen === t && p.chuc === r && o.vang[p.ms]).map(p => esc(p.ten) + ' <span class="mo">' + esc(o.vang[p.ms]) + '</span>');
-  $('khung').innerHTML = (tin.length ? '<div class="tin">' + tin.map(x => `<span class="${x[0]}">${esc(x[1])}</span>`).join('') + '</div>' : '') + (S.kieu === 'gio' ? veExcel(n, o, s, bd, mau) : theoXe() + '<div class="chan">' + ds('Lái xe nghỉ', vang('LX')) + ds('Tiếp viên nghỉ', vang('TV')) + ds('Lái xe dư, chưa có xe', s.du.lx.map(p => esc(tenNg(p)))) + ds('Tiếp viên dư, chưa có xe', s.du.tv.map(p => esc(tenNg(p)))) + '</div>');
+  const sauVe = () => { for (const o of $('khung').querySelectorAll('[data-note]')) gianNote(o); };
+  $('khung').innerHTML = (tin.length ? '<div class="tin">' + tin.map(x => `<span class="${x[0]}"${x[0] === 'cham' ? ' data-toi="1" title="Bấm để tới chỗ bị chạm"' : ''}>${esc(x[1])}</span>`).join('') + '</div>' : '') + (S.kieu === 'gio' ? veExcel(n, o, s, bd, mau) : theoXe() + '<div class="chan">' + ds('Lái xe nghỉ', vang('LX')) + ds('Tiếp viên nghỉ', vang('TV')) + ds('Lái xe dư, chưa có xe', s.du.lx.map(p => esc(tenNg(p)))) + ds('Tiếp viên dư, chưa có xe', s.du.tv.map(p => esc(tenNg(p)))) + '</div>');
+  sauVe();
 }
 // Trình bày y như file Excel bảng tài của từng tuyến.
 // Bố cục theo Excel, màu phối lại cho dịu: ô giờ đỏ = chuyến đầu ca, chữ đỏ = chạy 2 ca, nền xanh lá / xanh dương = xe xuất phát ở bến đầu / bến kia
@@ -383,8 +400,9 @@ function veBang() {
 function veExcel(n, o, s, bd, mau) {
   const t = S.tuyen, cot = cotGio(n, bd, mau), hai2 = cot.length > 1, dai = Math.max(...cot.map(x => x.length)), nn = ms => S.nhanSu.find(p => p.ms === ms) || { ten: ms, sdt: '' };
   const tua = mau.tua || [], hoa = v => esc(String(v || '').toUpperCase()), coCa = !!mau.nhom, soCot = coCa ? 9 : 8, gcNgay = S.ghiChu[khoaNgay(t, S.ngay)] || {}, oGc = k => `<td class="gc" contenteditable="true" spellcheck="false" data-gc="${k}" title="${esc(gcNgay[k] || '')}">${esc(gcNgay[k] || '')}</td>`, TEN = [mau.chay ? 'LỊCH CHẠY' : 'GIỜ XB'].concat(coCa ? 'CA' : [], [coCa ? 'BKS' : 'SỐ XE', 'LÁI XE', 'MSNV', 'SĐT', 'TIẾP VIÊN', 'MSNV', 'SĐT']);
-  const ng = (v, r, nx) => { if (v['g' + r]) nx += ' giaoca'; const ms = v[r], k = v['k' + r], e = s.o[v.i + r + k] || [], x = !ms ? ' thieu' : e.includes('vang') || e.includes('ban') || e.includes('trung') ? ' loi' : e.includes('hai') ? ' haica' : '', p = nn(ms), at = ` data-o="${v.i}|${r}|${k}" title="${esc(e.map(z => LOI[z]).filter(Boolean).join(', '))}"`; return `<td class="ten${nx}${x}"${at}>${ms ? esc(p.ten) : 'THIẾU'}</td><td class="so${nx}${x}"${at}>${esc(ms)}</td><td class="so${nx}${x}"${at}>${esc(ms ? p.sdt : '')}</td>`; };
-  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? ' n' + (bd[v.i].b) : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}">${mau.chay ? SL.lichChay(mau, v.t, v.b).replace(' - ', '<i> - ') + '</i>' : SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`); };
+  const chX = {}, chN = {}; s.dem.cham.forEach(c => [[c.truoc, 'truoc'], [c.sau, 'sau']].forEach(([v, z]) => { const k = v.b + '_' + v.t; if (c.loai === 'xe') chX[k] = chX[k] === 'sau' ? 'sau' : z; else chN[c.loai + k] = 1; }));
+  const ng = (v, r, nx) => { if (chN[r + v.b + '_' + v.t]) nx += ' chamng'; if (v['g' + r]) nx += ' giaoca'; const ms = v[r], k = v['k' + r], e = s.o[v.i + r + k] || [], x = !ms ? ' thieu' : e.includes('vang') || e.includes('ban') || e.includes('trung') ? ' loi' : e.includes('hai') ? ' haica' : '', p = nn(ms), at = ` data-o="${v.i}|${r}|${k}" title="${esc(e.map(z => LOI[z]).filter(Boolean).join(', '))}"`; return `<td class="ten${nx}${x}"${at}>${ms ? esc(p.ten) : 'THIẾU'}</td><td class="so${nx}${x}"${at}>${esc(ms)}</td><td class="so${nx}${x}"${at}>${esc(ms ? p.sdt : '')}</td>`; };
+  const o8 = (v, i) => { if (!v) return '<td></td>'.repeat(soCot); const nx = v.i < 0 ? '' : hai2 ? ' n' + (bd[v.i].b) : Math.floor(i / n.lot.length) % 2 ? '' : ' n0'; const ch = chX[v.b + '_' + v.t], cx = ch ? ' cham cham' + ch : ''; return `<td class="gio${!coCa && v.dau ? ' dauca' : ''}${cx}"${ch ? ' title="Chạm giờ với chuyến ' + (ch === 'sau' ? 'trước' : 'sau') + ' của xe này"' : ''}>${ch === 'sau' ? '⚠ ' : ''}${mau.chay ? SL.lichChay(mau, v.t, v.b).replace(' - ', '<i> - ') + '</i>' : SL.gio(v.t)}</td>` + (coCa ? `<td class="ca${v.ma}">${v.ma}</td>` : '') + (v.i < 0 ? '<td class="thieu" colspan="7">KHÔNG CÓ XE</td>' : `<td class="xe${nx}${v.doi ? ' doix' : ''}${cx}" data-xe="${v.i}">${esc(v.xe)}</td>${ng(v, 'lx', nx)}${ng(v, 'tv', nx)}`); };
   const ca2 = hai2 ? -1 : cot[0].findIndex(v => v.k === 1), tach = ca2 > 0 && cot[0].slice(ca2).every(v => v.k === 1), rong = [mau.chay ? 98 : 58].concat(coCa ? 34 : [], [88, 164, 58, 92, 184, 58, 92]), nua = tua[2] ? [hoa(tua[2]), hoa(tua[3])] : [`LƯỢT ĐI (${hoa(mau.ben[0])} ====&gt; ${hoa(mau.ben[1])})`, `LƯỢT VỀ (${hoa(mau.ben[1])} ====&gt; ${hoa(mau.ben[0])})`];
   let h = `<table class="xl chinh1 k${esc(mau.kieu || '')}"><colgroup><col style="width:38px">${cot.map(() => rong.map(w => `<col style="width:${w}px">`).join('')).join('')}</colgroup><thead>` +
     `<tr><th class="tua" colspan="${1 + soCot * cot.length}">${hoa(tua[0] || 'Lịch làm việc tuyến buýt ' + t)}</th></tr><tr><th class="tua ngayt" colspan="${1 + soCot * cot.length}">NGÀY ${S.ngay.split('-').reverse().join('.')}</th></tr>` +
@@ -415,14 +433,14 @@ function veExcel(n, o, s, bd, mau) {
     const o = ms => ms ? `${esc(nn(ms).ten)}${chay.has(ms) ? ' ✓' : ''} (${esc(tuyenGoc({ ms, tuyen: t }) || '?')})` : '';
     return Array.from({ length: m }, (_, i) => `<tr>${i ? '' : `<th class="tangc" rowspan="${m}">TĂNG CƯỜNG</th>`}<td class="ten" colspan="2">${o(a[i])}</td><td class="ten" colspan="2">${o(b[i])}</td></tr>`).join('');
   }
-  // bảng Ghi chú: mỗi dòng giờ | xe, người | nội dung, luôn chừa sẵn dòng trống để ghi thêm
-  const so = [...new Set(Object.keys(gcNgay).map(k => (k.match(/^n(\d+)[gxn]$/) || [])[1]).filter(Boolean).map(Number))].sort((a, b) => a - b), cuoi = so.length ? so[so.length - 1] : 0;
-  const cuGc = Object.keys(gcNgay).filter(k => /^[01]_/.test(k)).sort((a, b) => a.slice(2) - b.slice(2)).map(k => { const c = cot[+k[0]] && cot[+k[0]].find(v => v.t === +k.slice(2)); return `<tr><td class="stt"></td><td>${SL.gio(+k.slice(2))}</td><td>${esc(c ? c.xe : '')}</td>${oGc(k)}<td><button class="xoaGc" data-xoagc="${k}" title="Xoá dòng" aria-label="Xoá dòng ghi chú">×</button></td></tr>`; }).join('');
-  const trongGc = Array.from({ length: Math.max(3, 6 - so.length) }, (_, i) => cuoi + 1 + i);
-  const gc = `<table class="xl bangGc" style="width:880px"><colgroup><col style="width:40px"><col style="width:90px"><col style="width:200px"><col style="width:514px"><col style="width:36px"></colgroup><tbody><tr><th class="lam" colspan="5">GHI CHÚ NGÀY ${S.ngay.split('-').reverse().join('.')}</th></tr><tr><th>STT</th><th class="v3">GIỜ</th><th class="v3">XE / NGƯỜI</th><th class="v3">NỘI DUNG</th><th class="v3"></th></tr>${cuGc}${so.concat(trongGc).map(i => dongGc(i, oGc)).join('')}</tbody></table>`;
-  return `<div class="giay" style="zoom:${zoom}"><div>${h}</div><div>${ben}${tt}${gc}</div></div>`;
+  // ghi chú: từng tờ note, luôn chừa sẵn 1 tờ trống
+  const ds = Object.keys(gcNgay).filter(k => k[0] === 't').sort((a, b) => a.slice(1) - b.slice(1));
+  const gc = `<div class="notes"><div class="noteH"><b>GHI CHÚ NGÀY ${S.ngay.split('-').reverse().join('.')}</b><button id="themNote">+ Thêm note</button></div><div class="noteG">${ds.concat('t' + soNote()).map(k => toNote(k, gcNgay[k])).join('')}</div></div>`;
+  return `<div class="giay" data-k="${khoaNgay(t, S.ngay)}" style="zoom:${zoom}"><div>${h}</div><div>${ben}${tt}${gc}</div></div>`;
 }
-const dongGc = (i, o) => `<tr data-dong="${i}"><td class="stt"></td>${o('n' + i + 'g')}${o('n' + i + 'x')}${o('n' + i + 'n')}<td><button class="xoaGc" data-xoagc="n${i}" title="Xoá dòng" aria-label="Xoá dòng ghi chú">×</button></td></tr>`;
+const toNote = (k, v) => `<div class="note"><button data-xoanote="${k}" title="Xoá note" aria-label="Xoá note">×</button><textarea data-note="${k}" maxlength="2000" spellcheck="false" placeholder="Gõ ghi chú vào đây…">${esc(v || '')}</textarea></div>`;
+const soNote = () => Math.max(0, ...Object.keys(S.ghiChu[khoaNgay(S.tuyen, S.ngay)] || {}).concat([...$('khung').querySelectorAll('.giay[data-k="' + khoaNgay(S.tuyen, S.ngay) + '"] [data-note]')].map(o => o.dataset.note)).filter(k => k[0] === 't').map(k => +k.slice(1))) + 1;
+const gianNote = o => { o.style.height = 'auto'; o.style.height = Math.max(96, o.scrollHeight + 2) + 'px'; };
 function cotGio(n, bd, mau) {
   const c = mau.ben.map(() => []), goc = {}; if (n.cx) SL.khung(mau, { lot: n.lot.filter(l => !l.them) }).forEach((l, i) => l.g.forEach(([t, b]) => { goc[b + '_' + t] = i; }));
   n.lot.forEach((l, i) => bd[i].g.forEach(([t, ben], j) => { const kl = j >= bd[i].c.lx ? 1 : 0, kt = j >= bd[i].c.tv ? 1 : 0; (c[ben] = c[ben] || []).push({ t, b: ben, i, k: kl, klx: kl, ktv: kt, xe: SL.bienSo(l, t), lx: l.lx[kl], tv: l.tv[kt], ma: SL.maCa(mau, l, kl), dau: j === 0 || j === bd[i].c.lx, glx: j > 0 && j === bd[i].c.lx && l.lx[0] !== l.lx[1], gtv: j > 0 && j === bd[i].c.tv && l.tv[0] !== l.tv[1], doi: n.cx ? goc[ben + '_' + t] !== i : !!(l.doi && t >= l.doi.t) }); }));
@@ -488,12 +506,12 @@ function moXe(i) { // bấm vào số xe: thay biển số, đổi lốt, rút
   };
   h.showModal();
 }
-const taDon = (mau, n, k) => { // câu tóm tắt khi thêm, rút xe
-  if (!n) return 'Không chia được biểu đồ cho số xe này.'; const bd = SL.khung(mau, n), xe = n.lot.filter((l, i) => bd[i].g.length && !l.rut).length, thieu = (n.cx || []).filter(c => c[2] < 0).length, gap = SL.quayGap(mau, bd) - k;
-  return `${n.cx ? 'Sau đó còn' : 'Chạy'} ${xe} xe, ` + (thieu ? `${thieu} chuyến không có xe chạy.` : 'vẫn đủ chuyến.') + (gap > 0 ? ` ${gap} chuyến xe quay đầu dưới ${SL.phutToiThieu(mau)} phút, dễ trễ.` : '');
+const taDon = (mau, n) => { // câu tóm tắt khi thêm, rút xe
+  if (!n) return 'Không chia được biểu đồ cho số xe này.'; const bd = SL.khung(mau, n), xe = n.lot.filter((l, i) => bd[i].g.length && !l.rut).length, thieu = (n.cx || []).filter(c => c[2] < 0).length, gap = SL.quayGap(mau, bd);
+  return `${n.cx ? 'Sau đó còn' : 'Chạy'} ${xe} xe, ` + (thieu ? `${thieu} chuyến không có xe chạy.` : 'vẫn đủ chuyến.') + (gap > 0 ? ` ⚠ ${gap} chuyến bị chạm giờ${mau.chay ? '' : ` (quay đầu dưới ${SL.phutToiThieu(mau)} phút)`}.` : '');
 };
 function moRut(chon) {
-  const t = S.tuyen, mau = S.mau[t], n = lichCua(t, S.ngay), h = $('hop'), bd = SL.khung(mau, n), gap0 = SL.quayGap(mau, bd), con = n.lot.map((l, i) => i).filter(i => bd[i].g.length && !n.lot[i].rut);
+  const t = S.tuyen, mau = S.mau[t], n = lichCua(t, S.ngay), h = $('hop'), bd = SL.khung(mau, n), con = n.lot.map((l, i) => i).filter(i => bd[i].g.length && !n.lot[i].rut);
   h.onclick = null;
   h.innerHTML = `<h2>Rút xe</h2><form><label for="rXe">Xe cần rút</label><select id="rXe">${con.map(i => `<option value="${i}"${i === chon ? ' selected' : ''}>${esc(n.lot[i].xe)} · ra bến ${SL.gio(bd[i].g[0][0])}</option>`).join('')}</select>
     <label for="rTu">Rút từ</label><select id="rTu"></select>
@@ -507,14 +525,14 @@ function moRut(chon) {
     if (tu == null && !m.cx) { const v = SL.vongCua(mau, m), b = bd[i].b, dem = m.lot.slice(0, i).filter((_, j) => bd[j].b === b).length; v[b].splice(dem, 1); return sapLaiVong(v); }
     return SL.lap(duKien(t, S.ngay), SL.don(mau, m, tu == null ? bd[i].g[0][0] : tu, { rut: i }).ngay);
   };
-  const ta = () => { const thay = $('rCach').value === 'thay'; $('rThay').hidden = $('rNhan').hidden = !thay; $('rSai').textContent = ''; $('rTa').textContent = thay ? 'Xe thay chạy đúng các chuyến của xe rút, lái xe và tiếp viên giữ nguyên.' : 'Giờ xuất bến giữ nguyên. ' + taDon(mau, lam(banSao(n)), gap0) + ($('rTu').value === '' ? ' Web chia lại người cho cả ngày.' : ''); };
+  const ta = () => { const thay = $('rCach').value === 'thay'; $('rThay').hidden = $('rNhan').hidden = !thay; $('rSai').textContent = ''; $('rTa').textContent = thay ? 'Xe thay chạy đúng các chuyến của xe rút, lái xe và tiếp viên giữ nguyên.' : 'Giờ xuất bến giữ nguyên. ' + taDon(mau, lam(banSao(n))) + ($('rTu').value === '' ? ' Web chia lại người cho cả ngày.' : ''); };
   $('rXe').onchange = () => { dsTu(); ta(); }; $('rTu').onchange = $('rCach').onchange = ta; dsTu(); ta(); $('rHuy').onclick = () => h.close();
   h.querySelector('form').onsubmit = e => { e.preventDefault(); const xe = chuanBien($('rThay').value); if ($('rCach').value === 'thay' && (!dungBien(xe) || n.lot.some(l => l.xe === xe && !l.rut))) { $('rSai').textContent = 'Biển số chưa đúng hoặc xe đang chạy trong lịch.'; return; } suaBang(lam); };
   h.showModal();
 }
 $('rutXe').onclick = () => moRut();
 $('themXe').onclick = () => {
-  const t = S.tuyen, mau = S.mau[t], n = lichCua(t, S.ngay), h = $('hop'), gap0 = SL.quayGap(mau, SL.khung(mau, n)), ranh = mau.to.map((_, i) => i).filter(i => !n.lot.some(l => l.to === i));
+  const t = S.tuyen, mau = S.mau[t], n = lichCua(t, S.ngay), h = $('hop'), ranh = mau.to.map((_, i) => i).filter(i => !n.lot.some(l => l.to === i));
   h.onclick = null;
   h.innerHTML = `<h2>Thêm xe</h2><form><label for="yXe">Biển số</label><input id="yXe" list="dsXe3" autocapitalize="characters" value="${esc(ranh.length ? mau.to[ranh[0]].xe : '')}" placeholder="Ví dụ 50H12345"><datalist id="dsXe3">${mau.xe.filter(x => !n.lot.some(l => l.xe === x && !l.rut)).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <label for="yTu">Vào chạy</label><select id="yTu">${n.cx ? '' : '<option value="">Cả ngày</option>'}<option value="1">Từ giờ</option></select>
@@ -525,7 +543,7 @@ $('themXe').onclick = () => {
     if ($('yTu').value) return tu == null ? null : SL.lap(duKien(t, S.ngay), SL.don(mau, m, tu, { them: { xe, b: +$('yBen').value } }).ngay);
     const to = ranh.find(i => mau.to[i].xe === xe), v = SL.vongCua(mau, m); v[v[1].length && v[1].length < v[0].length ? 1 : 0].push({ to: to == null ? -1 : to, xe }); return sapLaiVong(v);
   };
-  const ta = () => { for (const e of h.querySelectorAll('.yG')) e.hidden = !$('yTu').value; $('ySai').textContent = ''; $('yTa').textContent = 'Giờ xuất bến giữ nguyên. ' + taDon(mau, lam(banSao(n)), gap0) + ($('yTu').value ? ' Người cơ động đang rảnh sẽ lên xe này.' : ' Web chia lại người cho cả ngày.'); };
+  const ta = () => { for (const e of h.querySelectorAll('.yG')) e.hidden = !$('yTu').value; $('ySai').textContent = ''; $('yTa').textContent = 'Giờ xuất bến giữ nguyên. ' + taDon(mau, lam(banSao(n))) + ($('yTu').value ? ' Người cơ động đang rảnh sẽ lên xe này.' : ' Web chia lại người cho cả ngày.'); };
   for (const e of ['yXe', 'yTu', 'yGio', 'yBen']) $(e).onchange = ta; ta(); $('yHuy').onclick = () => h.close();
   h.querySelector('form').onsubmit = e => { e.preventDefault(); const xe = chuanBien($('yXe').value); if (!dungBien(xe) || n.lot.some(l => l.xe === xe && !l.rut)) { $('ySai').textContent = 'Biển số chưa đúng hoặc xe đang chạy trong lịch.'; return; } suaBang(lam); };
   h.showModal();
@@ -583,7 +601,7 @@ const doiThang = n => { const d = new Date(+S.thang.slice(0, 4), +S.thang.slice(
 $('truoc').onclick = () => doiThang(-1); $('sau').onclick = () => doiThang(1);
 $('thang').onclick = () => tai(nay.getFullYear() + '-' + hai(nay.getMonth() + 1));
 let luot = 0; const xepLai = n => `${n} ô đổi mã cho đúng thứ tự NT, P, Ro.`;
-function nhan(r) { for (const k of ['thang', 'nhanSu', 'off', 'offTruoc', 'xe', 'mau', 'bang', 'ghiChu']) S[k] = r[k] || {}; for (const k in S.mau) S.mau[k].so = k; if (S.ngay.slice(0, 7) !== S.thang) S.ngay = NGAY_MAI.slice(0, 7) === S.thang ? NGAY_MAI : S.thang + '-01'; quenLich(); ve(); }
+function nhan(r) { for (const k of ['thang', 'nhanSu', 'off', 'offTruoc', 'xe', 'mau', 'bang', 'ghiChu']) S[k] = r[k] || {}; for (const k in gcMay) delete gcMay[k]; for (const k in S.mau) S.mau[k].so = k; if (S.ngay.slice(0, 7) !== S.thang) S.ngay = NGAY_MAI.slice(0, 7) === S.thang ? NGAY_MAI : S.thang + '-01'; quenLich(); ve(); }
 async function tai(thang) {
   const l = ++luot; $('khung').style.opacity = .5;
   try { await Promise.all(Object.values(hang)); const r = await goi('tai', thang); if (l === luot) { lanTai = Date.now(); nhan(r); if (r.doi) bao(xepLai(r.doi)); } }

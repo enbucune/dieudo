@@ -65,6 +65,7 @@ Tuyến 30 và 55 lấy từ chuyến chạy thật tháng 12/2026 trên Citybus
   ra trùng từng chuyến với bảng tài thật, nên số xe chưa có bảng tài sẵn thì web cũng chia như vậy.
 - **Thời gian tối thiểu** từ lúc rời bến này tới lúc rời bến kia: 157 là 55 phút, 30 là 50, 55 là 45 (số ghi trong file của điều độ);
   158 là 40 phút (ngắn nhất đang chạy). Dưới mức này web báo dễ trễ.
+- **Chạm giờ:** xe đi 05:00 - 05:50 thì chuyến sau phải sau 05:50. Khung đang chạy của 4 tuyến không chạm; 157 rút còn 12 xe thì có 15 chuyến sát giờ (về và đi cùng phút), 10 xe thì 48 chuyến.
 - **Rút cả ngày:** xe ra khỏi vòng, các ngày sau cũng chạy ít xe hơn tới khi thêm lại.
 - **Rút từ một chuyến** (xe hư giữa ngày) hoặc **thêm xe từ một giờ:** chỉ tính cho ngày đó. Có xe thay ngay thì người giữ nguyên.
 - **Tăng cường:** người của tuyến khác được mượn sang. Không tính vào suất off, web chỉ gợi ý, điều độ tự chọn. Người đã cho mượn thì tuyến gốc không xếp nữa.

@@ -13,6 +13,7 @@ const laOff_ = m => m === 'NT' || m === 'P' || m === 'Ro';
 const loai_ = m => laOff_(m) ? 'OFF' : m || '';
 function xep_(r) { let n = 0; return r.map((m, i) => i < 2 || !laOff_(m) ? m : ++n <= 4 ? 'NT' : n === 5 ? 'P' : 'Ro'); }
 const chu_ = v => String(v == null ? '' : v).normalize('NFC').replace(/\s+/g, ' ').trim().replace(/^[=+@-]+/, ''); // không cho thành công thức trong Sheet
+const note_ = v => String(v == null ? '' : v).normalize('NFC').replace(/\r\n?/g, '\n').replace(/^[\s=]+|\s+$/g, '').slice(0, 2000); // note giữ xuống dòng
 const ngayCua_ = r => { const o = {}; for (let d = 1; d <= 31; d++) if (r[d + 1]) o[d] = r[d + 1]; return o; };
 
 function doGet() { return HtmlService.createHtmlOutput('Mở web tại <a target="_top" href="https://enbucune.github.io/dieudo/">enbucune.github.io/dieudo</a>'); }
@@ -105,7 +106,7 @@ const cotOff_ = () => ['Mã NV', 'Tên'].concat(Array.from({ length: 31 }, (_, i
 function tNs_(s) { const t = trang_(s, 'Nhân sự', COT_NS), o = t.getRange(1, 8); if (!o.getDisplayValue()) o.setValue('Ca').setFontWeight('bold'); return t; }
 const tMau_ = s => trang_(s, 'Mẫu bảng tài', ['Tuyến', 'Dữ liệu', 'Lúc lưu']);
 const tBang_ = s => trang_(s, 'Bảng tài', ['Ngày', 'Tuyến', 'Nguồn', 'Dữ liệu', 'Lúc lưu']);
-const tGc_ = s => trang_(s, 'Ghi chú', ['Ngày', 'Tuyến', 'Ô', 'Nội dung']);   // Ô: "n<dòng><cột>" = bảng Ghi chú (cột g giờ, x xe/người, n nội dung), "p<mã NV>" = người xuống ca, "bến_phút" = 1 chuyến (kiểu cũ)
+const tGc_ = s => trang_(s, 'Ghi chú', ['Ngày', 'Tuyến', 'Ô', 'Nội dung']);   // Ô: "t<số>" = 1 tờ note, "p<mã NV>" = người xuống ca
 const luc_ = () => new Date().toISOString();
 const congNgay_ = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const tXe_ = s => trang_(s, 'Số xe', ['Tuyến', 'Số xe chạy']);
@@ -235,8 +236,8 @@ function luuBang_(ngay, tuyen, lot, cu, cx) {
 // Đổi 1 người trong bảng bàn giao phương tiện. Người đó đang ôm chỗ khác thì 2 người đổi chỗ cho nhau.
 // Ghi chú lưu ngay từng ô, không cần bấm Lưu bảng tài
 function luuGhiChu_(ngay, tuyen, o, nd, cu) {
-  ngay = ngay_(ngay); tuyen = tuyen_(tuyen); o = String(o); nd = chu_(nd).slice(0, 500);
-  if (!/^([01]_\d{1,4}|p\d{3,}|n\d{1,3}[gxn])$/.test(o)) throw new Error('Ô không đúng');
+  ngay = ngay_(ngay); tuyen = tuyen_(tuyen); o = String(o); nd = o[0] === 't' ? note_(nd) : chu_(nd).slice(0, 200);
+  if (!/^(p\d{3,}|t\d{1,4})$/.test(o)) throw new Error('Ô không đúng');
   return khoa_(() => {
     const t = tGc_(so_()), d = doc_(t, 4), i = d.findIndex(r => r[0] === ngay && r[1] === tuyen && r[2] === o), that = i < 0 ? '' : d[i][3];
     if (that !== (cu || '')) return { ok: false, nd: that };

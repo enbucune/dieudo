@@ -80,7 +80,19 @@ const SL = (function () {
     });
     return { ngay: moi, thieu, tre, toi };
   }
-  const quayGap = (mau, k) => { const m = phutToiThieu(mau); return k.reduce((a, l) => a + l.g.slice(1).filter((x, i) => x[0] - l.g[i][0] < m).length, 0); };
+  // Chạm giờ: chuyến sau phải xuất bến SAU giờ về bến của chuyến trước (bằng cũng là chạm). Xét từng xe, và từng người khi người đó đổi xe.
+  // Trả về [{ loai: 'xe'|'lx'|'tv', ai, truoc, sau }], truoc/sau = { t, b, i, ve, xe }
+  function chamGio(mau, ngay) {
+    const k = khung(mau, ngay), xe = {}, ng = {}, kq = []; if (!mau.chay || !k) return kq;
+    ngay.lot.forEach((l, i) => k[i].g.forEach(([t, b], j) => {
+      const c = { t, b, i, ve: gioVe(mau, t, b), xe: bienSo(l, t) }; if (c.xe) (xe[c.xe] = xe[c.xe] || []).push(c);
+      VAI.forEach(r => { const p = l[r][j >= k[i].c[r] ? 1 : 0]; if (p) (ng[r + p] = ng[r + p] || []).push(c); });
+    }));
+    const xet = (ds, loai, ai) => { ds.sort((x, y) => x.t - y.t); ds.forEach((c, n) => { const a = ds[n - 1]; if (a && c.t <= a.ve && (loai === 'xe' || a.xe !== c.xe)) kq.push({ loai, ai, truoc: a, sau: c }); }); };
+    Object.keys(xe).forEach(x => xet(xe[x], 'xe', x)); Object.keys(ng).forEach(x => xet(ng[x], x.slice(0, 2), x.slice(2)));
+    return kq.sort((x, y) => x.sau.t - y.sau.t);
+  }
+  const quayGap = (mau, k) => { if (mau.chay) return k.reduce((a, l) => a + l.g.slice(1).filter((x, i) => x[0] <= gioVe(mau, l.g[i][0], l.g[i][1])).length, 0); const m = phutToiThieu(mau); return k.reduce((a, l) => a + l.g.slice(1).filter((x, i) => x[0] - l.g[i][0] < m).length, 0); };
   const bienSo = (l, t) => l.doi && t >= l.doi.t ? l.doi.xe : l.xe;
 
   function laNgayDao(mau, iso) { const k = mau.dao ? cach(mau.dao.moc, iso) : 0; return !!mau.dao && (k === 0 || k % mau.dao.chuKy === 0); }
@@ -255,10 +267,10 @@ const SL = (function () {
       });
       du[r] = o.nhanSu.filter(p => p.chuc === CHUC[r] && p.ca !== 'X' && !p.tc && !nay[p.ms] && !o.vang[p.ms] && !(o.ban || {})[p.ms] && !(o.omKhac || {})[p.ms]).map(p => p.ms);
     });
-    const xe = {}; ngay.lot.forEach(l => { if (l.xe) xe[l.xe] = (xe[l.xe] || 0) + 1; }); dem.trungXe = Object.keys(xe).filter(x => xe[x] > 1); dem.thieuXe = (ngay.cx || []).filter(c => c[2] < 0).length; dem.gapXe = quayGap(o.mau, bd);
+    const xe = {}; ngay.lot.forEach(l => { if (l.xe) xe[l.xe] = (xe[l.xe] || 0) + 1; }); dem.trungXe = Object.keys(xe).filter(x => xe[x] > 1); dem.thieuXe = (ngay.cx || []).filter(c => c[2] < 0).length; dem.gapXe = o.mau.chay ? 0 : quayGap(o.mau, bd); dem.cham = chamGio(o.mau, ngay);
     return { o: oLoi, du, dem };
   }
 
-  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, bienSo, xoayTay, phutToiThieu, lap, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
+  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, chamGio, bienSo, xoayTay, phutToiThieu, lap, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
 })();
 if (typeof module !== 'undefined') module.exports = SL;
