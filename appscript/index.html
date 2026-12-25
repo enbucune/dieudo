@@ -49,7 +49,7 @@ thead th { position:sticky; top:0; z-index:2; background:var(--the); font-weight
 .nay { box-shadow:inset 2px 0 0 var(--tim), inset -2px 0 0 var(--tim); }
 td.o { cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:12px; font-weight:600; touch-action:manipulation; }
 td.o:hover { background:var(--timnhat); }
-td.NT { background:var(--nt); color:var(--ntc); } td.P { background:var(--p); color:var(--pc); } td.K { background:var(--khac); color:var(--khacc); }
+td.NT { background:var(--nt); color:var(--ntc); } td.P { background:var(--p); color:var(--pc); } td.K { background:var(--khac); color:var(--khacc); } td.DT { background:var(--timnhat); color:var(--tim); }
 td.cho { opacity:.55; }
 th.qua { background:var(--donhat) !important; color:var(--do); }
 .ds td { height:38px; }
@@ -99,9 +99,10 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const goi = (ham, ...a) => new Promise((ok, loi) => google.script.run.withSuccessHandler(ok).withFailureHandler(loi)[ham](...a));
-const TEN_MA = { NT: 'Nghỉ tuần', P: 'Phép tháng', 'Ô': 'Ốm BHXH', O: 'Vô kỷ luật', Ro: 'Không lương', 'ĐT': 'ĐT (chưa rõ nghĩa)' };
+const TEN_MA = { NT: 'Nghỉ tuần', P: 'Phép tháng', 'Ô': 'Ốm BHXH', O: 'Vô kỷ luật', Ro: 'Không lương', 'ĐT': 'Đào tạo' };
 const SO_NT = 4, SO_P = 1;                       // mỗi tháng: 4 lần bấm đầu là NT, lần thứ 5 là P
-const NGHI = ['NT', 'P', 'Ô', 'O', 'Ro'];        // mã tính vào số người off trong ngày (ĐT chưa rõ nên chưa tính)
+const NGHI = ['NT', 'P', 'Ô', 'O', 'Ro'];        // mã tính vào số ngày off của từng người
+const VANG = [...NGHI, 'ĐT'];                    // không chạy được hôm đó: người đi đào tạo cũng chiếm 1 suất trong ngày
 const nay = new Date(), hai = n => String(n).padStart(2, '0');
 const S = { man: 'off', tuyen: '', chuc: 'LX', thang: nay.getFullYear() + '-' + hai(nay.getMonth() + 1), sap: '', tim: '', nhanSu: [], off: {}, xe: {} };
 const soNgay = t => new Date(+t.slice(0, 4), +t.slice(5), 0).getDate();
@@ -135,7 +136,7 @@ function veLuoi() {
   const N = Array.from({ length: n }, (_, i) => i + 1);
   $('khung').innerHTML = '<table class="luoi"><thead><tr><th class="ten">' + ds.length + (S.chuc === 'LX' ? ' lái xe' : ' tiếp viên') + '</th><th class="dem">Đã off</th>' +
     N.map(d => `<th class="ng${lop(d)}">${d}<small>${T[thu(S.thang, d)]}</small></th>`).join('') +
-    '</tr><tr><th class="ten mo">Người off / suất</th><th class="dem"></th>' + N.map(d => `<th class="ng" data-tong="${d}"></th>`).join('') + '</tr></thead><tbody>' +
+    '</tr><tr><th class="ten mo">Người vắng / suất</th><th class="dem"></th>' + N.map(d => `<th class="ng" data-tong="${d}"></th>`).join('') + '</tr></thead><tbody>' +
     ds.map(p => `<tr data-ms="${esc(p.ms)}"><td class="ten" title="${esc(p.ten)}"><b>${esc(p.ten)}</b><small>${esc([p.ms, p.dau].filter(Boolean).join(' · '))}</small></td><td class="dem"></td>` +
       N.map(d => `<td class="o" tabindex="0" data-d="${d}" data-l="${lop(d)}"></td>`).join('') + '</tr>').join('') + '</tbody></table>';
   for (const tr of $('khung').querySelectorAll('tbody tr')) veDong(tr);
@@ -145,13 +146,13 @@ function veDong(tr) {
   const ms = tr.dataset.ms, o = offCua(ms);
   for (const td of tr.querySelectorAll('td.o')) {
     const m = o[td.dataset.d] || '';
-    td.className = 'o' + td.dataset.l + (m ? m === 'NT' || m === 'P' ? ' ' + m : ' K' : '') + (dangGui.has(ms + '|' + td.dataset.d) ? ' cho' : '');
+    td.className = 'o' + td.dataset.l + (m ? { NT: ' NT', P: ' P', 'ĐT': ' DT' }[m] || ' K' : '') + (dangGui.has(ms + '|' + td.dataset.d) ? ' cho' : '');
     td.textContent = m; td.title = m ? TEN_MA[m] || m : '';
   }
   const khac = dem(ms) - dem(ms, 'NT') - dem(ms, 'P');
-  tr.querySelector('.dem').textContent = `NT ${dem(ms, 'NT')} · P ${dem(ms, 'P')}` + (khac ? ' · +' + khac : '');
+  tr.querySelector('.dem').textContent = `NT ${dem(ms, 'NT')} · P ${dem(ms, 'P')}` + (khac ? ' · +' + khac : '') + (dem(ms, 'ĐT') ? ' · ĐT ' + dem(ms, 'ĐT') : '');
 }
-const soOff = d => nguoi().filter(p => NGHI.includes(offCua(p.ms)[d])).length;
+const soOff = d => nguoi().filter(p => VANG.includes(offCua(p.ms)[d])).length;
 function veTong() {
   const s = suatOff();
   $('suat').textContent = s == null ? 'Nhập số xe để tính suất off' : 'Suất off: ' + s + ' người/ngày';
@@ -180,7 +181,7 @@ async function dat(td, ma) {
   const gan = m => { const o = off[ms] = off[ms] || {}; if (m) o[d] = m; else delete o[d]; if (S.off === off && tr.isConnected) { veDong(tr); veTong(); } };
   dangGui.add(k); gan(ma);
   const s = suatOff(), c = soOff(+d);
-  if (NGHI.includes(ma) && s != null && c > s) bao(`Ngày ${d} đã off ${c}/${s} người: phải có ${c - s} người chạy 2 ca hoặc bớt xe.`);
+  if (VANG.includes(ma) && s != null && c > s) bao(`Ngày ${d} vắng ${c}/${s} người: phải có ${c - s} người chạy 2 ca hoặc bớt xe.`);
   try {
     const r = await goi('tickOff', thang, ms, p.ten, +d, ma, cu);
     dangGui.delete(k); gan(r.ma);
@@ -195,7 +196,7 @@ function bam(td) {
 }
 function moChon(td, chu) {
   const ms = td.closest('tr').dataset.ms, p = S.nhanSu.find(x => x.ms === ms), c = $('chon'), r = td.getBoundingClientRect();
-  c.innerHTML = `<p>${esc(chu || p.ten + ', ngày ' + td.dataset.d)}</p><div>` + NGHI.map(m => `<button data-m="${m}"><b>${m}</b> ${TEN_MA[m]}</button>`).join('') + '<button data-m="">Xoá ô</button></div>';
+  c.innerHTML = `<p>${esc(chu || p.ten + ', ngày ' + td.dataset.d)}</p><div>` + VANG.map(m => `<button data-m="${m}"><b>${m}</b> ${TEN_MA[m]}</button>`).join('') + '<button data-m="">Xoá ô</button></div>';
   c.hidden = false;
   c.style.left = Math.max(8, Math.min(r.left, innerWidth - c.offsetWidth - 8)) + 'px';
   c.style.top = (r.bottom + c.offsetHeight + 8 > innerHeight ? Math.max(8, r.top - c.offsetHeight - 4) : r.bottom + 4) + 'px';

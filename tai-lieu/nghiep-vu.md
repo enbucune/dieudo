@@ -64,7 +64,7 @@ Mỗi tháng một bảng, mỗi tuyến một sheet, tách lái xe và tiếp v
 | `Ô` | Ốm hưởng BHXH | có |
 | `O` | Vô kỷ luật | có |
 | `Ro` | Không lương | có |
-| `ĐT` | chưa rõ | **không** |
+| `ĐT` | Đi học đào tạo | **không** |
 
 Chi nhánh `TC` có lẽ là tăng cường (suy luận). Có người ghi "HCM - 157" trong bảng công tuyến 55: người của
 tuyến 157 sang chạy lót.
