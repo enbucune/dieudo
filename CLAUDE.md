@@ -34,9 +34,11 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - `doc-excel.js`: đọc bảng công và bảng tài Excel ngay trên trình duyệt, tự rút ra biểu đồ giờ, tổ ôm xe, ca cố định, kỳ đảo bến.
 - Sửa `sap-lich.js` hay `doc-excel.js` thì tăng `?v=` trong `index.html`, không thì máy người dùng còn giữ bản cũ.
 - Bảng tài: ngày đã lưu thì hiện bản lưu, ngày chưa lưu thì web tự sắp nối tiếp từ ngày trước. Chỉ khi bấm Lưu mới ghi vào Sheet.
-- Màn Bảng tài phải giống file Excel của anh (anh yêu cầu): Times New Roman, ô giờ đỏ = chuyến đầu ca, chữ đỏ = chạy 2 ca,
-  nền xanh = xe xuất phát ở bến đầu, tuyến 1 đầu bến thì xanh trắng xen theo vòng và có dòng "CA 2" vàng; kèm bảng bàn giao phương tiện và danh sách xuống ca.
-  Tuyến 30 và 55 có mẫu màu riêng (`MAU_NEN`, cột CA). Khung giờ, cách xoay xe, đổi ca đều theo bảng tài có sẵn của anh, đừng tự bày luật mới.
+- Màn Bảng tài giữ **bố cục** như file Excel của anh (tiêu đề, cột, bảng bàn giao, danh sách xuống ca), **màu** thì anh đã nhờ phối lại cho đẹp:
+  đầu bảng xanh đậm, nền xanh lá / xanh dương theo bến xuất phát, ô giờ đỏ = chuyến đầu ca, chữ đỏ = chạy 2 ca; tuyến 55 có cột CA.
+  Khung giờ, cách xoay xe, đổi ca đều theo bảng tài có sẵn của anh, đừng tự bày luật mới.
+- Số chuyến từng lốt luôn lấy qua `SL.khung(mau, ngay)`, đừng đọc thẳng `mau.bd`: ngày có rút / thêm xe giữa chừng thì chuyến nằm ở `ngay.cx`.
+- Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
   (có cột CA, tên sheet `29-11-17`) và file biểu đồ `30+157`; muốn nạp lại thì phải viết thêm.
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.

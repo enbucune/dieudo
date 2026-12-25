@@ -56,6 +56,15 @@ bảng công tuyến 30 và 55 tháng 12. Chỗ nào là suy luận thì ghi rõ
 - Đối chiếu 24/11–26/12 (máy chỉ biết dữ liệu tới hôm trước và ai nghỉ): tuyến 157 xe đúng lốt 97% ngày thường, chủ xe đúng xe đúng ca 95%;
   tuyến 158 lần lượt 100% và 98%. Số chỗ máy báo thiếu bằng đúng số lượt chạy 2 ca thật. Người lót cụ thể chỉ trùng 53% và 67%.
 
+### Rút xe, thêm xe
+- **Giờ xuất bến không đổi.** Xe nào về bến trước thì chạy trước (đôn xe). Chia theo luật này, tuyến 157 chạy 11, 12, 13 xe
+  ra trùng từng chuyến với bảng tài thật, nên số xe chưa có bảng tài sẵn thì web cũng chia như vậy.
+- **Thời gian tối thiểu** từ lúc rời bến này tới lúc rời bến kia: 157 là 55 phút, 30 là 50, 55 là 45 (số ghi trong file của điều độ);
+  158 là 40 phút (ngắn nhất đang chạy). Dưới mức này web báo dễ trễ.
+- **Rút cả ngày:** xe ra khỏi vòng, các ngày sau cũng chạy ít xe hơn tới khi thêm lại.
+- **Rút từ một chuyến** (xe hư giữa ngày) hoặc **thêm xe từ một giờ:** chỉ tính cho ngày đó. Có xe thay ngay thì người giữ nguyên.
+- **Tăng cường:** người của tuyến khác được mượn sang. Không tính vào suất off, web chỉ gợi ý, điều độ tự chọn. Người đã cho mượn thì tuyến gốc không xếp nữa.
+
 ## 4. Suất off mỗi ngày
 Mỗi xe cần 2 lái xe và 2 tiếp viên một ngày (ca sáng + ca chiều), nên:
 

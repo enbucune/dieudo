@@ -8,6 +8,8 @@
 //          chuyển 1 bước: lái xe sáng → gãy → chiều, tiếp viên sáng → cả ngày → chiều. mẫu.to[i].k = 'A' | 'B' | 'X' (xe lẻ, chạy bằng người lót),
 //          mẫu.chia[k][vai] = chuyến đổi người.
 //   ngày = { lot: [{ to, xe, lx: [ca1, ca2], tv: [ca1, ca2] }] }, cùng thứ tự với biểu đồ. Người ghi bằng mã NV, '' = thiếu.
+//          Rút / thêm xe giữa ngày: ngày.cx = [[phút, bến, lốt]] ghi rõ từng chuyến do lốt nào chạy (-1 = không có xe); lốt thêm giữa ngày nằm
+//          cuối mảng, có them: 1. lot.doi = { t, xe }: từ phút t đổi sang xe khác, người giữ nguyên.
 const SL = (function () {
   const VAI = ['lx', 'tv'], CHUC = { lx: 'LX', tv: 'TV' };
   const utc = iso => { const p = iso.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]) / 864e5; };
@@ -20,20 +22,87 @@ const SL = (function () {
   const sucChua = bd => { const n = [0, 0]; bd.forEach(l => n[l.b]++); return n; };
   const xoay = v => v.slice(1).concat(v.slice(0, 1));
 
+  // Phút tối thiểu từ lúc xe rời bến này tới lúc rời bến kia. 30, 55, 157 lấy theo số ghi trong file của điều độ; tuyến khác lấy khoảng ngắn nhất đang chạy.
+  const PHUT = { 30: 50, 55: 45, 157: 55 };
+  const khoangNganNhat = bd => Math.min(...bd.map(l => Math.min(...l.g.slice(1).map((x, i) => x[0] - l.g[i][0]))));
+  const phutToiThieu = mau => PHUT[mau.so] || Math.min(...Object.values(mau.bd).map(khoangNganNhat));
+  // Biểu đồ khi chạy n xe: có sẵn trong bảng tài thì dùng; chưa có thì chia đúng các giờ đó cho n xe, xe nào về bến trước đi trước.
+  function bieuDo(mau, n) {
+    if (mau.bd[n]) return mau.bd[n];
+    const nho = nhoBd.get(mau) || nhoBd.set(mau, {}).get(mau); if (n in nho) return nho[n];
+    const goc = mau.bd[mau.goc.lot.length] || Object.values(mau.bd)[0], cx = goc.flatMap(l => l.g).sort((a, b) => a[0] - b[0] || a[1] - b[1]), hai = cx.some(c => c[1] === 1); let tot = null;
+    if (n < 2 || n > 40) return (nho[n] = null);
+    for (let a = hai ? 1 : n; a <= (hai ? n - 1 : n); a++) {
+      const lot = Array.from({ length: n }, (_, i) => ({ b: i < a ? 0 : 1, g: [] })), cho = [lot.slice(0, a), lot.slice(a)]; let du = true;
+      for (const [t, b] of cx) { const l = cho[b].shift(); if (!l) { du = false; break; } l.g.push([t, b]); cho[hai ? 1 - b : b].push(l); }
+      if (!du || lot.some(l => l.g.length < 2)) continue;
+      const k = khoangNganNhat(lot), lech = Math.abs(2 * a - n); if (!tot || k > tot.k || (k === tot.k && lech < tot.lech)) tot = { k, lech, lot };
+    }
+    if (tot) tot.lot.forEach(l => { // giao ca: gần giữa lốt nhất, tại đúng bến mà các lốt cùng loại vẫn giao
+      const m = goc.find(x => x.b === l.b) || goc[0], ben = m.g[m.gc][1], giua = l.g.length / 2; l.gc = l.g.map((x, i) => i).filter(i => i && l.g[i][1] === ben).sort((x, y) => Math.abs(x - giua) - Math.abs(y - giua) || x - y)[0] || Math.floor(giua);
+    });
+    return (nho[n] = tot && tot.lot);
+  }
+  const nhoBd = new WeakMap();
+  const lotChinh = ngay => ngay.lot.filter(l => !l.them);
+  // Từng lốt của 1 ngày chạy những chuyến nào: [{ b, g, gc, c: { lx, tv } }], c = chuyến đổi người
+  function khung(mau, ngay) {
+    const goc = bieuDo(mau, lotChinh(ngay).length); if (!goc) return null;
+    const kq = goc.map((l, i) => ({ b: l.b, g: l.g, gc: l.gc, c: { lx: chia(mau, ngay.lot[i], l, 'lx'), tv: chia(mau, ngay.lot[i], l, 'tv') } }));
+    if (!ngay.cx) return kq;
+    const g = ngay.lot.map(() => []); ngay.cx.forEach(([t, b, i]) => { if (i >= 0 && g[i]) g[i].push([t, b]); });
+    return ngay.lot.map((l, i) => {
+      if (l.them) { const c = g[i].findIndex(x => x[0] >= 800), k = c < 0 ? g[i].length : c; return { b: g[i].length ? g[i][0][1] : 0, g: g[i], gc: k, c: { lx: k, tv: k } }; }
+      const doi = r => { const m = kq[i].g[kq[i].c[r]]; if (!m) return g[i].length; let j = g[i].findIndex(x => x[0] >= m[0] - 10 && x[1] === m[1]); if (j < 0) j = g[i].findIndex(x => x[0] >= m[0]); return j < 0 ? g[i].length : j; };
+      const c = { lx: doi('lx'), tv: doi('tv') }; return { b: kq[i].b, g: g[i], gc: c.lx, c };
+    });
+  }
+  // Rút 1 xe hoặc thêm 1 xe từ phút T: giờ xuất bến giữ nguyên, xe nào về bến trước thì đôn lên chạy trước.
+  // o = { rut: chỉ số lốt } hoặc { them: { xe, to, b } }. Trả về { ngay, thieu: số chuyến không có xe, tre: số chuyến xe quay đầu quá gấp }
+  function don(mau, ngay, T, o) {
+    const moi = JSON.parse(JSON.stringify(ngay)), k = khung(mau, ngay), hai = mau.ben.length > 1, toi = phutToiThieu(mau);
+    const cu = ngay.cx || k.flatMap((l, i) => l.g.map(([t, b]) => [t, b, i])); cu.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    if (o.rut != null) moi.lot[o.rut].rut = T;
+    if (o.them) moi.lot.push({ to: o.them.to == null ? -1 : o.them.to, xe: o.them.xe, lx: ['', ''], tv: ['', ''], them: 1 });
+    const xe = moi.lot.map((l, i) => {
+      if (l.them && i === moi.lot.length - 1 && o.them) return { b: o.them.b, t: T - toi };
+      const g = (k[i] || { g: [] }).g, c = g.filter(x => x[0] < T), s = c[c.length - 1]; return s ? { b: hai ? 1 - s[1] : s[1], t: s[0] } : g.length ? { b: g[0][1], t: g[0][0] - 1440 } : { b: 0, t: 1e9 };
+    });
+    let thieu = 0, tre = 0;
+    moi.cx = cu.map(([t, b, i]) => {
+      if (t < T) return [t, b, i]; let j = -1;
+      xe.forEach((x, n) => { if (x.b === b && x.t < t && !(moi.lot[n].rut <= t) && (j < 0 || x.t < xe[j].t)) j = n; });
+      if (j < 0) { thieu++; return [t, b, -1]; }
+      if (t - xe[j].t < toi) tre++; xe[j] = { b: hai ? 1 - b : b, t }; return [t, b, j];
+    });
+    return { ngay: moi, thieu, tre, toi };
+  }
+  const quayGap = (mau, k) => { const m = phutToiThieu(mau); return k.reduce((a, l) => a + l.g.slice(1).filter((x, i) => x[0] - l.g[i][0] < m).length, 0); };
+  const bienSo = (l, t) => l.doi && t >= l.doi.t ? l.doi.xe : l.xe;
+
   function laNgayDao(mau, iso) { const k = mau.dao ? cach(mau.dao.moc, iso) : 0; return !!mau.dao && (k === 0 || k % mau.dao.chuKy === 0); }
 
   // Vòng xe của ngày hôm sau: mỗi bến xoay 1 nấc; đúng kỳ thì 2 bến đổi xe cho nhau, bến dư xe thì xe cuối vòng ở lại đúng chỗ.
   function sangNgay(mau, vong, iso) {
     const v = vong.map(xoay);
     if (!laNgayDao(mau, iso) || !v[0].length || !v[1].length) return v;
+    return doiBen(v);
+  }
+  function doiBen(v) {
     const dai = v[0].length >= v[1].length ? 0 : 1, du = v[dai].length - v[1 - dai].length;
     const o = v[dai].slice(v[dai].length - du), moi = []; moi[dai] = v[1 - dai].concat(o); moi[1 - dai] = v[dai].slice(0, v[dai].length - du);
     return moi;
   }
-  const vongCua = (mau, ngay) => { const bd = mau.bd[ngay.lot.length], v = [[], []]; ngay.lot.forEach((l, i) => v[bd[i].b].push({ to: l.to, xe: l.xe })); return v; };
+  // Xoay tay: huong 1 = tới 1 nấc như sang ngày mai, -1 = lùi, 0 = đảo đầu bến. ben null = cả hai bến. Người đi theo xe.
+  function xoayTay(mau, ngay, huong, ben) {
+    const bd = bieuDo(mau, ngay.lot.length); let v = [[], []]; ngay.lot.forEach((l, i) => v[bd[i].b].push(l));
+    v = huong === 0 ? doiBen(v) : v.map((x, b) => ben != null && b !== ben ? x : huong > 0 ? xoay(x) : x.slice(-1).concat(x.slice(0, -1)));
+    const dem = [0, 0]; return { lot: bd.map(l => v[l.b][dem[l.b]++]) };
+  }
+  const vongCua = (mau, ngay) => { const lot = lotChinh(ngay), bd = bieuDo(mau, lot.length), v = [[], []]; lot.forEach((l, i) => v[bd[i].b].push({ to: l.to, xe: l.doi ? l.doi.xe : l.xe })); return v; };
   // Thêm bớt xe: chia lại cho khớp số lốt mỗi bến của biểu đồ, xe cuối vòng dài sang cuối vòng kia.
   function khopBien(mau, vong) {
-    const n = vong[0].length + vong[1].length, bd = mau.bd[n];
+    const n = vong[0].length + vong[1].length, bd = bieuDo(mau, n);
     if (!bd) return null;
     const c = sucChua(bd), v = vong.map(x => x.slice());
     while (v[0].length > c[0]) v[1].push(v[0].pop());
@@ -51,13 +120,18 @@ const SL = (function () {
   }
 
   // Chuyến đổi người của 1 lốt (lái xe và tiếp viên có thể đổi ở chuyến khác nhau)
-  const chia = (mau, l, b, r) => { const t = mau.nhom && mau.to[l.to]; return t ? Math.min(mau.chia[t.k][r], b.g.length) : b.gc; };
+  const chia = (mau, l, b, r) => { if (b.c) return b.c[r]; const t = mau.nhom && mau.to[l.to]; return t ? Math.min(mau.chia[t.k][r], b.g.length) : b.gc; };
   // Mã ca của chuyến trên bảng tài tuyến 55: S sáng, G gãy, C chiều, SC cả ngày
   const maCa = (mau, l, k) => { const t = mau.nhom && mau.to[l.to]; return t ? { A: 'GC', B: 'SG' }[t.k] ? { A: 'GC', B: 'SG' }[t.k][k] : 'SC' : 'SC'[k]; };
 
   // Danh sách "phần việc" trong ngày của 1 vai: mỗi phần do 1 người làm. cho = các ô [lốt, ca] của phần đó.
   // kip: S sáng, C chiều, G gãy (2 đầu ngày trên 2 xe), N cả ngày. khoa: giống nhau qua các ngày = cùng 1 chỗ của cùng 1 chủ.
-  function viec(mau, lot, r, iso, caCua) {
+  function viec(mau, ngay, r, iso, caCua) {
+    const v = viecDu(mau, ngay.lot, r, iso, caCua); if (!ngay.cx) return v;
+    const k = khung(mau, ngay), co = ([i, c]) => c ? k[i].g.length > k[i].c[r] : k[i].c[r] > 0;   // xe rút giữa ngày: ca nào không còn chuyến thì không cần người
+    return v.map(x => Object.assign(x, { cho: x.cho.filter(co) })).filter(x => x.cho.length);
+  }
+  function viecDu(mau, lot, r, iso, caCua) {
     if (!mau.nhom) return lot.flatMap((l, i) => chuXe(mau, l.to, r, iso, caCua).map((ms, k) => ({ cho: [[i, k]], chu: ms, kip: 'SC'[k], khoa: l.to + '|' + k, om: (mau.to[l.to] || {})[r] || [] })));
     const o = {}, kq = [], xong = new Set(), n = ((cach(mau.moc, iso) % 3) + 3) % 3; lot.forEach((l, i) => { if (l.to >= 0) o[l.to] = i; });
     mau.nhom.forEach((g, gi) => {
@@ -68,9 +142,9 @@ const SL = (function () {
     lot.forEach((l, i) => { if (!xong.has(i)) (r === 'lx' ? [[[i, 0], [i, 1]]] : [[[i, 0]], [[i, 1]]]).forEach((c, j) => kq.push({ cho: c, chu: '', kip: r === 'lx' ? 'N' : 'SC'[j], khoa: 'x' + l.to + '|' + j, om: [] })); });
     return kq;
   }
-  const can = (mau, r) => viec(mau, mau.goc.lot, r, mau.goc.ngay, () => '').length;   // số người cần 1 ngày
+  const can = (mau, r) => viec(mau, mau.goc, r, mau.goc.ngay, () => '').length;   // số người cần 1 ngày
   // 2 phần việc có đè giờ nhau không (1 người không làm được cả hai)
-  function deGio(mau, lot, bd, r, x, y) {
+  function deGio(mau, lot, bd, r, x, y) { // bd = khung(mau, ngay)
     if (!mau.nhom) return x.kip === y.kip;
     const gioO = ([i, k]) => { const g = bd[i].g, c = chia(mau, lot[i], bd[i], r), d = k ? g.slice(c) : g.slice(0, c); return d.length ? [d[0][0], d[d.length - 1][0]] : [0, 0]; };
     return x.cho.some(a => y.cho.some(b => { const p = gioO(a), q = gioO(b); return Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 30; }));
@@ -104,7 +178,7 @@ const SL = (function () {
   function demChuyen(ds) {
     const c = {};
     ds.forEach(x => {
-      const bd = x.mau.bd[x.ngay.lot.length]; if (!bd) return;
+      const bd = khung(x.mau, x.ngay); if (!bd) return;
       x.ngay.lot.forEach((l, i) => VAI.forEach(r => [chia(x.mau, l, bd[i], r), bd[i].g.length - chia(x.mau, l, bd[i], r)].forEach((n, k) => { const p = l[r][k]; if (p) c[p] = (c[p] || 0) + n; })));
     });
     return c;
@@ -122,15 +196,23 @@ const SL = (function () {
       for (let d = congNgay(goc.ngay, 1); d <= o.ngay; d = congNgay(d, 1)) v = sangNgay(mau, v, d);
     }
     v = khopBien(mau, v); if (!v) return null;
-    const bd = mau.bd[v[0].length + v[1].length], dem = [0, 0];
+    const bd = bieuDo(mau, v[0].length + v[1].length), dem = [0, 0];
     const lot = bd.map(l => { const x = v[l.b][dem[l.b]++]; return { to: x.to, xe: x.xe, lx: ['', ''], tv: ['', ''] }; });
-    const diDuoc = (ms, r) => ms && nguoi[ms] && nguoi[ms].chuc === CHUC[r] && caCua(ms) !== 'X' && !o.vang[ms] && !(o.ban || {})[ms];
+    VAI.forEach(r => { // chủ xe trước
+      const dung = new Set(); viec(mau, { lot }, r, o.ngay, caCua).forEach(v => { if (diDuoc(o, nguoi, v.chu, r) && !dung.has(v.chu)) { v.cho.forEach(([i, k]) => { lot[i][r][k] = v.chu; }); dung.add(v.chu); } });
+    });
+    return lap(o, { lot });
+  }
+  const diDuoc = (o, nguoi, ms, r) => ms && nguoi[ms] && nguoi[ms].chuc === CHUC[r] && nguoi[ms].ca !== 'X' && !o.vang[ms] && !(o.ban || {})[ms];
+  // Lấp các chỗ đang trống bằng người lót còn rảnh, không đụng chỗ đã có người. Người tăng cường (tc) không tự lấy, để điều độ quyết.
+  function lap(o, ngay) {
+    const mau = o.mau, nguoi = {}, lot = ngay.lot, bd = khung(mau, ngay); o.nhanSu.forEach(p => { nguoi[p.ms] = p; });
+    const caCua = ms => (nguoi[ms] || {}).ca || '';
     VAI.forEach(r => {
-      const dung = new Set(), trong = [], dat = (v, ms) => v.cho.forEach(([i, k]) => { lot[i][r][k] = ms; });
-      viec(mau, lot, r, o.ngay, caCua).forEach(v => { if (diDuoc(v.chu, r) && !dung.has(v.chu)) { dat(v, v.chu); dung.add(v.chu); } else trong.push(v); });
-      const lo = o.nhanSu.filter(p => diDuoc(p.ms, r) && !dung.has(p.ms) && !(o.omKhac || {})[p.ms]);   // người ôm xe tuyến khác: không tự lấy làm người lót ở đây
+      const nay = caTrongNgay(ngay, r), trong = viec(mau, ngay, r, o.ngay, caCua).filter(v => v.cho.every(([i, k]) => !lot[i][r][k])); if (!trong.length) return;
+      const lo = o.nhanSu.filter(p => !p.tc && diDuoc(o, nguoi, p.ms, r) && !nay[p.ms] && !(o.omKhac || {})[p.ms]);   // người ôm xe tuyến khác: không tự lấy
       const qua = caTrongNgay(o.homQua, r), coCa = bd.reduce((a, l) => a + l.g.length, 0) / bd.length / 2, choQua = {};
-      if (o.homQua) viec(mau, o.homQua.lot, r, congNgay(o.ngay, -1), caCua).forEach(v => { choQua[v.khoa] = o.homQua.lot[v.cho[0][0]][r][v.cho[0][1]]; });
+      if (o.homQua) viec(mau, o.homQua, r, congNgay(o.ngay, -1), caCua).forEach(v => { choQua[v.khoa] = o.homQua.lot[v.cho[0][0]][r][v.cho[0][1]]; });
       const kq = ghep(trong.map(v => lo.map(p => {
         const f = caCua(p.ms); if (f && f !== v.kip) return 1e7;                             // cố định ca khác: không xếp
         const q = qua[p.ms] || [];
@@ -142,18 +224,18 @@ const SL = (function () {
         }
         return g;
       })), lo.length);
-      kq.forEach((j, x) => { if (j >= 0) dat(trong[x], lo[j].ms); });
+      kq.forEach((j, x) => { if (j >= 0) trong[x].cho.forEach(([i, k]) => { lot[i][r][k] = lo[j].ms; }); });
     });
-    return { lot };
+    return ngay;
   }
 
   // Soát 1 ngày (tự sắp hay sửa tay đều dùng). Trả về lỗi từng ô + danh sách người dư.
   function soat(o, ngay) {
     const nguoi = {}, oLoi = {}, dem = { thieu: { lx: 0, tv: 0 }, hai: [], gap: [], vang: [], ban: [], trungXe: [] }; o.nhanSu.forEach(p => { nguoi[p.ms] = p; });
     const ghi = (i, r, k, m) => { (oLoi[i + r + k] = oLoi[i + r + k] || []).push(m); }, du = {};
-    const bd = o.mau.bd[ngay.lot.length], caCua = ms => (nguoi[ms] || {}).ca || ''; dem.can = {};
+    const bd = khung(o.mau, ngay), caCua = ms => (nguoi[ms] || {}).ca || ''; dem.can = {};
     VAI.forEach(r => {
-      const nay = caTrongNgay(ngay, r), qua = caTrongNgay(o.homQua, r), vs = viec(o.mau, ngay.lot, r, o.ngay, caCua), lam = {};
+      const nay = caTrongNgay(ngay, r), qua = caTrongNgay(o.homQua, r), vs = viec(o.mau, ngay, r, o.ngay, caCua), lam = {};
       dem.can[r] = vs.length;
       vs.forEach(v => new Set(v.cho.map(([i, k]) => ngay.lot[i][r][k])).forEach(ms => { if (ms) (lam[ms] = lam[ms] || []).push(v); }));
       vs.forEach(v => {
@@ -168,12 +250,12 @@ const SL = (function () {
           if (!o.mau.nhom && k === 0 && (qua[ms] || []).includes(1) && !(chu && doiCaNgay(o.mau, o.ngay))) { ghi(i, r, k, 'gap'); if (!dem.gap.includes(ms)) dem.gap.push(ms); }
         });
       });
-      du[r] = o.nhanSu.filter(p => p.chuc === CHUC[r] && p.ca !== 'X' && !nay[p.ms] && !o.vang[p.ms] && !(o.ban || {})[p.ms] && !(o.omKhac || {})[p.ms]).map(p => p.ms);
+      du[r] = o.nhanSu.filter(p => p.chuc === CHUC[r] && p.ca !== 'X' && !p.tc && !nay[p.ms] && !o.vang[p.ms] && !(o.ban || {})[p.ms] && !(o.omKhac || {})[p.ms]).map(p => p.ms);
     });
-    const xe = {}; ngay.lot.forEach(l => { if (l.xe) xe[l.xe] = (xe[l.xe] || 0) + 1; }); dem.trungXe = Object.keys(xe).filter(x => xe[x] > 1);
+    const xe = {}; ngay.lot.forEach(l => { if (l.xe) xe[l.xe] = (xe[l.xe] || 0) + 1; }); dem.trungXe = Object.keys(xe).filter(x => xe[x] > 1); dem.thieuXe = (ngay.cx || []).filter(c => c[2] < 0).length; dem.gapXe = quayGap(o.mau, bd);
     return { o: oLoi, du, dem };
   }
 
-  return { VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
+  return { VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, bienSo, xoayTay, phutToiThieu, lap, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
 })();
 if (typeof module !== 'undefined') module.exports = SL;

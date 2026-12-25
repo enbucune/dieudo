@@ -130,7 +130,7 @@ function docHet_(s, thang) {
     if (r[0] >= tu && r[0] <= den) bang.push(x); else if (r[0] < tu && (!cu2[r[1]] || cu2[r[1]].ngay < r[0])) cu2[r[1]] = x;
   });
   Object.keys(cu2).forEach(k => bang.push(cu2[k]));
-  bang.forEach(x => { x.lot = JSON.parse(x.lot); });
+  bang.forEach(moBang_);
   return {
     thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, doi: doi,
     nhanSu: doc_(tNs_(s), 8).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: CA_.indexOf(r[7]) > 0 ? r[7] : '-' }))
@@ -203,19 +203,28 @@ function nhap_(goi, thangXem) {
 function tuyen_(t) { t = String(t); if (!/^\d{1,3}[A-Za-z]?$/.test(t)) throw new Error('Tuyến không đúng'); return t; }
 function ngay_(n) { n = String(n); if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(n)) throw new Error('Ngày không đúng'); return n; }
 function json_(o) { const j = JSON.stringify(o); if (j.length > 45000) throw new Error('Dữ liệu quá lớn'); return j; }
+// Cột Dữ liệu: mảng lốt, hoặc { lot, cx } khi có rút / thêm xe giữa ngày
+function moBang_(x) { const d = JSON.parse(x.lot); if (Array.isArray(d)) x.lot = d; else { x.lot = d.lot; x.cx = d.cx; } return x; }
 // Lưu bảng tài 1 ngày. "cu" = lúc lưu mà web đang thấy ('' = chưa có); khác thì người khác vừa lưu, không đè.
-function luuBang_(ngay, tuyen, lot, cu) {
+function luuBang_(ngay, tuyen, lot, cu, cx) {
   ngay = ngay_(ngay); tuyen = tuyen_(tuyen);
   if (!Array.isArray(lot) || !lot.length || lot.length > 40) throw new Error('Bảng tài trống');
   const chu = v => { v = String(v || ''); if (!/^[0-9A-Z]{0,12}$/.test(v)) throw new Error('Dữ liệu không đúng'); return v; };
   const doi = v => [chu((v || [])[0]), chu((v || [])[1])];
-  const j = json_(lot.map(l => ({ to: Number.isInteger(l.to) ? l.to : -1, xe: chu(l.xe), lx: doi(l.lx), tv: doi(l.tv) })));
+  const so = (v, a, b) => { if (!Number.isInteger(v) || v < a || v > b) throw new Error('Dữ liệu không đúng'); return v; };
+  const ds = lot.map(l => {
+    const o = { to: Number.isInteger(l.to) ? l.to : -1, xe: chu(l.xe), lx: doi(l.lx), tv: doi(l.tv) };
+    if (l.them) o.them = 1; if (l.rut != null) o.rut = so(l.rut, 0, 1600); if (l.doi) o.doi = { t: so(l.doi.t, 0, 1600), xe: chu(l.doi.xe) };
+    return o;
+  });
+  if (cx != null && (!Array.isArray(cx) || cx.length > 600)) throw new Error('Dữ liệu không đúng');
+  const j = json_(cx ? { lot: ds, cx: cx.map(c => [so(c[0], 0, 1600), so(c[1], 0, 1), so(c[2], -1, 40)]) } : ds);
   return khoa_(() => {
     const t = tBang_(so_()), d = doc_(t, 5), i = d.findIndex(r => r[0] === ngay && r[1] === tuyen);
     if ((i < 0 ? '' : d[i][4]) !== (cu || '')) throw new Error('Người khác vừa lưu bảng tài ngày này, tải lại trang để xem');
     const r = [ngay, tuyen, 'web', j, luc_()];
     if (i < 0) ghi_(t, d.filter(x => x[0]).concat([r]), 5); else t.getRange(i + 2, 1, 1, 5).setNumberFormat('@').setValues([r]);
-    return { ngay: ngay, tuyen: tuyen, nguon: 'web', lot: JSON.parse(j), luc: r[4] };
+    return moBang_({ ngay: ngay, tuyen: tuyen, nguon: 'web', lot: j, luc: r[4] });
   });
 }
 // Đổi 1 người trong bảng bàn giao phương tiện. Người đó đang ôm chỗ khác thì 2 người đổi chỗ cho nhau.
