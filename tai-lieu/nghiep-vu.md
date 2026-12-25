@@ -1,0 +1,72 @@
+# Nghiệp vụ bảng tài và công
+
+Rút ra ngày 25/12/2026 từ: bảng tài 157 (30/07–26/12), bảng tài 158 (01–26/12, thiếu ngày 15),
+bảng công tuyến 30 và 55 tháng 12. Chỗ nào là suy luận thì ghi rõ.
+
+## 1. Từ dùng
+- **Lốt**: chuỗi chuyến của một xe trong ngày. Giờ của các lốt cố định, chỉ có xe đổi lốt.
+- **Vòng xe**: thứ tự các xe theo giờ ra bến đầu ngày, mỗi đầu bến một vòng.
+- **Tổ ôm xe**: 2 lái xe + 2 tiếp viên đi theo một xe (LX1/TV1 một ca, LX2/TV2 ca kia).
+- **Lót / cơ động**: người không ôm xe, chạy thay khi người ôm xe nghỉ.
+- **Xuống ca**: người nghỉ ngày hôm đó.
+- **Xe định biên**: số xe chạy theo biểu đồ. Ngoài ra có xe dự phòng và xe mượn tuyến khác;
+  xe thay thì nhận nguyên lốt của xe nghỉ.
+
+## 2. Hai kiểu tuyến
+| | 157 | 158 |
+|---|---|---|
+| Đầu bến | 2 (Văn Thánh, Trương Gia Mô) | 1 (Văn Thánh, chạy vòng) |
+| Chuyến/ngày | 158 | 79 |
+| Xe chạy | 13 (có ngày 11 hoặc 12) | 4 |
+| Vòng xe | 7 xe VT + 6 xe TGM | 4 xe |
+| Chuyến/xe | 12–13 | 19–20 |
+
+## 3. Quay xe
+1. **Mỗi ngày xoay 1 nấc**: xe chạy lốt đầu hôm nay thì mai xuống lốt cuối, các xe khác lên 1 lốt.
+   Tuyến 2 đầu bến thì mỗi đầu xoay riêng.
+   Kiểm tháng 12, tuyến 157 đúng 306/313 chỗ (chỗ lệch chủ yếu do thay xe); tuyến 158 đúng hết,
+   trừ ngày 10/12 không xoay và ngày 11/12 nhảy 2 nấc để bù.
+2. **Thứ Hai đổi ca**: tổ ca sáng sang ca chiều và ngược lại. Ai ghi (s)/(c) sau tên thì giữ nguyên ca.
+3. **Tuyến 2 đầu bến: cứ 2 tuần, vào thứ Hai, đảo đầu bến**. Các lần đã đảo: 10/08, 24/08, 07/09, 21/09, 05/10,
+   19/10, 02/11, 16/11, 30/11, 14/12. Lần tới theo nhịp này: 28/12/2026.
+   Cách làm: xoay 1 nấc như thường, rồi hai vòng đổi chỗ cho nhau. Khi 7 + 6 xe thì 1 xe ở lại đầu Văn Thánh
+   (30/11 và 14/12 là hai vị trí khác nhau, nên để điều độ chọn).
+
+## 4. Suất off mỗi ngày
+Mỗi xe cần 2 lái xe và 2 tiếp viên một ngày (ca sáng + ca chiều), nên:
+
+    suất off trong ngày = số người của tuyến − 2 × số xe chạy
+
+Tính riêng lái xe và tiếp viên. Duyệt quá số này thì phải có người chạy 2 ca hoặc bớt xe.
+
+| Tháng 12 | Người | Cần/ngày | Suất off/ngày |
+|---|---|---|---|
+| 157 lái xe (13 xe) | 33 | 26 | 7 |
+| 157 tiếp viên (13 xe) | 29 | 26 | 3 |
+| 158 lái xe | 10 | 8 | 2 |
+| 158 tiếp viên | 9 | 8 | 1 |
+
+"Người" là ai có chạy ít nhất 1 ngày trong tháng, gồm cả người nghỉ dài và người đang chạy ở tuyến khác,
+nên suất thật có thể thấp hơn.
+
+Từ 01 đến 26/12 tuyến 157 có 22 lượt lái xe và 28 lượt tiếp viên chạy 2 ca (đếm theo số chuyến:
+từ 1,5 ca bình thường trở lên là 2 ca). Riêng 26/12 có 7 tiếp viên chạy 2 ca.
+
+## 5. Bảng công
+Mỗi tháng một bảng, mỗi tuyến một sheet, tách lái xe và tiếp viên. Cột: mã NV, tên, chi nhánh, SĐT,
+đầu tài (bến của người đó, hoặc "Lót …"), ngày 1–31.
+
+| Mã | Nghĩa | Công thức đang đếm |
+|---|---|---|
+| `1` | Ngày công | có |
+| `NT` | Nghỉ tuần | có |
+| `P` | Phép | có |
+| `Ô` | Ốm hưởng BHXH | có |
+| `O` | Vô kỷ luật | có |
+| `Ro` | Không lương | có |
+| `ĐT` | chưa rõ | **không** |
+
+Chi nhánh `TC` có lẽ là tăng cường (suy luận). Có người ghi "HCM - 157" trong bảng công tuyến 55: người của
+tuyến 157 sang chạy lót.
+
+Bảng tài đã ghi ai chạy ngày nào, nên công tính thẳng được từ bảng tài, khỏi chấm tay lần hai.

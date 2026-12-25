@@ -1,0 +1,9 @@
+.DS_Store
+# dữ liệu thật (tên, SĐT, mã nhân viên) không đưa lên GitHub
+du-lieu-that/
+*.xlsx
+*.xls
+*.csv
+# đăng nhập
+.clasprc.json
+.env
