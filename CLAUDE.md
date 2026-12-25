@@ -73,6 +73,8 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   chạy tay trong trình soạn Apps Script. Đăng nhập Citybus nằm trong Thuộc tính tập lệnh, không ghi vào repo. Lịch chạy theo code mới nhất đã `clasp push`, không theo bản web đã deploy.
   Đổi cách đếm thì sửa cả `lay-cong.js` lẫn `lay-cong.py`. Quyền gọi mạng và đặt lịch anh đã cho phép ngày 25/12/2026. Sau này thêm quyền vào `appsscript.json` thì phải chạy 1 hàm trong trình soạn để cho phép TRƯỚC khi deploy, không thì web ngừng chạy.
   Ngày chưa lấy về thì tạm đếm theo bảng tài đã lưu. Web dùng số này để chọn người lót.
+- Bảng **Người nghỉ trong ngày, tất cả các tuyến** (`bangNghi`, bên phải bảng tài; anh yêu cầu 26/12/2026): để điều độ gọi khi thiếu người. **Điều độ tự liên hệ rồi tự xếp**, web không tự lấy người đang off.
+  Kéo tên từ bảng này hoặc chọn trong hộp chọn người; người đang off thì hỏi lại (`hoiOff`), đồng ý mới bỏ ngày off và xếp vào.
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
   (có cột CA, tên sheet `29-11-17`) và file biểu đồ `30+157`; muốn nạp lại thì phải viết thêm.
