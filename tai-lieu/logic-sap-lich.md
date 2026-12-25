@@ -1,5 +1,19 @@
 # Logic tự sắp lịch
 
+## Một ngày của điều độ trên web
+Mở web là vào màn **Hôm nay**. Mỗi hàng là một việc, mỗi cột là một tuyến. Đỏ là làm ngay, cam là cần xem, không màu là ổn. Bấm vào ô thì tới đúng chỗ để xử lý.
+
+| Lúc | Việc | Web làm sẵn | Điều độ làm |
+|---|---|---|---|
+| Đầu ngày, trong ngày | 1. Xe | Báo xe sắp trễ, chưa rời bến, mất GPS | Gọi lái xe, hoặc Rút xe rồi đưa xe khác vào |
+| Trong ngày | 2. Người | Báo thiếu người, đã off mà còn lịch | Bấm Báo bận, gọi người trong ô người nghỉ |
+| Sáng | 3. Tên tài xế hôm qua | So Citybus với GPS3 | Sửa tên trên Citybus |
+| Chiều | 4. Lịch ngày mai | Tự sắp đủ xe, đủ người | Xem lại, đưa lên Citybus |
+| Chiều | 5. Off 7 ngày tới | Báo ngày quá suất | Dời ngày nghỉ hoặc gọi người |
+| Mỗi tuần | 6. Giấy tờ, xưởng | Báo xe sắp hết đăng kiểm, đang ở xưởng | Xếp xe đi đăng kiểm |
+
+**Xe sắp trễ** tính thế nào: lấy chỗ xe đang đứng trên GPS3, tính giờ chạy tới đầu bến của chuyến kế theo lịch chạy. Không kịp thì báo.
+
 Web tự sắp lịch cho lái xe và tiếp viên của 4 tuyến 30, 55, 157, 158. Điều độ xem lại, xử lý người nghỉ gấp, rồi đưa lịch lên Citybus.
 Web chỉ **đọc** Citybus, không tự ghi lên đó.
 

@@ -59,6 +59,7 @@ function layCong_() {
   layNgay_(the, nay, ds, ten, hong);   // hôm nay: 3 giờ sáng chưa xe nào chạy nên lấy được bảng phân công còn nguyên
   if (ds.length) luuCong_(ds, ten);
   if (!hong.length && !soGpsTuDong_(thoNgay)) soatLai_(thoNgay);
+  hoSoDem_(the);
   if (hong.length) throw new Error('Chưa lấy được công: ' + hong.slice(0, 8).join(', ') + (hong.length > 8 ? '…' : '') + '. Đêm sau tự lấy bù.');
   return !ds.length ? 'Citybus chưa có chuyến nào.' : 'Đã lấy công từ ' + ds[0].ngay + ' đến ' + ds[ds.length - 1].ngay + '.';
 }

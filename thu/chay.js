@@ -28,7 +28,7 @@ function taoMayChu() {
   const so = { trang: {}, getId: () => 'gia', getUrl: () => 'about:blank', getSheetByName: t => so.trang[t] || null, insertSheet: t => (so.trang[t] = new Trang(t)) }, tt = {}, nho = {};
   const c = vm.createContext({
     console, SpreadsheetApp: { create: () => so, openById: () => so, flush() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => tt[k] || null, setProperty: (k, v) => { tt[k] = v; }, deleteProperty: k => { delete tt[k]; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => tt[k] || null, setProperty: (k, v) => { tt[k] = v; }, setProperties: o => { Object.assign(tt, o); }, deleteProperty: k => { delete tt[k]; } }) },
     MK_DAU: { muoi: 'm', bam: crypto.createHash('sha256').update('m|' + MK).digest('base64') },
     CacheService: { getScriptCache: () => ({ get: k => nho[k] || null, put: (k, v) => { nho[k] = v; } }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: x => ({ setMimeType: () => x }) },
@@ -39,7 +39,7 @@ function taoMayChu() {
     },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }
   });
-  for (const f of ['may-chu.js', 'lay-cong.js', 'doi-chieu.js']) vm.runInContext(fs.readFileSync(path.join(G, f), 'utf8'), c);
+  for (const f of ['may-chu.js', 'lay-cong.js', 'doi-chieu.js', 'xe.js']) vm.runInContext(fs.readFileSync(path.join(G, f), 'utf8'), c);
   return { goi: (ham, a) => JSON.parse(JSON.stringify(c[ham + '_'](...a))), post: b => c.doPost({ postData: { contents: b } }), so, nho, c };
 }
 

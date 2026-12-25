@@ -103,6 +103,19 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 .chugiai { display:flex; flex-wrap:wrap; gap:4px 16px; padding:10px 12px 0; font-size:12px; color:var(--mo); position:sticky; left:0; width:max-content; max-width:100%; } .chugiai i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; border:1px solid var(--vien); }
 .luoi.kh td.o { font-weight:600; color:var(--mo); font-weight:400; } .luoi.kh td.kS { background:var(--xanhvua); color:var(--chu); font-weight:600; } .luoi.kh td.kC, .luoi.kh td.kSC { background:var(--xanh); color:var(--trenxanh); font-weight:600; } .luoi.kh td.kG { background:var(--dam); color:#fff; font-weight:600; } .luoi.kh td.kN { background:var(--xam); color:var(--chu); font-weight:600; } .luoi.kh td.lat { background:var(--cam); color:var(--camc); font-weight:700; } .luoi.kh td.sai { background:var(--donhat); color:var(--do); font-weight:700; }
 .luoi.kh th.so, .luoi.kh td.so { width:58px; min-width:58px; text-align:center; font-variant-numeric:tabular-nums; font-size:13px; } .luoi.kh td.nhieu { background:var(--cam); color:var(--camc); } .luoi.kh td.it { background:var(--xanhvua); } .luoi.kh th[data-moday] { cursor:pointer; } .luoi.kh th[data-moday]:hover { color:var(--xanh); } .luoi.kh .luu { color:var(--xanh); } .luoi.kh th.bu { background:var(--cam); color:var(--camc); }
+.manxe { display:flex; height:100%; } .manxe #xeBang { flex:1 1 62%; overflow:auto; min-width:0; } #bando { flex:1 1 38%; min-width:300px; border-left:1px solid var(--vien); z-index:0; }
+.dsxe tr[data-xem] { cursor:pointer; } .dsxe tr[data-xem]:hover td { background:var(--xanhnhat); } .dsxe td { height:44px; font-size:13px; } .dsxe tr.mmo td { color:var(--mo); } .dsxe tr.mdo td:nth-child(2) { color:var(--do); font-weight:600; } .dsxe tr.mcam td:nth-child(2) { color:var(--camc); font-weight:600; } .dsxe td.sapHan { background:var(--cam); color:var(--camc); } .dsxe .the2 { background:var(--cam); color:var(--camc); border-radius:6px; padding:1px 7px; }
+.cham2 { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; background:var(--xanh); } .cham2.cdo { background:var(--do); } .cham2.ccam { background:var(--camc); } .cham2.cmo { background:var(--mo); }
+.nhanXe { padding:0 4px; font:600 11px -apple-system, "Segoe UI", Roboto, sans-serif; box-shadow:none; } .nhanBen { font:600 12px -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viec th, .viec td { height:auto; padding:8px; vertical-align:top; } .viec tbody th { width:210px; font-weight:400; } .viec tbody th b { display:block; } .viec small { color:var(--mo); } .viec thead th { font-size:14px; } .viec td { width:21%; }
+.viec button { width:100%; height:100%; min-height:44px; text-align:left; white-space:normal; font-size:13px; border-color:var(--vien); } .viec button:hover { border-color:var(--xanh); } .viec .ok { color:var(--mo); } .viec .odo { background:var(--donhat); color:var(--do); border-color:var(--do); } .viec .ocam { background:var(--cam); color:var(--camc); border-color:var(--camc); }
+@media (max-width:900px) { .manxe { flex-direction:column; } #bando { order:-1; flex:0 0 42vh; border-left:0; border-bottom:1px solid var(--vien); } .manxe #xeBang { flex:1 1 auto; } }
+@media (max-width:700px) {
+  #man { overflow-x:auto; max-width:calc(100vw - 16px); scrollbar-width:none; } #man button { padding:6px 10px; flex:none; }
+  .viec thead { display:none; } .viec, .viec tbody { display:block; } .viec tr { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:10px 8px; border-bottom:1px solid var(--vien); } .viec tbody th { grid-column:1 / -1; width:auto; padding:0; border:0; } .viec td { width:auto; padding:0; border:0; }
+  .viec td::before { content:attr(data-t); display:block; font-size:11px; color:var(--mo); margin-bottom:2px; } .viec button { height:auto; min-height:36px; padding:6px 8px; } .viec td:has(.odo), .viec td:has(.ocam) { grid-column:1 / -1; }
+  .dsxe th:nth-child(4), .dsxe td:nth-child(4), .dsxe th:nth-child(6), .dsxe td:nth-child(6) { display:none; }
+}
 .chan { padding:4px 12px 14px; font-size:13px; } .chan p { margin:8px 0 0; }
 .cuon { max-height:min(56vh, 460px); overflow:auto; } .cuon h3 { margin:12px 0 4px; font-size:12px; color:var(--mo); font-weight:600; } .cuon h3:first-child { margin-top:0; }
 .chonNg { display:flex; width:100%; justify-content:space-between; gap:12px; align-items:baseline; border:0; padding:7px 8px; text-align:left; white-space:normal; } .chonNg:hover { background:var(--xanhnhat); } .chonNg small { color:var(--mo); text-align:right; }
@@ -131,7 +144,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 </form>
 <header id="dau" hidden>
   <div class="hang">
-    <span class="nhom" id="man"><button data-v="off">Đăng ký off</button><button data-v="kh">Sắp lịch</button><button data-v="bt">Bảng tài</button><button data-v="ns">Nhân sự</button></span>
+    <span class="nhom" id="man"><button data-v="hn">Hôm nay</button><button data-v="off">Đăng ký off</button><button data-v="kh">Sắp lịch</button><button data-v="bt">Bảng tài</button><button data-v="xe">Xe</button><button data-v="ns">Nhân sự</button></span>
     <span class="hang" id="tuyen"></span>
     <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><button id="nap">Nạp Excel</button><button id="mk">Mật khẩu</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
   </div>
@@ -179,7 +192,7 @@ const NGHI = ['NT', 'P', 'Ô', 'O', 'Ro'];        // mã tính vào số ngày o
 const VANG = [...NGHI, 'ĐT'];                    // không chạy được hôm đó: người đi đào tạo cũng chiếm 1 suất trong ngày
 const nay = new Date(), hai = n => String(n).padStart(2, '0');
 const NGAY_MAI = SL.congNgay(nay.getFullYear() + '-' + hai(nay.getMonth() + 1) + '-' + hai(nay.getDate()), 1), { gon, sdt } = DX;
-const S = { man: 'off', ngay: NGAY_MAI, kieu: 'gio', mau: {}, bang: [], ghiChu: {}, cong: {}, gio: {}, pc: {}, dc: {}, gps: {}, nguoiLa: {}, congLuc: '', congSap: 'nhieu', offTruoc: {}, tuyen: '', chuc: 'LX', thang: nay.getFullYear() + '-' + hai(nay.getMonth() + 1), sap: '', tim: '', nhanSu: [], off: {}, xe: {} };
+const S = { man: 'hn', ngay: NGAY_MAI, kieu: 'gio', mau: {}, bang: [], ghiChu: {}, cong: {}, gio: {}, pc: {}, dc: {}, gps: {}, hoSo: {}, tms: {}, nguoiLa: {}, congLuc: '', congSap: 'nhieu', offTruoc: {}, tuyen: '', chuc: 'LX', thang: nay.getFullYear() + '-' + hai(nay.getMonth() + 1), sap: '', tim: '', nhanSu: [], off: {}, xe: {} };
 const soNgay = t => new Date(+t.slice(0, 4), +t.slice(5), 0).getDate();
 const thu = (t, d) => new Date(+t.slice(0, 4), +t.slice(5) - 1, d).getDay();
 const offCua = ms => S.off[ms] || {};
@@ -206,10 +219,10 @@ function nghiDai() {
 }
 // Số xe phải chạy mỗi ngày của tháng th: S.xe có khoá "tuyến|yyyy-mm" (đặt từ tháng nào thì các tháng sau theo) và khoá "tuyến" (số ban đầu)
 function soXe(t, th) { const k = Object.keys(S.xe).filter(k => k.startsWith(t + '|') && k.slice(-7) <= th).sort().pop(); return k ? S.xe[k] : S.xe[t]; }
-function suatOff() { // số người cần mỗi ngày: lấy theo khung bảng tài của tuyến (tuyến 55 là 2 xe 3 lái), chưa có khung thì 2 người/xe
-  const x = soXe(S.tuyen, S.thang), m = S.mau[S.tuyen], r = S.chuc === 'LX' ? 'lx' : 'tv'; if (x == null && !m) return null;
+function suatOff(t = S.tuyen, c = S.chuc, th = S.thang) { // số người cần mỗi ngày: lấy theo khung bảng tài của tuyến (tuyến 55 là 2 xe 3 lái), chưa có khung thì 2 người/xe
+  const x = soXe(t, th), m = S.mau[t], r = c === 'LX' ? 'lx' : 'tv'; if (x == null && !m) return null;
   const can = m ? Math.ceil(SL.can(m, r) * (x == null ? 1 : x / m.goc.lot.length) - 1e-9) : 2 * x;
-  return Math.max(0, nguoi().filter(coSap).length - can);
+  return Math.max(0, S.nhanSu.filter(p => p.tuyen === t && p.chuc === c && coSap(p)).length - can);
 }
 function ve() {
   const ds = [...new Set(S.nhanSu.map(p => p.tuyen))].sort((a, b) => a - b);
@@ -217,13 +230,13 @@ function ve() {
   $('tuyen').innerHTML = ds.map(t => `<button data-v="${esc(t)}" class="${t === S.tuyen ? 'on' : ''}">${esc(t)}</button>`).join('');
   for (const [k, v] of [['man', S.man], ['chuc', S.chuc], ['kieu', S.kieu]]) for (const b of $(k).children) b.classList.toggle('on', b.dataset.v === v);
   $('thanh').hidden = !ds.length;
-  const off = S.man === 'off', bt = S.man === 'bt', kh = S.man === 'kh';
+  const off = S.man === 'off', bt = S.man === 'bt', kh = S.man === 'kh', hn = S.man === 'hn', mx = S.man === 'xe'; if (hn || mx) $('thanh').hidden = true; $('tuyen').hidden = hn;
   $('boNgay').hidden = $('kieu').hidden = $('trangThai').hidden = $('nutBt').hidden = $('nutXe').hidden = !bt; $('chuc').hidden = bt;
   $('boxe').hidden = $('suat').hidden = $('bothang').hidden = $('sap').hidden = !off && !kh; if (kh) { const s = suatOff(); $('suat').textContent = s == null ? '' : 'Suất off: ' + s + ' người/ngày'; } $('tim').hidden = $('them').hidden = $('tangCuong').hidden = off || bt || kh; $('luuNhieu').hidden = !kh; $('tuNghi').hidden = !off && !kh || !S.mau[S.tuyen];
   $('thang').textContent = 'Tháng ' + +S.thang.slice(5) + '/' + S.thang.slice(0, 4);
   if (document.activeElement !== $('soxe')) { const x = soXe(S.tuyen, S.thang); $('soxe').value = x == null ? '' : x; }
   if (!ds.length) { $('khung').innerHTML = '<div class="trong">Chưa có nhân sự.<br>Nạp file bảng công hoặc bảng tài để lấy danh sách.<br><button class="chinh" id="nap2">Nạp Excel</button> <button id="them2">+ Thêm người</button></div>'; $('nap2').onclick = () => $('file').click(); $('them2').onclick = moThem; return; }
-  off ? veLuoi() : kh ? veKeHoach() : bt ? veBang() : veDs();
+  off ? veLuoi() : kh ? veKeHoach() : bt ? veBang() : hn ? veHomNay() : mx ? veXe() : veDs();
 }
 function veLuoi() {
   const n = soNgay(S.thang), ds = nguoi().sort((a, b) => muon(a) - muon(b)), T = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -446,6 +459,9 @@ $('khung').addEventListener('click', e => {
   if (e.target.closest('[data-gps]')) return $('bgps') && $('bgps').scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
   if (e.target.closest('[data-soat]')) return soatNgay(S.ngay);
   if (e.target.closest('[data-noigps]')) return noiGps();
+  if (e.target.closest('[data-noitms]')) return noiTms();
+  const vm = e.target.closest('[data-viec]'); if (vm) { const [m, t, d] = vm.dataset.viec.split('|'); return toiMan(m, t, d); }
+  const vx = e.target.closest('[data-xem]'); if (vx) return xemXe(vx.dataset.xem);
   if (e.target.closest('[data-thay]')) { bao(thayBan(S.tuyen, S.ngay) + ' Bấm Lưu để ghi lại.'); return veBang(); }
   const c = e.target.closest('[data-toi]'); if (c) { const o = $('khung').querySelector('.chamsau'); if (o) o.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); }
 });
@@ -556,7 +572,7 @@ function bangCong(t) {
 }
 const nguoiTuyen = (t, c) => S.nhanSu.filter(p => p.tuyen === t && p.chuc === c);
 const keo = ms => ms ? ` draggable="true" data-keo="${esc(ms)}"` : '';
-const tenNg = ms => (S.nhanSu.find(p => p.ms === ms) || {}).ten || ms;
+const tenNg = ms => (S.nhanSu.find(p => p.ms === ms) || S.nguoiLa[ms] || {}).ten || ms;
 const gioPhut = m => Math.floor(m / 60) + ' giờ' + (m % 60 ? ' ' + m % 60 : '');
 const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const ngayVn = d => THU[new Date(d + 'T12:00:00').getDay()] + ' ' + d.slice(8) + '/' + d.slice(5, 7);
@@ -668,6 +684,7 @@ const lechGps = (d, t) => ((S.dc[d] || {}).ds || []).filter(e => e.loai === 'ngu
 async function soatNgay(d) { // hỏi máy chủ soát 1 ngày
   if (dangSo[d] === 1) return; dangSo[d] = 1; veBangGps();
   try { S.dc[d] = await goi('soNgay', d); delete dangSo[d]; S.gps.loi = ''; } catch (e) { dangSo[d] = String(e.message || e); }
+  if (S.man === 'hn') return veHomNay();
   if (S.man === 'bt' && S.ngay === d) lechGps(d, S.tuyen).length && !$('hop').open && !dangKeo && !$('khung').contains(document.activeElement) ? veBang() : veBangGps();
 }
 // Mở ngày chưa soát thì tự soát; hôm nay thì 30 phút soát lại vì xe còn đang chạy
@@ -682,13 +699,15 @@ function bangGps(t) {
 }
 // Dòng báo ở đầu bảng tài: ngày đang xem Citybus sai tên tài xế mấy chuyến, tuyến nào
 function tinGps(t) { const c = {}; lechGps(S.ngay, t).forEach(e => { c[e.t] = (c[e.t] || 0) + e.h.length; }); const k = Object.keys(c); return k.length ? ['cam', `Citybus sai tên tài xế ${k.reduce((s, x) => s + c[x], 0)} chuyến ngày này (${k.map(x => `tuyến ${x}: ${c[x]}`).join(', ')}), bấm để xem`, 'gps'] : null; }
-function noiGps() {
+function noiTk(ten, ham, ta, xong) { // hộp nhập tài khoản GPS3, TMS: gửi thẳng lên máy chủ, không giữ ở trình duyệt
   const h = $('hop'); h.onclick = null;
-  h.innerHTML = `<h2>Nối GPS3</h2><form autocomplete="off"><label for="gU">Tài khoản</label><input id="gU" autocomplete="off"><label for="gP">Mật khẩu</label><input id="gP" type="password" autocomplete="new-password"><div class="rong mo">Web chỉ đọc lượt tài xế quẹt thẻ để so tên với Citybus. Tài khoản lưu ở máy chủ của web, không hiện lại ở đây.</div><div class="rong sai" id="gSai" role="alert"></div><div class="rong hang" style="justify-content:flex-end"><button type="button" id="gHuy">Huỷ</button><button class="chinh" id="gLuu">Nối</button></div></form>`;
+  h.innerHTML = `<h2>Nối ${ten}</h2><form autocomplete="off"><label for="gU">Tài khoản</label><input id="gU" autocomplete="off"><label for="gP">Mật khẩu</label><input id="gP" type="password" autocomplete="new-password"><div class="rong mo">${ta} Tài khoản lưu ở máy chủ của web, không hiện lại ở đây.</div><div class="rong sai" id="gSai" role="alert"></div><div class="rong hang" style="justify-content:flex-end"><button type="button" id="gHuy">Huỷ</button><button class="chinh" id="gLuu">Nối</button></div></form>`;
   $('gHuy').onclick = () => h.close();
-  h.querySelector('form').onsubmit = async e => { e.preventDefault(); $('gLuu').disabled = true; $('gSai').textContent = 'Đang nối, chờ chút…'; try { const r = await goi('noiGps', $('gU').value.trim(), $('gP').value); h.close(); bao(`Đã nối GPS3. Hôm qua ${r.n} chuyến, Citybus sai tên ${r.lech} chỗ.`); tai(S.thang); } catch (x) { if (h.open) { $('gLuu').disabled = false; $('gSai').textContent = cau(x); } } };
+  h.querySelector('form').onsubmit = async e => { e.preventDefault(); $('gLuu').disabled = true; $('gSai').textContent = 'Đang nối, chờ chút…'; try { const r = await goi(ham, $('gU').value.trim(), $('gP').value); h.close(); bao(xong(r)); tai(S.thang); } catch (x) { if (h.open) { $('gLuu').disabled = false; $('gSai').textContent = cau(x); } } };
   h.showModal();
 }
+const noiGps = () => noiTk('GPS3', 'noiGps', 'Web chỉ đọc lượt tài xế quẹt thẻ và vị trí xe.', r => `Đã nối GPS3. Hôm qua ${r.n} chuyến, Citybus sai tên ${r.lech} chỗ.`);
+const noiTms = () => noiTk('TMS', 'noiTms', 'Web chỉ đọc lịch sử vào xưởng của xe. Lần đầu mất khoảng 1 phút.', r => `Đã nối TMS: ${r.xe} xe, ${r.trong} xe đang trong xưởng.`);
 async function daXemGps(khoa) { // GPS sai hoặc đã sửa: không nhắc lại
   const [d, t, k] = khoa.split('|'), kk = khoaNgay(t, d), g = S.ghiChu[kk] = S.ghiChu[kk] || {}; g[k] = '1'; veBang();
   try { await goi('luuGhiChu', d, t, k, '1', ''); } catch (e) { delete g[k]; veBang(); loi(e); }
@@ -983,8 +1002,105 @@ $('kieu').onclick = e => { if (e.target.dataset.v) { S.kieu = e.target.dataset.v
 async function sangNgay(d) { S.ngay = d; if (d.slice(0, 7) !== S.thang) await tai(d.slice(0, 7)); else ve(); }
 $('ngayTruoc').onclick = () => sangNgay(SL.congNgay(S.ngay, -1)); $('ngaySau').onclick = () => sangNgay(SL.congNgay(S.ngay, 1)); $('ngay').onclick = () => sangNgay(NGAY_MAI);
 
+// ---------- xe: đang ở đâu, chuyến nào, giấy tờ, xưởng ----------
+let VT = null, dangVT = false;                   // vị trí mới nhất từ GPS3: { luc, ben: { tuyến: [[vĩ độ, kinh độ]] }, xe: { biển số: [vĩ độ, kinh độ, km/h, giờ tín hiệu, phút đứng yên, tên thẻ, địa chỉ] }, loi }
+const bayGio = () => { const d = new Date(Date.now() + 7 * 36e5); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const cachKm = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 109.3), soKm = x => x.toFixed(1).replace('.', ',') + ' km', GAN_BEN = 0.35;
+async function layViTri() {
+  if (dangVT || !the) return; dangVT = true;
+  try { VT = await goi('viTri'); } catch (e) { VT = Object.assign(VT || { ben: {}, xe: {} }, { loi: String(e.message || e) }); }
+  dangVT = false; if (S.man === 'xe') veXe(); else if (S.man === 'hn') veHomNay();
+}
+setInterval(() => {
+  if (SL.congNgay(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), 0) !== HOM_NAY && !Object.keys(nhap).length && !$('hop').open) return location.reload();   // qua ngày mới: để màn mở suốt vẫn đúng ngày
+  if (!document.hidden && (S.man === 'xe' || S.man === 'hn')) layViTri();
+}, 45000);
+function chuyenXe(t) { // chuyến hôm nay của từng xe theo lịch chạy: { biển số: [{ p, ve, b, lx, tv }] }
+  const mau = S.mau[t], l = mau && (!nhap[khoaNgay(t, HOM_NAY)] && lichPc(t, HOM_NAY) || lichCua(t, HOM_NAY)), o = {}; if (!l) return o; const bd = SL.khung(mau, l);
+  l.lot.forEach((x, i) => bd[i].g.forEach(([p, b], j) => { const xe = SL.bienSo(x, p); if (xe) (o[xe] = o[xe] || []).push({ p, b, ve: SL.gioVe(mau, p, b) || p + 50, lx: SL.nguoiChuyen(l, bd, i, j, 'lx'), tv: SL.nguoiChuyen(l, bd, i, j, 'tv') }); }));
+  for (const x in o) o[x].sort((a, b) => a.p - b.p); return o;
+}
+// Xe đang làm gì, có sắp trễ không. muc: 'do' phải xử lý ngay, 'cam' để ý, '' bình thường, 'mo' không chạy hôm nay
+function tinhXe(t, xe, ch) {
+  const g = VT && VT.xe[xe], now = bayGio(), ben = (VT && VT.ben[t]) || [], ten = b => (S.mau[t].ben[b] || '').replace(/^BXB /, ''), nay = ch.find(x => x.p <= now && now <= x.ve), ke = ch.find(x => x.p > now), kq = (muc, chu) => ({ muc, chu, nay, ke, g });
+  if (!g) return kq(ch.length ? 'cam' : 'mo', VT ? (ch.length ? 'Không thấy trên GPS3' : 'Không có lịch hôm nay') : 'Đang lấy vị trí…');
+  const xa = b => ben[b] ? cachKm(g, ben[b]) : null, tre = Date.now() - Date.parse(g[3] + ':00+07:00'), cho = ben.findIndex((_, b) => xa(b) < GAN_BEN), oDau = cho >= 0 ? 'ở bến ' + ten(cho) : g[6] ? 'ở ' + g[6] : g[2] ? 'đang chạy' : 'đứng yên';
+  if (!ch.length) return kq('mo', 'Không có lịch hôm nay, ' + oDau);
+  if (tre > 15 * 6e4 && (nay || ke && ke.p - now < 60)) return kq('do', `Mất tín hiệu GPS từ ${g[3].slice(11)}${g[3].slice(0, 10) !== HOM_NAY ? ' ngày ' + g[3].slice(8, 10) + '/' + g[3].slice(5, 7) : ''}`);
+  if (nay) {
+    const di = xa(nay.b), den = S.mau[t].ben.length > 1 ? 1 - nay.b : nay.b, con = xa(den), muon = now - nay.p;
+    if (di != null && di < GAN_BEN && g[2] < 5 && g[4] >= Math.min(muon, 4) && muon >= 4 && nay.ve - now > 12) return kq('do', `Trễ ${muon} phút: chuyến ${SL.gio(nay.p)} chưa rời bến ${ten(nay.b)}`);
+    return kq('', `Chuyến ${SL.gio(nay.p)}` + (S.mau[t].ben.length > 1 ? ` đi ${ten(den)}` : '') + (con != null && (S.mau[t].ben.length > 1 || con > GAN_BEN) ? (con < GAN_BEN ? ', đã tới nơi' : ', còn ' + soKm(con)) : ''));
+  }
+  if (ke) {
+    const c = xa(ke.b), con = ke.p - now, can = c == null ? 0 : c * 1.4 / 18 * 60;                        // đường đi dài hơn đường chim bay khoảng 1,4 lần, chạy trung bình 18 km/h
+    if (c != null && c < GAN_BEN) return kq('', `Đợi ở bến ${ten(ke.b)}, ${SL.gio(ke.p)} xuất bến`);
+    return kq(can > con + 3 ? (con <= 15 ? 'do' : 'cam') : '', (can > con + 3 ? 'Dễ trễ: ' : '') + `${SL.gio(ke.p)} xuất bến ${ten(ke.b)}` + (c == null ? '' : `, còn cách ${soKm(c)}`) + (g[6] && !g[2] ? ' (' + g[6] + ')' : ''));
+  }
+  return kq('mo', 'Hết chuyến hôm nay, ' + oDau);
+}
+const conNgay = d => d ? SL.cach(HOM_NAY, d) : null, ngayNgan = d => d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4) : '';
+const oXuong = x => x && x.vao && !x.ra;         // đang trong xưởng
+function xeTuyen(t) { // xe của tuyến: có lịch hôm nay, rồi tới xe dự phòng
+  const ch = chuyenXe(t), khac = new Set(); for (const k in S.mau) if (k !== t) for (const x in chuyenXe(k)) khac.add(x);
+  const MUC = ['do', 'cam', '', 'mo']; return [...new Set(Object.keys(ch).concat((S.mau[t] || { xe: [] }).xe.filter(x => !khac.has(x))))].map(xe => Object.assign({ xe, t, ch: ch[xe] || [] }, tinhXe(t, xe, ch[xe] || []))).sort((a, b) => MUC.indexOf(a.muc) - MUC.indexOf(b.muc) || (a.nay || a.ke || { p: 1e9 }).p - (b.nay || b.ke || { p: 1e9 }).p || (a.xe < b.xe ? -1 : 1));
+}
+function bangXe(t) {
+  const ds = xeTuyen(t), n = m => ds.filter(x => x.muc === m).length, han = d => { const c = conNgay(d); return `<td class="${c != null && c <= 7 ? 'thieu' : c != null && c <= 30 ? 'sapHan' : ''}" title="${c == null ? '' : 'Còn ' + c + ' ngày'}">${ngayNgan(d)}</td>`; };
+  const tt = VT ? (VT.loi ? `<span class="do">GPS3: ${esc(VT.loi)}</span>` : `<span>${ds.filter(x => x.ch.length).length} xe có lịch hôm nay</span>${n('do') ? `<span class="do">${n('do')} xe cần xử lý</span>` : ''}${n('cam') ? `<span class="cam">${n('cam')} xe cần để ý</span>` : ''}<span>Vị trí lúc ${esc(new Date(VT.luc || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }))}, tự cập nhật</span>`) : '<span>Đang lấy vị trí từ GPS3…</span>';
+  const tms = !S.tms.noi ? '<button data-noitms="1">Nối TMS</button>' : S.tms.loi ? `<span class="do">TMS: ${esc(S.tms.loi)}</span><button data-noitms="1">Nối lại</button>` : '', gps = S.gps.noi ? '' : '<button data-noigps="1">Nối GPS3</button>';
+  return `<div class="tin">${tt}${gps}${tms}</div><table class="ds dsxe"><thead><tr><th>Xe</th><th>Đang làm gì</th><th>Lái xe / tiếp viên</th><th>Km/h</th><th>Đăng kiểm</th><th>Vào xưởng gần nhất</th></tr></thead><tbody>` + ds.map(x => {
+    const h = S.hoSo[x.xe] || {}, c = x.nay || x.ke, xu = h.xuong; return `<tr data-xem="${esc(x.xe)}" class="m${x.muc}"><td><b>${esc(x.xe)}</b></td><td><i class="cham2 c${x.muc}"></i>${esc(x.chu)}</td><td>${c ? esc(tenNg(c.lx) || 'Thiếu lái xe') + '<br><span class="mo">' + esc(tenNg(c.tv) || 'Thiếu tiếp viên') + '</span>' : '<span class="mo">Không có lịch</span>'}</td><td>${x.g ? x.g[2] : ''}</td>${han(h.dk)}<td title="${esc(xu ? xu.nd + (xu.noi ? ' (' + xu.noi + ')' : '') : '')}">${oXuong(xu) ? `<span class="the2">Đang trong xưởng từ ${ngayNgan(xu.vao)}</span>` : xu && xu.vao ? `${ngayNgan(xu.vao)} <span class="mo">${esc(xu.nd.slice(0, 46))}${xu.nd.length > 46 ? '…' : ''}</span>` : ''}</td></tr>`; }).join('') + '</tbody></table>';
+}
+function veXe() {
+  if (!S.mau[S.tuyen]) { $('khung').innerHTML = `<div class="trong">Tuyến ${esc(S.tuyen)} chưa có bảng tài mẫu.</div>`; return; }
+  if (!$('xeBang')) { $('khung').innerHTML = '<div class="manxe"><div id="xeBang"></div><div id="bando"><div class="trong">Đang mở bản đồ…</div></div></div>'; bando = null; }
+  $('xeBang').innerHTML = bangXe(S.tuyen); veBanDo(); if (!VT) layViTri(); if (!Object.keys(S.hoSo).length && !S.dangHoSo) { S.dangHoSo = 1; goi('hoSoXe').then(r => { S.hoSo = r; if (S.man === 'xe') veXe(); }).catch(loi); }
+}
+// bản đồ: thư viện Leaflet, nền OpenStreetMap, chỉ tải khi mở màn Xe
+let bando = null, taiBanDo = null;
+const LEAF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min';
+function moLeaflet() {
+  return taiBanDo = taiBanDo || new Promise((ok, hong) => { const c = document.createElement('link'), j = document.createElement('script'); c.rel = 'stylesheet'; c.href = LEAF + '.css'; c.integrity = 'sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw=='; j.src = LEAF + '.js'; j.integrity = 'sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=='; c.crossOrigin = j.crossOrigin = 'anonymous'; j.onload = ok; j.onerror = () => { taiBanDo = null; hong(new Error('không tải được bản đồ')); }; document.head.append(c, j); });
+}
+async function veBanDo() {
+  if (!VT || !Object.keys(VT.xe).length) return; try { await moLeaflet(); } catch (e) { if ($('bando')) $('bando').innerHTML = '<div class="trong">Không tải được bản đồ.</div>'; return; }
+  const o = $('bando'), t = S.tuyen; if (!o || S.man !== 'xe') return; const ds = xeTuyen(t).filter(x => x.g), mau = getComputedStyle(document.documentElement), MAU = { do: '--do', cam: '--camc', '': '--xanh', mo: '--mo' };
+  if (!bando || bando.o !== o) { o.innerHTML = ''; const m = L.map(o); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m); bando = { o, m, lop: L.layerGroup().addTo(m), t: '' }; }
+  bando.lop.clearLayers(); bando.xe = {};
+  (VT.ben[t] || []).forEach((b, i) => L.circle(b, { radius: 200, color: mau.getPropertyValue('--dam').trim(), weight: 1, fillOpacity: .12 }).bindTooltip(esc(S.mau[t].ben[i] || ''), { permanent: true, direction: 'top', className: 'nhanBen' }).addTo(bando.lop));
+  ds.slice().reverse().forEach(x => { const c = mau.getPropertyValue(MAU[x.muc]).trim(); bando.xe[x.xe] = L.circleMarker([x.g[0], x.g[1]], { radius: 8, color: '#fff', weight: 2, fillColor: c, fillOpacity: 1 }).bindTooltip(esc(x.xe.slice(-5)), { permanent: true, direction: 'right', className: 'nhanXe' }).bindPopup(`<b>${esc(x.xe)}</b><br>${esc(x.chu)}<br>${x.g[2]} km/h${x.g[5] ? '<br>Thẻ GPS: ' + esc(tenGps(x.g[5])) : ''}<br><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.g[0]},${x.g[1]}">Mở Google Maps</a>`).addTo(bando.lop); });
+  if (bando.t !== t) { bando.t = t; const p = (VT.ben[t] || []).concat(ds.filter(x => x.muc !== 'mo').map(x => [x.g[0], x.g[1]])); if (p.length) bando.m.fitBounds(L.latLngBounds(p).pad(.12), { maxZoom: 15 }); }
+}
+function xemXe(xe) { const m = bando && bando.xe && bando.xe[xe]; if (!m) return bao('Xe này chưa có vị trí trên GPS3.'); bando.m.setView(m.getLatLng(), 16); m.openPopup(); }
+
+// ---------- hôm nay: việc của điều độ trong ngày, gộp mọi tuyến ----------
+const HOM_QUA = SL.congNgay(HOM_NAY, -1);
+function viecNgay() { // [{ ten, ta, o: { tuyến: { muc, chu, toi } } }], muc: 'do' | 'cam' | '' ổn
+  const T = Object.keys(S.mau).sort((a, b) => a - b), hang = (ten, ta, f) => ({ ten, ta, o: Object.fromEntries(T.map(t => [t, f(t)])) }), o = (muc, chu, toi) => ({ muc, chu, toi });
+  const soat = (t, d) => { const l = lichCua(t, d); return l ? SL.soat(duKien(t, d), l).dem : null; }, noi = a => a.filter(Boolean).join(', ');
+  return [
+    hang('1. Xe trong ngày', 'Xe sắp trễ, trễ xuất bến, mất GPS', t => { if (!VT) return o('', 'Đang lấy vị trí…', 'xe'); if (VT.loi) return o('cam', 'Chưa có vị trí', 'xe'); const d = xeTuyen(t).filter(x => x.ch.length), a = d.filter(x => x.muc === 'do'), b = d.filter(x => x.muc === 'cam'); return o(a.length ? 'do' : b.length ? 'cam' : '', a.length || b.length ? a.concat(b).slice(0, 3).map(x => x.xe.slice(-5) + ': ' + x.chu).join('\n') + (a.length + b.length > 3 ? `\nvà ${a.length + b.length - 3} xe nữa` : '') : `${d.length} xe ổn`, 'xe'); }),
+    hang('2. Người trong ngày', 'Thiếu người, đã off mà còn lịch', t => { const s = soat(t, HOM_NAY); if (!s) return o('', 'Chưa có lịch', 'bt|' + HOM_NAY); const th = s.thieu.lx + s.thieu.tv; return o(th || s.vang.length ? 'do' : '', noi([th && `Thiếu ${th} chỗ`, s.vang.length && `${s.vang.map(tenNg).join(', ')} đã off mà còn lịch`, s.trongXe && `${s.trongXe} lốt chưa có xe`]) || 'Đủ người', 'bt|' + HOM_NAY); }),
+    hang('3. Tên tài xế hôm qua', 'Citybus so với GPS3 theo lịch chạy', t => { const x = S.dc[HOM_QUA], l = lechGps(HOM_QUA, t).filter(e => e.t === t); return !x ? o('', dangSo[HOM_QUA] === 1 ? 'Đang soát…' : 'Chưa soát', 'bt|' + HOM_QUA) : o(l.length ? 'cam' : '', l.length ? l.map(e => `${e.xe.slice(-5)} ${e.h.map(SL.gio).slice(0, 2).join(', ')}${e.h.length > 2 ? '…' : ''}: ghi ${e.cb}, GPS3 là ${tenGps(e.gps)}`).join('\n') : 'Đúng hết', 'bt|' + HOM_QUA); }),
+    hang('4. Lịch ngày mai', 'Đủ xe, đủ người, 2 ca, lật ca', t => { const s = soat(t, NGAY_MAI), k = khoaNgay(t, NGAY_MAI); if (!s) return o('', 'Chưa có lịch', 'bt|' + NGAY_MAI); const th = s.thieu.lx + s.thieu.tv, can = soXe(t, NGAY_MAI.slice(0, 7)), du = can && s.soXe < can; return o(th || s.vang.length || s.trongXe || du ? 'do' : s.hai.length || s.gap.length ? 'cam' : '', noi([du ? `Mới ${s.soXe}/${can} xe` : `${s.soXe} xe`, th && `thiếu ${th} chỗ`, s.trongXe && `${s.trongXe} lốt chưa có xe`, s.vang.length && `${s.vang.length} người off còn lịch`, s.hai.length && `${s.hai.length} người 2 ca`, s.gap.length && `${s.gap.length} người lật ca`]) + (nhap[k] ? '\nĐang sửa, chưa lưu' : daLuu(t, NGAY_MAI) ? '\nĐã lưu' : lichPc(t, NGAY_MAI) ? '\nĐã phân công trên Citybus' : '\nWeb tự sắp'), 'bt|' + NGAY_MAI); }),
+    hang('5. Off 7 ngày tới', 'Ngày quá suất phải có người chạy 2 ca', t => { const a = []; for (let i = 1; i <= 7; i++) { const d = SL.congNgay(HOM_NAY, i); if (d.slice(0, 7) !== S.thang) break; const off = offNgay(d); for (const c of ['LX', 'TV']) { const n = S.nhanSu.filter(p => p.tuyen === t && p.chuc === c && coSap(p) && VANG.includes(off[p.ms])).length, s = suatOff(t, c); if (s != null && n > s) a.push(`${d.slice(8)}/${d.slice(5, 7)}: ${c === 'LX' ? 'lái xe' : 'tiếp viên'} ${n}/${s}`); } } return o(a.length ? 'cam' : '', a.length ? a.slice(0, 4).join('\n') + (a.length > 4 ? `\nvà ${a.length - 4} chỗ nữa` : '') : 'Trong suất', 'off'); }),
+    hang('6. Giấy tờ, xưởng', 'Đăng kiểm trong 30 ngày, xe đang ở xưởng', t => { const x = xeTuyen(t), h = x.map(y => [y.xe, S.hoSo[y.xe] || {}]), a = h.filter(y => conNgay(y[1].dk) != null && conNgay(y[1].dk) <= 30), b = h.filter(y => oXuong(y[1].xuong)); return o(a.some(y => conNgay(y[1].dk) <= 7) ? 'do' : a.length || b.length ? 'cam' : '', noi([]) || a.map(y => `${y[0].slice(-5)} hết đăng kiểm ${ngayNgan(y[1].dk)}`).concat(b.map(y => `${y[0].slice(-5)} đang trong xưởng`)).join('\n') || 'Ổn', 'xe'); })
+  ];
+}
+function veHomNay() {
+  const T = Object.keys(S.mau).sort((a, b) => a - b); if (!T.length) { $('khung').innerHTML = '<div class="trong">Chưa có bảng tài mẫu.</div>'; return; }
+  if (S.thang !== HOM_NAY.slice(0, 7)) { tai(HOM_NAY.slice(0, 7)); return; }
+  const v = viecNgay(), n = m => v.reduce((s, x) => s + T.filter(t => x.o[t].muc === m).length, 0), a = n('do'), b = n('cam');
+  $('khung').innerHTML = `<div class="tin"><span>${esc(ngayVn(HOM_NAY))}</span>${a ? `<span class="do">${a} việc cần xử lý ngay</span>` : ''}${b ? `<span class="cam">${b} việc cần xem</span>` : ''}${a || b ? '' : '<span>Mọi việc đang ổn</span>'}</div>
+    <table class="viec"><thead><tr><th></th>${T.map(t => `<th>Tuyến ${esc(t)}</th>`).join('')}</tr></thead><tbody>${v.map(x => `<tr><th><b>${esc(x.ten)}</b><small>${esc(x.ta)}</small></th>${T.map(t => { const c = x.o[t], [m, d] = c.toi.split('|'); return `<td data-t="Tuyến ${esc(t)}"><button class="o${c.muc || 'k'}" data-viec="${esc([m, t, d || ''].join('|'))}">${esc(c.chu).replace(/\n/g, '<br>')}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  if (!VT) layViTri(); tuSoat(HOM_QUA);
+}
+// Chuyển màn. Từ màn Hôm nay bấm vào ô nào thì tới đúng tuyến, đúng ngày của việc đó.
+function toiMan(m, t, d) { S.man = m; if (t) S.tuyen = t; if (d) return sangNgay(d); if (m === 'xe' || m === 'hn') layViTri(); ve(); $('khung').scrollTo(0, 0); }
+
 // ---------- thanh trên ----------
-$('man').onclick = e => { if (e.target.dataset.v) { S.man = e.target.dataset.v; ve(); } };
+$('man').onclick = e => { if (e.target.dataset.v) toiMan(e.target.dataset.v); };
 $('tuyen').onclick = e => { if (e.target.dataset.v) { S.tuyen = e.target.dataset.v; $('soxe').blur(); ve(); $('khung').scrollTo(0, 0); } };
 $('chuc').onclick = e => { if (e.target.dataset.v) { S.chuc = e.target.dataset.v; ve(); } };
 $('sap').onchange = e => { S.sap = e.target.value; ve(); };
@@ -999,7 +1115,7 @@ const doiThang = n => { const d = new Date(+S.thang.slice(0, 4), +S.thang.slice(
 $('truoc').onclick = () => doiThang(-1); $('sau').onclick = () => doiThang(1);
 $('thang').onclick = () => tai(nay.getFullYear() + '-' + hai(nay.getMonth() + 1));
 let luot = 0; const xepLai = n => `${n} ô đổi mã cho đúng thứ tự NT, P, Ro.`;
-function nhan(r) { for (const k of ['thang', 'nhanSu', 'off', 'offTruoc', 'xe', 'mau', 'bang', 'ghiChu', 'cong', 'gio', 'pc', 'dc', 'gps', 'congLuc', 'nguoiLa']) S[k] = r[k] || {}; for (const k in gcMay) delete gcMay[k]; for (const k in S.mau) S.mau[k].so = k; if (S.ngay.slice(0, 7) !== S.thang) S.ngay = NGAY_MAI.slice(0, 7) === S.thang ? NGAY_MAI : S.thang + '-01'; quenLich(); ve(); }
+function nhan(r) { for (const k of ['thang', 'nhanSu', 'off', 'offTruoc', 'xe', 'mau', 'bang', 'ghiChu', 'cong', 'gio', 'pc', 'dc', 'gps', 'hoSo', 'tms', 'congLuc', 'nguoiLa']) S[k] = r[k] || {}; for (const k in gcMay) delete gcMay[k]; for (const k in S.mau) S.mau[k].so = k; if (S.ngay.slice(0, 7) !== S.thang) S.ngay = NGAY_MAI.slice(0, 7) === S.thang ? NGAY_MAI : S.thang + '-01'; quenLich(); ve(); }
 let lucHoi = 0;
 async function congMoi() { // hỏi Citybus hôm qua, hôm nay ai chạy thật để lịch ngày mai nối theo thực tế; máy chủ tự giới hạn 30 phút/lần
   if (Date.now() - lucHoi < 18e5) return; lucHoi = Date.now(); const cu = the;
@@ -1014,7 +1130,7 @@ async function tai(thang) {
 }
 // ---------- đăng nhập ----------
 $('tyLe').textContent = Math.round(zoom * 100) + '%';
-function moCua() { the = ''; localStorage.removeItem('dd_the'); S.nhanSu = []; S.off = {}; S.offTruoc = {}; S.bang = []; S.mau = {}; S.ghiChu = {}; S.cong = {}; S.gio = {}; S.pc = {}; S.dc = {}; S.gps = {}; S.nguoiLa = {}; for (const k in nhap) delete nhap[k]; quenLich(); $('khung').innerHTML = ''; if ($('hop').open) $('hop').close(); $('dau').hidden = $('khung').hidden = true; $('cua').hidden = false; $('cMk').focus(); }
+function moCua() { the = ''; localStorage.removeItem('dd_the'); S.nhanSu = []; S.off = {}; S.offTruoc = {}; S.bang = []; S.mau = {}; S.ghiChu = {}; S.cong = {}; S.gio = {}; S.pc = {}; S.dc = {}; S.gps = {}; S.hoSo = {}; S.tms = {}; S.nguoiLa = {}; VT = null; for (const k in nhap) delete nhap[k]; quenLich(); $('khung').innerHTML = ''; if ($('hop').open) $('hop').close(); $('dau').hidden = $('khung').hidden = true; $('cua').hidden = false; $('cMk').focus(); }
 function vao(t) { if (t) { the = t; localStorage.setItem('dd_the', t); } $('cua').hidden = true; $('dau').hidden = $('khung').hidden = false; $('khung').innerHTML = '<div class="trong">Đang tải…</div>'; return tai(S.thang); }
 const cau = e => String(e.message || e).replace(/^./, c => c.toUpperCase()) + '.';
 $('cua').onsubmit = async e => {
