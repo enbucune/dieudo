@@ -278,7 +278,7 @@ function veKeHoach() {
   const so = tinh.map(p => cua(p).n), lat = tinh.reduce((s, p) => s + cua(p).lat, 0), thieu = Object.values(kq.thieu).reduce((a, b) => a + b, 0), du = suatOff() || 0, hai2 = tinh.reduce((s, p) => s + cua(p).hai, 0), xe = soXe(t, S.thang), tin = [];
   tin.push(['', `${toi ? 'Dự kiến hết' : 'Cả'} tháng ${+S.thang.slice(5)}: trung bình ${Math.round(tb)} chuyến, ít nhất ${Math.min(...so)}, nhiều nhất ${Math.max(...so)}`]);
   if (toi && xe) tin.push(kq.xeThieu.length ? ['do', `Chưa đủ ${xe} xe ngày ${kq.xeThieu.slice(0, 6).join(', ')}${kq.xeThieu.length > 6 ? '…' : ''}. Mở bảng tài ngày đó để gõ biển số xe`] : ['', `Ngày nào cũng đủ ${xe} xe`]);
-  if (hai2) tin.push(['cam', `${hai2} lượt chạy 2 ca vì ngày đó off quá suất, mượn tăng cường hoặc dời off thì bớt`]);
+  if (hai2) tin.push(['cam', `${hai2} lượt chạy 2 ca, mượn tăng cường hoặc dời off thì bớt`]);
   if (toi) tin.push([lat ? 'cam' : '', lat ? `${lat} lượt lật ca` : 'Không ai bị lật ca']);
   if (thieu) tin.push(['do', `Thiếu ${thieu} chỗ, cần tăng cường hoặc bớt off`]);
   if (toi) tin.push([du * n / tinh.length < 4 ? 'cam' : '', du > 0 ? `Mỗi ngày dư ${du} người, mỗi người nghỉ được khoảng ${(du * n / tinh.length).toFixed(1).replace('.', ',')} ngày/tháng` : 'Không dư người nào để nghỉ']);
