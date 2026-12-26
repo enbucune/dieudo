@@ -77,15 +77,27 @@ function chayThat_(items, ngay) {
   items.forEach(t => { const m = String((t.schedule || {}).start_time || '').match(/^(\d\d):(\d\d)/); if (!m) return; const p = +m[1] * 60 + +m[2]; kq.push([p, String((t.line || {}).name || ''), String((t.vehicle || {}).plate || '').replace(/[^0-9A-Z]/g, ''), ms(t.driver), ms(t.conductor), CB_CHAY_.indexOf(t.status) >= 0 ? 2 : t.status === 'IDLE' && goc + (p + CB_TRE_) * 6e4 > nay ? 1 : 0]); });
   return kq;
 }
+// So theo XE, không theo từng chuyến: mất 1 chuyến là các xe dồn lên chạy chuyến của nhau (26/12/2026 tuyến 55 mất 6 chuyến thì 114 chuyến đổi xe mà không ai bận), nhưng tổ lái vẫn đi theo xe của mình.
+// Người trên xe không phải người được xếp trên xe đó lúc ấy thì mới là chạy thay, đổi xe. Gần giờ giao ca thì cả người trước lẫn người sau đều đúng.
 // pc: bảng phân công chốt trước giờ chạy. Trả { x: { mã NV: số chuyến được xếp }, d: [[phút, xe, 'lx' | 'tv', mã người được xếp, mã người chạy]], m: [[phút, xe, mã lái xe, mã tiếp viên]] chuyến mất }
 function khacLich_(pc, that) {
-  const theo = {}, kq = { x: {}, d: [], m: [] }, khoa = (p, ten) => p + '|' + ten; that.forEach(a => { const k = khoa(a[0], a[1]), cu = theo[k]; if (!cu || a[5] > cu[5]) theo[k] = a; });
+  const theo = {}, cuaXe = {}, dung = {}, kq = { x: {}, d: [], m: [] }; that.forEach(a => { const k = a[0] + '|' + a[1], cu = theo[k]; if (!cu || a[5] > cu[5]) theo[k] = a; });
   pc.c.forEach(c => {
-    const k = khoa(c[0], pc.l[c[1]]), a = theo[k]; delete theo[k]; [3, 4].forEach(i => { if (c[i]) kq.x[c[i]] = (kq.x[c[i]] || 0) + 1; });
-    if (!a || !a[5] || a[5] === 2 && !a[3] && !a[4]) { kq.m.push([c[0], c[2], c[3], c[4]]); return; }
-    [3, 4].forEach(i => { if (a[i] && a[i] !== c[i]) kq.d.push([c[0], a[2] || c[2], i === 3 ? 'lx' : 'tv', c[i], a[i]]); });
+    const k = c[0] + '|' + pc.l[c[1]], a = theo[k]; dung[k] = c; (cuaXe[c[2]] = cuaXe[c[2]] || []).push(c); [3, 4].forEach(i => { if (c[i]) kq.x[c[i]] = (kq.x[c[i]] || 0) + 1; });
+    if (!a || !a[5] || a[5] === 2 && !a[3] && !a[4]) kq.m.push([c[0], c[2], c[3], c[4]]);
   });
-  Object.keys(theo).forEach(k => { const a = theo[k]; if (a[5]) [3, 4].forEach(i => { if (a[i]) kq.d.push([a[0], a[2], i === 3 ? 'lx' : 'tv', '', a[i]]); }); });   // chuyến thêm ngoài lịch
+  Object.keys(cuaXe).forEach(x => cuaXe[x].sort((a, b) => a[0] - b[0]));
+  Object.keys(theo).forEach(k => {
+    const a = theo[k], l = cuaXe[a[2]]; if (!a[5]) return;
+    [3, 4].forEach(i => {
+      if (!a[i]) return; let xep = '';
+      if (l) { // người được xếp trên xe này quanh giờ đó
+        let j = l.findIndex(c => c[0] >= a[0]); if (j < 0) j = l.length; if ([l[j - 1], l[j]].some(c => c && c[i] === a[i])) return;
+        const gan = [l[j], l[j - 1], l[j + 1], l[j - 2]].filter(Boolean).map(c => c[i]).filter(Boolean), dem = m => gan.filter(x => x === m).length; xep = gan.slice().sort((x, y) => dem(y) - dem(x) || gan.indexOf(x) - gan.indexOf(y))[0] || '';
+      } else { if (kq.x[a[i]]) return; xep = (dung[k] || [])[i] || ''; }   // xe thay từ ngoài vào: người có tên trong lịch thì vẫn là tổ cũ, người lạ thì thay cho người của chuyến đó
+      if (xep !== a[i]) kq.d.push([a[0], a[2], i === 3 ? 'lx' : 'tv', xep, a[i]]);
+    });
+  });
   kq.d.sort((a, b) => a[0] - b[0]); kq.m.sort((a, b) => a[0] - b[0]); return kq;
 }
 function ghiNgay_(ds, ten) { // ghi công, rồi so với lịch gốc của ngày đó

@@ -735,14 +735,17 @@ function chayKhac(t, d) {
   lechGps(d).filter(e => e.t === t && e.chac !== false).forEach(e => { const ms = maTheoTen(khongDau(e.gps)); if (ms) e.h.forEach(p => { const o = p + '|' + e.xe + '|lx', x = doi.get(o) || { p, xe: e.xe, r: 'lx', xep: e.ms }; doi.set(o, Object.assign(x, { chay: ms, gps: 1 })); }); });
   const ng = {}, that = congNgayDu(t, d) || {}, o = (ms, r) => ng[ms] = ng[ms] || { ms, r, xep: k.x[ms] || 0, chay: that[ms] || 0, cho: [], nhan: [], gps: 0 };
   for (const x of doi.values()) { if (x.xep === x.chay) continue; if (x.xep) { const a = o(x.xep, x.r); a.cho.push(x); a.gps |= x.gps; } if (x.chay) { const b = o(x.chay, x.r); b.nhan.push(x); b.gps |= x.gps; } }
+  for (const ms in k.x) if (!ng[ms] && (!that[ms] || Math.abs(that[ms] - k.x[ms]) >= 2)) o(ms, (S.nhanSu.find(p => p.ms === ms) || S.nguoiLa[ms] || {}).chuc === 'TV' ? 'tv' : 'lx');   // không ai thay mà vẫn chênh từ 2 chuyến: do mất chuyến, dồn xe
   const ds = Object.values(ng).map(x => Object.assign(x, { vang: x.xep > 0 && !x.chay }));
   return { ds: ds.sort((a, b) => b.vang - a.vang || (a.chay - a.xep) - (b.chay - b.xep) || a.r.localeCompare(b.r)), mat: k.m, luc: k.luc };
 }
 const gonGio = a => { a = [...new Set(a)].sort((x, y) => x - y).map(SL.gio); return a.length > 3 ? `${a[0]} đến ${a[a.length - 1]}` : a.join(', '); };
 function taKhac(x) { // 1 câu: chuyện gì xảy ra với người này
-  const gom = (a, k) => { const g = new Map(); a.forEach(y => g.set(y[k], (g.get(y[k]) || []).concat(y.p))); return [...g]; }, c = [];
-  gom(x.cho, 'chay').forEach(([ms, h]) => c.push(`${tenNg(ms)} chạy thay ${h.length} chuyến (${gonGio(h)})`));
-  gom(x.nhan, 'xep').forEach(([ms, h]) => c.push(ms ? `Chạy thay ${tenNg(ms)} ${h.length} chuyến (${gonGio(h)})` : `Chạy thêm ${h.length} chuyến ngoài lịch (${gonGio(h)})`));
+  const gom = (a, k) => { const g = new Map(); a.forEach(y => g.set(y[k], (g.get(y[k]) || []).concat(y.p))); return [...g]; }, c = [], n = x.chay - x.xep, doi = new Set(x.cho.map(y => y.chay).filter(q => x.nhan.some(y => y.xep === q)));
+  if (doi.size) c.push(`Đổi xe với ${[...doi].map(tenNg).join(', ')}`);
+  gom(x.cho, 'chay').filter(y => !doi.has(y[0])).forEach(([ms, h]) => c.push(`${tenNg(ms)} chạy thay ${h.length} chuyến (${gonGio(h)})`));
+  gom(x.nhan, 'xep').filter(y => !doi.has(y[0])).forEach(([ms, h]) => c.push(ms ? `Chạy thay ${tenNg(ms)} ${h.length} chuyến (${gonGio(h)})` : `Chạy thêm ${h.length} chuyến ngoài lịch (${gonGio(h)})`));
+  if (!c.length) c.push(x.vang ? 'Không ai chạy thay' : `${n > 0 ? 'Thêm' : 'Bớt'} ${Math.abs(n)} chuyến do mất chuyến, dồn xe`);
   return (x.vang ? 'Vắng cả ngày. ' : '') + c.join('. ') + (x.gps ? '. Theo GPS3' : '');
 }
 function bangKhac(t) {

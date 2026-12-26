@@ -71,11 +71,12 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 ## Có người bận đột xuất
 1. **3 giờ sáng** web chốt bảng phân công trên Citybus làm **lịch gốc** của ngày đó.
 2. **Trong ngày** ai chạy chuyến nào thì lấy theo Lịch chạy trên Citybus. Tài xế thì dò thêm thẻ trên GPS3: GPS3 thấy người khác lái thì chuyến tính cho người đó. Tiếp viên không quẹt thẻ nên theo Citybus.
-3. **So từng chuyến** với lịch gốc, hiện ở Bảng tài của ngày đó, bảng **Lịch xếp và người chạy thật**: ai vắng, ai nghỉ giữa chừng, ai chạy thay, ai dư ai thiếu mấy chuyến, chuyến nào mất. Màn Hôm nay cũng báo.
+3. **So với lịch gốc theo từng xe**, hiện ở Bảng tài của ngày đó, bảng **Lịch xếp và người chạy thật**: ai vắng, ai nghỉ giữa chừng, ai chạy thay, ai dư ai thiếu mấy chuyến, chuyến nào mất. Màn Hôm nay cũng báo.
 4. **Sắp ngày mai, ngày mốt** theo số chạy thật: người chạy thay nhiều chuyến thì được nghỉ trước, người vắng tính là đã nghỉ, ai về khuya thì tránh xếp ca sáng.
 5. Người đó mai còn bận thì bấm **Mai nghỉ** ngay trong bảng, web tự sắp người khác.
 
 - GPS3 sai thẻ thì bấm **Citybus đúng**, chuyến trả về cho người Citybus ghi. Thẻ chỉ khớp một phần chuyến thì web ghi "chưa chắc" và không tự chuyển.
+- Mất chuyến thì các xe hay dồn lên chạy chuyến của nhau. Tổ lái vẫn đi theo xe của mình thì web không coi là đổi người.
 - Đi trễ dưới 60 phút vẫn coi là sẽ chạy, chưa tính mất chuyến.
 
 ## Đối chiếu GPS3 với Citybus

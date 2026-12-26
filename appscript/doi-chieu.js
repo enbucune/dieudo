@@ -95,5 +95,5 @@ function noiGps_(u, mk) { // nối xong thì so luôn ngày hôm qua
 function soNgay_(ngay, thang) {
   ngay = ngay_(ngay); if (ngay > Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd')) throw new Error('Ngày này chưa chạy'); if (!tt_().getProperty('GPS_USER')) throw new Error('Chưa nối GPS3');
   const ds = [], ten = {}, hong = [], tho = []; layNgay_(theCitybus_(), ngay, ds, ten, hong, tho); if (hong.length) throw new Error('Chưa lấy đủ chuyến Citybus'); if (ds.length) ghiNgay_(ds, ten);
-  const r = soGpsTuDong_({ [ngay]: tho }); if (!r) throw new Error(tt_().getProperty('GPS_LOI') || 'GPS3 đang lỗi'); return Object.assign(r[ngay] || { n: 0, khop: 0, khong: 0, quenThe: 0, ds: [] }, { luc: luc_() }, thang ? { so: docCong_(so_(), thang) } : {});
+  const r = soGpsTuDong_({ [ngay]: tho }); if (!r) throw new Error(tt_().getProperty('GPS_LOI') || 'GPS3 đang lỗi'); return Object.assign(r[ngay] || { n: 0, khop: 0, khong: 0, quenThe: 0, ds: [] }, { luc: luc_() }, thang ? { so: Object.assign({ thang: thang }, docCong_(so_(), thang)) } : {});
 }
