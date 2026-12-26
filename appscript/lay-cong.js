@@ -59,8 +59,8 @@ function layCong_() {
   for (let d = tu < xa ? xa : tu; d < nay; d = congNgay_(d, 1)) lay(d); lai.forEach(lay);
   layNgay_(the, nay, ds, ten, hong);   // hôm nay: 3 giờ sáng chưa xe nào chạy nên lấy được bảng phân công còn nguyên
   if (ds.length) ghiNgay_(ds, ten);
-  if (!hong.length && !soGpsTuDong_(thoNgay)) soatLai_(thoNgay);
-  hoSoDem_(the); const homQua = congNgay_(nay, -1); if (!hong.length) soatDem_(thoNgay[homQua], homQua);
+  if (!hong.length && !soGpsTuDong_(thoNgay, the)) soatLai_(thoNgay);
+  hoSoDem_(the); const homQua = congNgay_(nay, -1); if (!hong.length) demDem_(thoNgay[homQua], homQua, the);
   if (hong.length) throw new Error('Chưa lấy được công: ' + hong.slice(0, 8).join(', ') + (hong.length > 8 ? '…' : '') + '. Đêm sau tự lấy bù.');
   return !ds.length ? 'Citybus chưa có chuyến nào.' : 'Đã lấy công từ ' + ds[0].ngay + ' đến ' + ds[ds.length - 1].ngay + '.';
 }

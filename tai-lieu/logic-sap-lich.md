@@ -79,22 +79,14 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 - Mất chuyến thì các xe hay dồn lên chạy chuyến của nhau. Tổ lái vẫn đi theo xe của mình thì web không coi là đổi người.
 - Đi trễ dưới 60 phút vẫn coi là sẽ chạy, chưa tính mất chuyến.
 
-## Màn Đối chiếu: Citybus có ghi sai, bị chỉnh nhầm không
-Mỗi chuyến trên Citybus được so với hai nơi khác, web chỉ đọc:
-- **EBMS** cho biết lịch chạy chuẩn, xe nào chạy, giờ đi, giờ về. EBMS không ghi tên người, và hay sót khi kẹt xe hoặc khi dùng xe thay.
-- **GPS3** cho biết thẻ của tài xế nào mở trên xe nào. Khi Citybus và EBMS lệch nhau thì GPS3 quyết định ai đúng.
-
-| Web báo | Nghĩa là |
-|---|---|
-| Sai xe | Tài xế quẹt thẻ trên xe khác với xe Citybus ghi |
-| Sai tài xế | Người quẹt thẻ trên xe không phải người Citybus ghi |
-| Ghi nhầm mất chuyến | Citybus ghi mất chuyến mà EBMS và GPS3 đều thấy xe chạy |
-| Giờ về bị lệch | Giờ về trên Citybus lệch từ 7 phút so với lúc tiếp viên bấm, mà EBMS khớp với giờ bấm |
-| Lệch lịch | Lịch chạy khác EBMS, thừa hoặc thiếu chuyến |
-| Chưa rõ, Không thấy chạy | Không đủ dấu hiệu để kết luận, điều độ xem lại |
-| EBMS sót hoặc nhầm | Citybus đúng, không phải làm gì |
-
-Bấm **Ai chỉnh** để xem mọi lần chỉnh của chuyến đó trên Citybus: ai, lúc nào, đổi từ ai sang ai, tiếp viên nào bấm máy. Đêm nào web cũng tự soát ngày hôm qua.
+## Màn Đối chiếu: hôm đó ai đi bao nhiêu chuyến
+Chọn ngày, chọn tuyến là thấy từng tài xế, tiếp viên: **Citybus ghi mấy chuyến, GPS thấy mấy chuyến**, khớp hay lệch. Ai lệch thì nằm trên cùng, tô đỏ.
+- **Tài xế** dò theo tên người quẹt thẻ trên GPS3. Citybus ghi người này mà GPS là người khác thì web chỉ ra chuyến nào, xe nào, ai mới là người lái, và **ai đã chỉnh** trên Citybus, lúc mấy giờ.
+- **Chỉnh nhầm** là tên vốn đúng như GPS rồi bị đổi sang người khác.
+- **Quên rút thẻ:** người ca trước chưa đăng xuất nên GPS còn tên họ, mà Citybus không ai đổi tên. Web vẫn tính cho người ca sau.
+- **Tiếp viên** không quẹt thẻ, GPS không có tên. Web dò xem chiếc xe họ đi có chạy chuyến đó không.
+- Số chuyến để sắp lịch ngày sau tính theo người GPS thấy lái. GPS sai thì bấm **Citybus đúng**.
+- Đêm nào web cũng tự đếm ngày hôm qua, lệch thì báo ở màn Hôm nay.
 
 ## Đối chiếu GPS3 với Citybus
 - Tài xế quẹt thẻ trên GPS3 mỗi lần lái, nên so được người lái thật với người ghi trên Citybus.
