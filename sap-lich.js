@@ -308,10 +308,12 @@ const SL = (function () {
     if (m.sua) { Object.keys(m.sua).forEach(k => { const e = m.sua[k]; VAI.forEach(r => { if (e[r] && nghi(e[r])) delete e[r]; }); if (e.lx == null && e.tv == null) delete m.sua[k]; }); if (!Object.keys(m.sua).length) delete m.sua; }
     return lap(Object.assign({}, o, { giu: ngay }), m);
   }
+  // Mỗi tên chiều trên Citybus xuất phát từ bến nào: so giờ với khung của tuyến. cot = cột ghi chiều trong từng chuyến
+  const benChieu = (mau, pc, cot) => { const moi = (Object.values(mau.bd)[0] || []).flatMap(l => l.g); return pc.l.map((_, i) => { const g = new Set(pc.c.filter(x => x[cot] === i).map(x => x[0])), n = mau.ben.map((_, b) => moi.filter(y => y[1] === b && g.has(y[0])).length); return n.indexOf(Math.max(...n)); }); };
   // Bảng phân công thật trên Citybus -> lịch 1 ngày. pc = { l: [tên chiều], c: [[phút, chiều, xe, mã lái xe, mã tiếp viên]] }; xeTo = { biển số: tổ }.
   // Xe đi không theo khung của tuyến (khớp dưới 85%) thì trả về null, không đoán bừa.
   function tuPhanCong(mau, pc, xeTo) {
-    const moi = (Object.values(mau.bd)[0] || []).flatMap(l => l.g), ben = pc.l.map((_, i) => { const g = new Set(pc.c.filter(x => x[1] === i).map(x => x[0])), n = mau.ben.map((_, b) => moi.filter(y => y[1] === b && g.has(y[0])).length); return n.indexOf(Math.max(...n)); });
+    const ben = benChieu(mau, pc, 1);
     const theo = {}; pc.c.forEach(x => { theo[ben[x[1]] + '_' + x[0]] = x; });
     const nhieu = a => { const c = {}; let t = ''; a.forEach(x => { if (x) { c[x] = (c[x] || 0) + 1; if (!t || c[x] > c[t]) t = x; } }); return t; };
     const so = new Set(pc.c.map(x => x[2]).filter(Boolean)).size; let tot = null;
@@ -362,6 +364,6 @@ const SL = (function () {
     return { o: oLoi, du, dem };
   }
 
-  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, chamGio, bienSo, dsDoi, xeCuoi, nguoiChuyen, gioNguoi, GIA, NGHI_IT, xoayTay, phutToiThieu, lap, thayNguoi, tuPhanCong, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
+  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, chamGio, bienSo, dsDoi, xeCuoi, nguoiChuyen, gioNguoi, GIA, NGHI_IT, xoayTay, phutToiThieu, lap, thayNguoi, benChieu, tuPhanCong, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
 })();
 if (typeof module !== 'undefined') module.exports = SL;

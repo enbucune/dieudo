@@ -171,7 +171,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 <div id="bao" role="status" hidden></div>
 <dialog id="hop"></dialog>
 
-<script src="sap-lich.js?v=11"></script>
+<script src="sap-lich.js?v=12"></script>
 <script src="doc-excel.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -1015,14 +1015,19 @@ setInterval(() => {
   if (SL.congNgay(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), 0) !== HOM_NAY && !Object.keys(nhap).length && !$('hop').open) return location.reload();   // qua ngày mới: để màn mở suốt vẫn đúng ngày
   if (!document.hidden && (S.man === 'xe' || S.man === 'hn')) layViTri();
 }, 45000);
-function chuyenXe(t) { // chuyến hôm nay của từng xe theo lịch chạy: { biển số: [{ p, ve, b, lx, tv }] }
-  const mau = S.mau[t], l = mau && (!nhap[khoaNgay(t, HOM_NAY)] && lichPc(t, HOM_NAY) || lichCua(t, HOM_NAY)), o = {}; if (!l) return o; const bd = SL.khung(mau, l);
+function chuyenXe(t) { // chuyến hôm nay của từng xe theo lịch chạy: { biển số: [{ p, ve, b, lx, tv, st }] }. Lấy lịch đang ghi trên Citybus, chưa có thì bảng phân công đầu ngày.
+  const mau = S.mau[t], cn = VT && VT.nay && VT.nay.ngay === HOM_NAY && VT.nay.c[t];
+  if (mau && cn) {
+    const ben = SL.benChieu(mau, cn, 2), chay = new Set(cn.c.filter(x => x[6] === 1 || x[6] === 2).map(x => x[2] + '|' + x[0])), o = {};   // đã có xe khác chạy chuyến đó thì bỏ dòng cũ
+    cn.c.forEach(([p, ve, i, xe, lx, tv, st]) => { if ((st === 1 || st === 2 || !chay.has(i + '|' + p)) && (lx || tv)) (o[xe] = o[xe] || []).push({ p, ve, b: ben[i], lx, tv, st }); }); for (const x in o) o[x].sort((a, b) => a.p - b.p); return o;
+  }
+  const l = mau && (!nhap[khoaNgay(t, HOM_NAY)] && lichPc(t, HOM_NAY) || lichCua(t, HOM_NAY)), o = {}; if (!l) return o; const bd = SL.khung(mau, l);
   l.lot.forEach((x, i) => bd[i].g.forEach(([p, b], j) => { const xe = SL.bienSo(x, p); if (xe) (o[xe] = o[xe] || []).push({ p, b, ve: SL.gioVe(mau, p, b) || p + 50, lx: SL.nguoiChuyen(l, bd, i, j, 'lx'), tv: SL.nguoiChuyen(l, bd, i, j, 'tv') }); }));
   for (const x in o) o[x].sort((a, b) => a.p - b.p); return o;
 }
 // Xe đang làm gì, có sắp trễ không. muc: 'do' phải xử lý ngay, 'cam' để ý, '' bình thường, 'mo' không chạy hôm nay
 function tinhXe(t, xe, ch) {
-  const g = VT && VT.xe[xe], now = bayGio(), ben = (VT && VT.ben[t]) || [], ten = b => (S.mau[t].ben[b] || '').replace(/^BXB /, ''), nay = ch.find(x => x.p <= now && now <= x.ve), ke = ch.find(x => x.p > now), kq = (muc, chu) => ({ muc, chu, nay, ke, g });
+  const g = VT && VT.xe[xe], now = bayGio(), ben = (VT && VT.ben[t]) || [], ten = b => (S.mau[t].ben[b] || '').replace(/^BXB /, ''), nay = ch.find(x => x.st === 1 && now <= x.ve + 60) || ch.find(x => x.p <= now && now <= x.ve && x.st !== 2), ke = ch.find(x => x.p > now && !(x.st > 0) && x !== nay), kq = (muc, chu) => ({ muc, chu, nay, ke, g });
   if (!g) return kq(ch.length ? 'cam' : 'mo', VT ? (ch.length ? 'Không thấy trên GPS3' : 'Không có lịch hôm nay') : 'Đang lấy vị trí…');
   const xa = b => ben[b] ? cachKm(g, ben[b]) : null, tre = Date.now() - Date.parse(g[3] + ':00+07:00'), cho = ben.findIndex((_, b) => xa(b) < GAN_BEN), oDau = cho >= 0 ? 'ở bến ' + ten(cho) : g[6] ? 'ở ' + g[6] : g[2] ? 'đang chạy' : 'đứng yên';
   if (!ch.length) return kq('mo', 'Không có lịch hôm nay, ' + oDau);
@@ -1030,6 +1035,7 @@ function tinhXe(t, xe, ch) {
   if (nay) {
     const di = xa(nay.b), den = S.mau[t].ben.length > 1 ? 1 - nay.b : nay.b, con = xa(den), muon = now - nay.p;
     if (di != null && di < GAN_BEN && g[2] < 5 && g[4] >= Math.min(muon, 4) && muon >= 4 && nay.ve - now > 12) return kq('do', `Trễ ${muon} phút: chuyến ${SL.gio(nay.p)} chưa rời bến ${ten(nay.b)}`);
+    const denKe = ke && con != null && ke.b === den ? now + con * 1.4 / 18 * 60 : 0; if (denKe > (ke || {}).p + 3) return kq('cam', `Chuyến ${SL.gio(nay.p)} còn ${soKm(con)} mới tới ${ten(den)}, dễ trễ chuyến ${SL.gio(ke.p)}`);
     return kq('', `Chuyến ${SL.gio(nay.p)}` + (S.mau[t].ben.length > 1 ? ` đi ${ten(den)}` : '') + (con != null && (S.mau[t].ben.length > 1 || con > GAN_BEN) ? (con < GAN_BEN ? ', đã tới nơi' : ', còn ' + soKm(con)) : ''));
   }
   if (ke) {

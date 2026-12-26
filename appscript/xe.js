@@ -22,7 +22,20 @@ function viTri_() {
   // địa chỉ của xe đang đứng ngoài đầu bến từ 10 phút: chỗ nào hỏi rồi thì nhớ 6 giờ
   const ben = Object.keys(BEN_GPS_).reduce((a, t) => a.concat(BEN_GPS_[t]), []), hoi = {}; Object.keys(kq).forEach(b => { const x = kq[b]; if (x[4] >= 10 && !ben.some(y => cachKm_(x, y) < 0.35)) { const k = x[0].toFixed(3) + '/' + x[1].toFixed(3), d = c.get('dc' + k); if (d != null) x[6] = d; else (hoi[k] = hoi[k] || []).push(b); } });
   const ks = Object.keys(hoi).slice(0, 40); if (ks.length) try { UrlFetchApp.fetchAll(ks.map(k => { const x = kq[hoi[k][0]]; return { url: GPS_API_ + '/addresses/' + x[0] + '/' + x[1] + '/true/38040/202', headers: { Authorization: 'Bearer ' + the }, muteHttpExceptions: true }; })).forEach((q, i) => { let d = ''; try { d = chu_(JSON.parse(q.getContentText()).data).slice(0, 90); } catch (e) { /* không có địa chỉ */ } c.put('dc' + ks[i], d, 21600); hoi[ks[i]].forEach(b => { kq[b][6] = d; }); }); } catch (e) { /* thiếu địa chỉ vẫn hiện vị trí */ }
-  const ra = { luc: luc_(), ben: BEN_GPS_, xe: kq }; c.put('viTri', JSON.stringify(ra), 40); return ra;
+  let cn = null; try { cn = chuyenNay_(); } catch (e) { /* không có thì web dùng bảng phân công đầu ngày */ }
+  const ra = { luc: luc_(), ben: BEN_GPS_, xe: kq, nay: cn }; c.put('viTri', JSON.stringify(ra), 40); return ra;
+}
+// Lịch chạy hôm nay đang ghi trên Citybus: trong ngày điều độ hay đổi xe, đổi người nên phải lấy lại, 2 phút 1 lần.
+// { ngay, c: { tuyến: { l: [tên chiều], c: [[phút đi, phút về, chiều, xe, mã lái xe, mã tiếp viên, 0 chưa chạy | 1 đang chạy | 2 xong | 3 đề xuất mất chuyến]] } } }
+function chuyenNay_() {
+  const k = CacheService.getScriptCache(), nho = k.get('chuyenNay'); if (nho) return JSON.parse(nho);
+  const ngay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), a = Date.parse(ngay + 'T00:00:00+07:00'), the = theCitybus_(), T = Object.keys(CB_TUYEN_), kq = {}, ST = { IDLE: 0, IN_PROGRESS: 1, FINISHED: 2, PROPOSE_LOST_TRIP: 3 };
+  const ph = s => { const m = String(s || '').match(/^(\d\d):(\d\d)/); return m ? +m[1] * 60 + +m[2] : null; }, ms = x => x && !laMat_(x) && /^\d{3,}$/.test(String(x.employee_id || '')) ? String(x.employee_id) : '';
+  UrlFetchApp.fetchAll(T.map(t => ({ url: 'https://api.futabus.vn/bus-management/routes/' + CB_TUYEN_[t] + '/trips?from=' + a + '&to=' + (a + 864e5 - 1) + '&page=0&size=500', headers: { 'x-access-token': the }, muteHttpExceptions: true }))).forEach((r, i) => {
+    if (r.getResponseCode() !== 200) return; const x = JSON.parse(r.getContentText()).data, l = [], c = []; ((Array.isArray(x) ? x : x.items) || []).forEach(t => { const h = t.schedule || {}, p = ph(h.start_time), q = ph(h.finish_time), xe = bien_((t.vehicle || {}).plate), ten = String((t.line || {}).name || ''); if (p == null || !xe || ST[t.status] == null) return; let j = l.indexOf(ten); if (j < 0) j = l.push(ten) - 1; c.push([p, q == null ? p + 50 : q < p ? q + 1440 : q, j, xe, ms(t.driver), ms(t.conductor), ST[t.status]]); });
+    if (c.length) kq[T[i]] = { l: l, c: c };
+  });
+  const ra = { ngay: ngay, c: kq }; k.put('chuyenNay', JSON.stringify(ra), 120); return ra;
 }
 // ---------- hồ sơ xe: mỗi đêm 1 lần ----------
 function luuHoSo_(giay, xuong) { // giay, xuong = { biển số: {...} }; phần nào không lấy được thì giữ số cũ
