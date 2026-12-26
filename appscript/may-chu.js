@@ -109,6 +109,7 @@ const tBang_ = s => trang_(s, 'Bảng tài', ['Ngày', 'Tuyến', 'Nguồn', 'D�
 const tGc_ = s => trang_(s, 'Ghi chú', ['Ngày', 'Tuyến', 'Ô', 'Nội dung']);   // Ô: "t<số>" = 1 tờ note, "p<mã NV>" = người xuống ca, "v<mã NV>" = cho người nghỉ dài chạy lại từ ngày này, "x<biển số>_<phút>" = chỗ lệch GPS3 đã xem
 const tCong_ = s => { const t = trang_(s, 'Công', ['Ngày', 'Tuyến', 'Số chuyến từng mã NV', 'Lúc lấy', 'Giờ đi, về từng mã NV']), o = t.getRange(1, 5); if (!o.getDisplayValue()) o.setValue('Giờ đi, về từng mã NV').setFontWeight('bold'); return t; };   // chuyến chạy thật trên Citybus
 const tPc_ = s => trang_(s, 'Phân công Citybus', ['Ngày', 'Tuyến', 'Bảng phân công', 'Lúc lấy']);   // giữ 14 ngày, làm mốc để sắp ngày sau
+const tKhac_ = s => trang_(s, 'Chạy khác lịch', ['Ngày', 'Tuyến', 'Kết quả', 'Lúc lấy']);   // người chạy thật so với bảng phân công trước giờ chạy, giữ 35 ngày
 const tLa_ = s => trang_(s, 'Người ngoài danh sách', ['Mã NV', 'Tên', 'Chức']);   // có chạy trên Citybus mà không có trong Nhân sự: để bảng công hiện được tên
 const luc_ = () => new Date().toISOString();
 const congNgay_ = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -150,7 +151,8 @@ function docCong_(s, thang) {
   const dc = {}; doc_(tDc_(s), 3).forEach(r => { if (r[0]) dc[r[0]] = Object.assign(JSON.parse(r[1]), { luc: r[2] }); });
   const pc = {}, moiNhat = {}; doc_(tPc_(s), 4).forEach(r => { if (r[0]) (moiNhat[r[1]] = moiNhat[r[1]] || []).push(r); });   // mỗi tuyến 3 ngày mới nhất là đủ để nối
   Object.keys(moiNhat).forEach(k => moiNhat[k].sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 3).forEach(r => { pc[k + '|' + r[0]] = JSON.parse(r[2]); }));
-  return { cong: cong, congLuc: congLuc, gio: gio, nguoiLa: nguoiLa, pc: pc, dc: dc, gps: { noi: !!tt_().getProperty('GPS_USER'), loi: tt_().getProperty('GPS_LOI') || '' } };
+  const khac = {}; doc_(tKhac_(s), 4).forEach(r => { if (r[0] >= gan) khac[r[1] + '|' + r[0]] = Object.assign(JSON.parse(r[2]), { luc: r[3] }); });
+  return { khac: khac, cong: cong, congLuc: congLuc, gio: gio, nguoiLa: nguoiLa, pc: pc, dc: dc, gps: { noi: !!tt_().getProperty('GPS_USER'), loi: tt_().getProperty('GPS_LOI') || '' } };
 }
 
 // ---------- web gọi ----------
@@ -273,12 +275,14 @@ function luuGhiChu_(ngay, tuyen, o, nd, cu) {
 }
 // Số chuyến chạy thật: ds = [{ ngay, tuyen, c: { mã NV: số chuyến } }], đưa lên bằng lay-cong.js (mỗi đêm) hoặc cong-cu/lay-cong.py. Ngày đã có thì thay bằng số mới.
 // ten = { mã NV: [tên, chức] } của những người có chạy; chỉ giữ lại ai không có trong Nhân sự.
+// Bảng phân công lấy từ 3 giờ sáng của chính ngày đó thì chốt làm lịch gốc: sau đó ai bận, ai chạy thay đều là thay đổi so với lịch, không được đè lên. Còn trống nhiều người thì chưa chốt.
+const daChotPc_ = r => { if (!(Date.parse(r[3]) >= Date.parse(r[0] + 'T03:00:00+07:00'))) return false; const c = JSON.parse(r[2]).c; return c.filter(x => !x[3] || !x[4]).length < c.length * 0.1; };
 function luuCong_(ds, ten) {
   if (!Array.isArray(ds) || ds.length > 400) throw new Error('Dữ liệu không đúng');
   const moi = ds.map(x => { const c = {}; Object.keys(x.c || {}).forEach(k => { const n = x.c[k]; if (!/^\d{3,}$/.test(k) || !Number.isInteger(n) || n < 0 || n > 60) throw new Error('Số chuyến không đúng'); c[k] = n; }); const g = x.g ? {} : null; if (g) Object.keys(x.g).forEach(k => { const v = x.g[k]; if (!/^\d{3,}$/.test(k) || !Array.isArray(v) || v.length !== 3 || v.some(n => !Number.isInteger(n) || n < 0 || n > 2000)) throw new Error('Giờ chạy không đúng'); g[k] = v; }); return [ngay_(x.ngay), tuyen_(x.tuyen), json_(c), luc_(), g ? json_(g) : null]; });
   const pc = ds.filter(x => x.p).map(x => { const m = x.p; if (!Array.isArray(m.l) || !Array.isArray(m.c) || m.c.length > 600 || m.c.some(c => !Number.isInteger(c[0]) || !Number.isInteger(c[1]) || !/^[0-9A-Z]{1,12}$/.test(c[2]) || !/^\d*$/.test(c[3] + c[4]))) throw new Error('Bảng phân công không đúng'); return [ngay_(x.ngay), tuyen_(x.tuyen), json_({ l: m.l.map(chu_), c: m.c }), luc_()]; });
   return khoa_(() => {
-    if (pc.length) { const tp = tPc_(so_()), gan = congNgay_(new Date().toISOString().slice(0, 10), -14), moiK = {}; pc.forEach(r => { moiK[r[0] + r[1]] = 1; }); ghi_(tp, doc_(tp, 4).filter(r => r[0] >= gan && !moiK[r[0] + r[1]]).concat(pc), 4); }
+    if (pc.length) { const tp = tPc_(so_()), gan = congNgay_(new Date().toISOString().slice(0, 10), -14), cu = doc_(tp, 4).filter(r => r[0] >= gan), chot = {}, moiK = {}; cu.forEach(r => { if (daChotPc_(r)) chot[r[0] + r[1]] = 1; }); const them = pc.filter(r => !chot[r[0] + r[1]]); them.forEach(r => { moiK[r[0] + r[1]] = 1; }); if (them.length) ghi_(tp, cu.filter(r => !moiK[r[0] + r[1]]).concat(them), 4); }
     const t = tCong_(so_()), d = doc_(t, 5).filter(r => r[0]), vt = {}; d.forEach((r, i) => { vt[r[0] + '|' + r[1]] = i; });
     moi.forEach(r => { const i = vt[r[0] + '|' + r[1]]; if (r[4] == null) r[4] = i == null ? '' : d[i][4]; if (i == null) { vt[r[0] + '|' + r[1]] = d.length; d.push(r); } else d[i] = r; });
     d.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : 1); ghi_(t, d, 5);

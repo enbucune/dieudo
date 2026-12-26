@@ -68,6 +68,16 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 - Ở màn Đăng ký off, ô có dấu "–" là ngày **nên nghỉ**: web đang cho người đó nghỉ sẵn, đủ người và hợp lúc chuyển từ chiều lên sáng. Đầu cột cam là vừa kín suất, đỏ là quá suất.
 - Nút **Tự xếp ngày nghỉ**: web chọn cho mỗi người đủ 4 ngày NT trong tháng từ các ngày nên nghỉ, cách nhau ít nhất 3 ngày. Điều độ xem danh sách rồi mới bấm ghi. Ngày đã đăng ký giữ nguyên.
 
+## Có người bận đột xuất
+1. **3 giờ sáng** web chốt bảng phân công trên Citybus làm **lịch gốc** của ngày đó.
+2. **Trong ngày** ai chạy chuyến nào thì lấy theo Lịch chạy trên Citybus. Tài xế thì dò thêm thẻ trên GPS3: GPS3 thấy người khác lái thì chuyến tính cho người đó. Tiếp viên không quẹt thẻ nên theo Citybus.
+3. **So từng chuyến** với lịch gốc, hiện ở Bảng tài của ngày đó, bảng **Lịch xếp và người chạy thật**: ai vắng, ai nghỉ giữa chừng, ai chạy thay, ai dư ai thiếu mấy chuyến, chuyến nào mất. Màn Hôm nay cũng báo.
+4. **Sắp ngày mai, ngày mốt** theo số chạy thật: người chạy thay nhiều chuyến thì được nghỉ trước, người vắng tính là đã nghỉ, ai về khuya thì tránh xếp ca sáng.
+5. Người đó mai còn bận thì bấm **Mai nghỉ** ngay trong bảng, web tự sắp người khác.
+
+- GPS3 sai thẻ thì bấm **Citybus đúng**, chuyến trả về cho người Citybus ghi. Thẻ chỉ khớp một phần chuyến thì web ghi "chưa chắc" và không tự chuyển.
+- Đi trễ dưới 60 phút vẫn coi là sẽ chạy, chưa tính mất chuyến.
+
 ## Đối chiếu GPS3 với Citybus
 - Tài xế quẹt thẻ trên GPS3 mỗi lần lái, nên so được người lái thật với người ghi trên Citybus.
 - So theo cột **Lịch chạy** trên Citybus, không theo giờ bấm đi, về.
