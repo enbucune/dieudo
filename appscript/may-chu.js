@@ -27,7 +27,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, luuGps: luuGps_, noiGps: noiGps_, viTri: viTri_, noiTms: noiTms_, hoSoXe: hoSoXe_, soNgay: soNgay_, offNhieu: offNhieu_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, luuGps: luuGps_, noiGps: noiGps_, viTri: viTri_, noiTms: noiTms_, xuongMoi: xuongMoi_, hoSoXe: hoSoXe_, soNgay: soNgay_, offNhieu: offNhieu_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }
@@ -138,7 +138,7 @@ function docHet_(s, thang) {
   bang.forEach(moBang_);
   const ghiChu = {}; doc_(tGc_(s), 4).forEach(r => { if (r[0] >= tu && r[0] <= den && r[3]) (ghiChu[r[1] + '|' + r[0]] = ghiChu[r[1] + '|' + r[0]] || {})[r[2]] = r[3]; });
   return Object.assign(docCong_(s, thang), {
-    hoSo: docHoSo_(s), tms: { noi: !!tt_().getProperty('TMS_USER'), loi: tt_().getProperty('TMS_LOI') || '' }, thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
+    hoSo: docHoSo_(s), tms: ttTms_(), thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
     nhanSu: doc_(tNs_(s), 8).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: CA_.indexOf(r[7]) > 0 ? r[7] : '-' }))
   });
 }

@@ -1054,14 +1054,19 @@ function xeTuyen(t) { // xe của tuyến: có lịch hôm nay, rồi tới xe d
 function bangXe(t) {
   const ds = xeTuyen(t), n = m => ds.filter(x => x.muc === m).length, han = d => { const c = conNgay(d); return `<td class="${c != null && c <= 7 ? 'thieu' : c != null && c <= 30 ? 'sapHan' : ''}" title="${c == null ? '' : 'Còn ' + c + ' ngày'}">${ngayNgan(d)}</td>`; };
   const tt = VT ? (VT.loi ? `<span class="do">GPS3: ${esc(VT.loi)}</span>` : `<span>${ds.filter(x => x.ch.length).length} xe có lịch hôm nay</span>${n('do') ? `<span class="do">${n('do')} xe cần xử lý</span>` : ''}${n('cam') ? `<span class="cam">${n('cam')} xe cần để ý</span>` : ''}<span>Vị trí lúc ${esc(new Date(VT.luc || Date.now()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' }))}, tự cập nhật</span>`) : '<span>Đang lấy vị trí từ GPS3…</span>';
-  const tms = !S.tms.noi ? '<button data-noitms="1">Nối TMS</button>' : S.tms.loi ? `<span class="do">TMS: ${esc(S.tms.loi)}</span><button data-noitms="1">Nối lại</button>` : '', gps = S.gps.noi ? '' : '<button data-noigps="1">Nối GPS3</button>';
+  const cuTms = S.tms.luc ? (Date.now() - Date.parse(S.tms.luc)) / 36e5 : 1e9, tms = !S.tms.noi ? '<button data-noitms="1">Nối TMS</button>' : S.tms.loi && (cuTms > 48 || S.tms.loi.includes('không nhận')) ? `<span class="do">TMS: ${esc(S.tms.loi)}</span><button data-noitms="1">Nối lại</button>` : '', gps = S.gps.noi ? '' : '<button data-noigps="1">Nối GPS3</button>';
   return `<div class="tin">${tt}${gps}${tms}</div><table class="ds dsxe"><thead><tr><th>Xe</th><th>Đang làm gì</th><th>Lái xe / tiếp viên</th><th>Km/h</th><th>Đăng kiểm</th><th>Vào xưởng gần nhất</th></tr></thead><tbody>` + ds.map(x => {
     const h = S.hoSo[x.xe] || {}, c = x.nay || x.ke, xu = h.xuong; return `<tr data-xem="${esc(x.xe)}" class="m${x.muc}"><td><b>${esc(x.xe)}</b></td><td><i class="cham2 c${x.muc}"></i>${esc(x.chu)}</td><td>${c ? esc(tenNg(c.lx) || 'Thiếu lái xe') + '<br><span class="mo">' + esc(tenNg(c.tv) || 'Thiếu tiếp viên') + '</span>' : '<span class="mo">Không có lịch</span>'}</td><td>${x.g ? x.g[2] : ''}</td>${han(h.dk)}<td title="${esc(xu ? xu.nd + (xu.noi ? ' (' + xu.noi + ')' : '') : '')}">${oXuong(xu) ? `<span class="the2">Đang trong xưởng từ ${ngayNgan(xu.vao)}</span>` : xu && xu.vao ? `${ngayNgan(xu.vao)} <span class="mo">${esc(xu.nd.slice(0, 46))}${xu.nd.length > 46 ? '…' : ''}</span>` : ''}</td></tr>`; }).join('') + '</tbody></table>';
 }
 function veXe() {
   if (!S.mau[S.tuyen]) { $('khung').innerHTML = `<div class="trong">Tuyến ${esc(S.tuyen)} chưa có bảng tài mẫu.</div>`; return; }
   if (!$('xeBang')) { $('khung').innerHTML = '<div class="manxe"><div id="xeBang"></div><div id="bando"><div class="trong">Đang mở bản đồ…</div></div></div>'; bando = null; }
-  $('xeBang').innerHTML = bangXe(S.tuyen); veBanDo(); if (!VT) layViTri(); if (!Object.keys(S.hoSo).length && !S.dangHoSo) { S.dangHoSo = 1; goi('hoSoXe').then(r => { S.hoSo = r; if (S.man === 'xe') veXe(); }).catch(loi); }
+  $('xeBang').innerHTML = bangXe(S.tuyen); veBanDo(); if (!VT) layViTri(); xuongMoi(); if (!Object.keys(S.hoSo).length && !S.dangHoSo) { S.dangHoSo = 1; goi('hoSoXe').then(r => { S.hoSo = r; if (S.man === 'xe') veXe(); }).catch(loi); }
+}
+let daHoiXuong = false;
+async function xuongMoi() { // số liệu xưởng TMS quá 20 giờ thì nhờ máy chủ lấy lại, chạy ngầm khoảng 1 phút
+  if (daHoiXuong || !S.tms.noi || S.tms.luc && Date.now() - Date.parse(S.tms.luc) < 20 * 36e5) return; daHoiXuong = true;
+  try { const r = await goi('xuongMoi'); if (r) { S.hoSo = r.hoSo; S.tms = r.tms; if (S.man === 'xe') $('xeBang').innerHTML = bangXe(S.tuyen); } } catch (e) { /* lần sau thử lại */ }
 }
 // bản đồ: thư viện Leaflet, nền OpenStreetMap, chỉ tải khi mở màn Xe
 let bando = null, taiBanDo = null;
@@ -1100,7 +1105,7 @@ function veHomNay() {
   const v = viecNgay(), n = m => v.reduce((s, x) => s + T.filter(t => x.o[t].muc === m).length, 0), a = n('do'), b = n('cam');
   $('khung').innerHTML = `<div class="tin"><span>${esc(ngayVn(HOM_NAY))}</span>${a ? `<span class="do">${a} việc cần xử lý ngay</span>` : ''}${b ? `<span class="cam">${b} việc cần xem</span>` : ''}${a || b ? '' : '<span>Mọi việc đang ổn</span>'}</div>
     <table class="viec"><thead><tr><th></th>${T.map(t => `<th>Tuyến ${esc(t)}</th>`).join('')}</tr></thead><tbody>${v.map(x => `<tr><th><b>${esc(x.ten)}</b><small>${esc(x.ta)}</small></th>${T.map(t => { const c = x.o[t], [m, d] = c.toi.split('|'); return `<td data-t="Tuyến ${esc(t)}"><button class="o${c.muc || 'k'}" data-viec="${esc([m, t, d || ''].join('|'))}">${esc(c.chu).replace(/\n/g, '<br>')}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
-  if (!VT) layViTri(); tuSoat(HOM_QUA);
+  if (!VT) layViTri(); tuSoat(HOM_QUA); xuongMoi();
 }
 // Chuyển màn. Từ màn Hôm nay bấm vào ô nào thì tới đúng tuyến, đúng ngày của việc đó.
 function toiMan(m, t, d) { S.man = m; if (t) S.tuyen = t; if (d) return sangNgay(d); if (m === 'xe' || m === 'hn') layViTri(); ve(); $('khung').scrollTo(0, 0); }

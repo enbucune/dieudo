@@ -73,15 +73,25 @@ function xuongXe_(u, mk) {
   });
   if (!Object.keys(kq).length) throw new Error('TMS không trả lịch sử xưởng'); return kq;
 }
+// TMS chỉ mở cho mạng Việt Nam nên Google lúc gọi được lúc không (27/12/2026: lần 1 hết giờ, lần 2 được): thử vài lần, hụt thì lúc có người mở web thử tiếp
+function xuongTuDong_(soLan) {
+  const p = tt_(), u = p.getProperty('TMS_USER'), mk = p.getProperty('TMS_PASS'); if (!u || !mk) return false;
+  for (let i = 0; i < soLan; i++) try { luuHoSo_(null, xuongXe_(u, mk)); p.setProperty('TMS_LUC', luc_()); p.deleteProperty('TMS_LOI'); return true; } catch (e) { p.setProperty('TMS_LOI', String(e.message || e)); console.log('TMS lần ' + (i + 1) + ': ' + e.message); if (String(e.message).indexOf('không nhận') >= 0) break; }
+  return false;
+}
+const tmsCu_ = () => { const l = tt_().getProperty('TMS_LUC'); return !l || Date.now() - Date.parse(l) > 20 * 36e5; };
+const ttTms_ = () => { const p = tt_(); return { noi: !!p.getProperty('TMS_USER'), loi: p.getProperty('TMS_LOI') || '', luc: p.getProperty('TMS_LUC') || '' }; };
+function xuongMoi_() { // web gọi ngầm khi số liệu xưởng đã cũ; cả nhóm 20 phút mới thử 1 lần
+  const c = CacheService.getScriptCache(); if (!tmsCu_() || c.get('xuongMoi')) return null; c.put('xuongMoi', '1', 1200); xuongTuDong_(1); return { hoSo: docHoSo_(so_()), tms: ttTms_() };
+}
 function hoSoDem_(the) { // chạy sau khi lấy công lúc 3 giờ sáng; lỗi thì ghi lại cho web hiện, không ảnh hưởng việc khác
-  const p = tt_(); let giay = null, xuong = null; try { giay = giayToXe_(the); } catch (e) { console.log('Hạn xe: ' + e.message); }
-  const u = p.getProperty('TMS_USER'), mk = p.getProperty('TMS_PASS'); if (u && mk) try { xuong = xuongXe_(u, mk); p.deleteProperty('TMS_LOI'); } catch (e) { p.setProperty('TMS_LOI', String(e.message || e)); console.log('TMS: ' + e.message); }
-  if (giay || xuong) luuHoSo_(giay, xuong);
+  try { luuHoSo_(giayToXe_(the), null); } catch (e) { console.log('Hạn xe: ' + e.message); }
+  xuongTuDong_(2);
 }
 // Web mở màn Xe mà chưa có hồ sơ (hoặc có xe mới) thì lấy hạn giấy tờ ngay
 function hoSoXe_() { luuHoSo_(giayToXe_(theCitybus_()), null); return docHoSo_(so_()); }
 function noiTms_(u, mk) { // điều độ nhập trên web; đúng thì lưu rồi lấy luôn
   u = String(u || '').trim(); mk = String(mk || ''); if (!u || !mk) throw new Error('Nhập đủ tài khoản và mật khẩu TMS'); TmsPhien_().vao(u, mk); tt_().setProperties({ TMS_USER: u, TMS_PASS: mk }); tt_().deleteProperty('TMS_LOI');
-  const x = xuongXe_(u, mk); luuHoSo_(null, x); return { xe: Object.keys(x).length, trong: Object.keys(x).filter(b => x[b].vao && !x[b].ra).length };
+  const x = xuongXe_(u, mk); luuHoSo_(null, x); tt_().setProperty('TMS_LUC', luc_()); return { xe: Object.keys(x).length, trong: Object.keys(x).filter(b => x[b].vao && !x[b].ra).length };
 }
 function docHoSo_(s) { const o = {}; doc_(tXeHs_(s), 4).forEach(r => { if (r[0]) { const x = JSON.parse(r[2] || '{}'); delete x.luc; o[r[0]] = Object.assign(JSON.parse(r[1] || '{}'), x.vao !== undefined ? { xuong: x } : {}); } }); return o; }
