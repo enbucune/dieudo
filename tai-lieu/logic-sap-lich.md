@@ -79,6 +79,23 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 - Mất chuyến thì các xe hay dồn lên chạy chuyến của nhau. Tổ lái vẫn đi theo xe của mình thì web không coi là đổi người.
 - Đi trễ dưới 60 phút vẫn coi là sẽ chạy, chưa tính mất chuyến.
 
+## Màn Đối chiếu: Citybus có ghi sai, bị chỉnh nhầm không
+Mỗi chuyến trên Citybus được so với hai nơi khác, web chỉ đọc:
+- **EBMS** cho biết lịch chạy chuẩn, xe nào chạy, giờ đi, giờ về. EBMS không ghi tên người, và hay sót khi kẹt xe hoặc khi dùng xe thay.
+- **GPS3** cho biết thẻ của tài xế nào mở trên xe nào. Khi Citybus và EBMS lệch nhau thì GPS3 quyết định ai đúng.
+
+| Web báo | Nghĩa là |
+|---|---|
+| Sai xe | Tài xế quẹt thẻ trên xe khác với xe Citybus ghi |
+| Sai tài xế | Người quẹt thẻ trên xe không phải người Citybus ghi |
+| Ghi nhầm mất chuyến | Citybus ghi mất chuyến mà EBMS và GPS3 đều thấy xe chạy |
+| Giờ về bị lệch | Giờ về trên Citybus lệch từ 7 phút so với lúc tiếp viên bấm, mà EBMS khớp với giờ bấm |
+| Lệch lịch | Lịch chạy khác EBMS, thừa hoặc thiếu chuyến |
+| Chưa rõ, Không thấy chạy | Không đủ dấu hiệu để kết luận, điều độ xem lại |
+| EBMS sót hoặc nhầm | Citybus đúng, không phải làm gì |
+
+Bấm **Ai chỉnh** để xem mọi lần chỉnh của chuyến đó trên Citybus: ai, lúc nào, đổi từ ai sang ai, tiếp viên nào bấm máy. Đêm nào web cũng tự soát ngày hôm qua.
+
 ## Đối chiếu GPS3 với Citybus
 - Tài xế quẹt thẻ trên GPS3 mỗi lần lái, nên so được người lái thật với người ghi trên Citybus.
 - So theo cột **Lịch chạy** trên Citybus, không theo giờ bấm đi, về.

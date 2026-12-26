@@ -60,7 +60,7 @@ function layCong_() {
   layNgay_(the, nay, ds, ten, hong);   // hôm nay: 3 giờ sáng chưa xe nào chạy nên lấy được bảng phân công còn nguyên
   if (ds.length) ghiNgay_(ds, ten);
   if (!hong.length && !soGpsTuDong_(thoNgay)) soatLai_(thoNgay);
-  hoSoDem_(the);
+  hoSoDem_(the); const homQua = congNgay_(nay, -1); if (!hong.length) soatDem_(thoNgay[homQua], homQua);
   if (hong.length) throw new Error('Chưa lấy được công: ' + hong.slice(0, 8).join(', ') + (hong.length > 8 ? '…' : '') + '. Đêm sau tự lấy bù.');
   return !ds.length ? 'Citybus chưa có chuyến nào.' : 'Đã lấy công từ ' + ds[0].ngay + ' đến ' + ds[ds.length - 1].ngay + '.';
 }
@@ -115,7 +115,9 @@ function layNgay_(the, d, ds, ten, hong, tho) { // tho: gom từng chuyến đ�
     let x = null; try { if (kq[i].getResponseCode() === 200) x = JSON.parse(kq[i].getContentText()).data; } catch (e) { x = null; }
     let items = Array.isArray(x) ? x : x && x.items; if (!Array.isArray(items) || !Array.isArray(x) && x.total > items.length) { hong.push('tuyến ' + t + ' ngày ' + d); return; }
     items = boTrung_(items);
-    if (tho) items.forEach(x => { const ph = s => { const m = String(s || '').match(/^(\d\d):(\d\d)/); return m ? +m[1] * 60 + +m[2] : null; }, l = x.schedule || {}, h = ph(l.start_time), q = ph(l.finish_time), xe = String((x.vehicle || {}).plate || '').replace(/[^0-9A-Z]/g, ''), p = x.driver || {}; if (h != null && xe) tho.push({ t: t, p: h, q: q == null ? h + 50 : q < h ? q + 1440 : q, xe: xe, ms: laMat_(p) ? '' : String(p.employee_id || ''), ten: laMat_(p) ? '' : chu_(p.full_name), st: x.status }); });
+    const phT = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/); return m ? +m[2] * 60 + +m[3] + (m[1] > d ? 1440 : 0) : null; };
+    if (tho) items.forEach(x => { const ph = s => { const m = String(s || '').match(/^(\d\d):(\d\d)/); return m ? +m[1] * 60 + +m[2] : null; }, l = x.schedule || {}, h = ph(l.start_time), q = ph(l.finish_time), xe = String((x.vehicle || {}).plate || '').replace(/[^0-9A-Z]/g, ''), p = x.driver || {}; if (h != null && xe) tho.push({ t: t, p: h, q: q == null ? h + 50 : q < h ? q + 1440 : q, xe: xe, ms: laMat_(p) ? '' : String(p.employee_id || ''), ten: laMat_(p) ? '' : chu_(p.full_name), st: x.status,
+      l: String((x.line || {}).name || ''), msv: laMat_(x.conductor || {}) ? '' : String((x.conductor || {}).employee_id || ''), tv: laMat_(x.conductor || {}) ? '' : chu_((x.conductor || {}).full_name), di: phT(x.departure_time), ve: phT(x.return_time), bam: phT(x.checkout_at), ma: String(x.code || '') }); });
     const c = demCong_(items, ten), g = gioCong_(items, d, {}), p = phanCong_(items, d); if (Object.keys(g).length) ds.push({ ngay: d, tuyen: t, c: c, g: g, p: p, r: chayThat_(items, d) });
   });
 }

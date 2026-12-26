@@ -27,7 +27,7 @@ function xuLy_(q) {
   const a = Array.isArray(q.a) ? q.a : [];
   if (q.ham === 'dangNhap') return dangNhap_(a[0]);
   if (!theDung_(q.the)) { const x = new Error('Cần đăng nhập'); x.dangNhap = true; throw x; }
-  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, luuGps: luuGps_, noiGps: noiGps_, viTri: viTri_, noiTms: noiTms_, xuongMoi: xuongMoi_, hoSoXe: hoSoXe_, soNgay: soNgay_, offNhieu: offNhieu_, doiMatKhau: doiMatKhau_ };
+  const viec = { tai: tai_, tickOff: tickOff_, nhap: nhap_, luuXe: luuXe_, luuBen: luuBen_, themNguoi: themNguoi_, boNguoi: boNguoi_, luuCa: luuCa_, luuBang: luuBang_, luuTo: luuTo_, luuGhiChu: luuGhiChu_, luuCong: luuCong_, congMoi: congMoi_, luuGps: luuGps_, noiGps: noiGps_, viTri: viTri_, noiTms: noiTms_, xuongMoi: xuongMoi_, hoSoXe: hoSoXe_, soNgay: soNgay_, noiEbms: noiEbms_, soatCb: (ngay, lai) => soatCb_(ngay, lai), lichSuChuyen: lichSuChuyen_, offNhieu: offNhieu_, doiMatKhau: doiMatKhau_ };
   if (!Object.prototype.hasOwnProperty.call(viec, q.ham)) throw new Error('Không có việc này');
   return viec[q.ham].apply(null, a);
 }
@@ -152,7 +152,7 @@ function docCong_(s, thang) {
   const pc = {}, moiNhat = {}; doc_(tPc_(s), 4).forEach(r => { if (r[0]) (moiNhat[r[1]] = moiNhat[r[1]] || []).push(r); });   // mỗi tuyến 3 ngày mới nhất là đủ để nối
   Object.keys(moiNhat).forEach(k => moiNhat[k].sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 3).forEach(r => { pc[k + '|' + r[0]] = JSON.parse(r[2]); }));
   const khac = {}; doc_(tKhac_(s), 4).forEach(r => { if (r[0] >= gan) khac[r[1] + '|' + r[0]] = Object.assign(JSON.parse(r[2]), { luc: r[3] }); });
-  return { khac: khac, cong: cong, congLuc: congLuc, gio: gio, nguoiLa: nguoiLa, pc: pc, dc: dc, gps: { noi: !!tt_().getProperty('GPS_USER'), loi: tt_().getProperty('GPS_LOI') || '' } };
+  return { khac: khac, ebms: { noi: !!tt_().getProperty('EBMS_USER'), loi: tt_().getProperty('EBMS_LOI') || '', tom: tomSoat_(s) }, cong: cong, congLuc: congLuc, gio: gio, nguoiLa: nguoiLa, pc: pc, dc: dc, gps: { noi: !!tt_().getProperty('GPS_USER'), loi: tt_().getProperty('GPS_LOI') || '' } };
 }
 
 // ---------- web gọi ----------
