@@ -172,6 +172,12 @@ const SL = (function () {
     return x.cho.some(a => y.cho.some(b => { const p = gioO(a), q = gioO(b); return Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 30; }));
   }
 
+  // 1 người làm 2 phần việc trên 2 xe khác nhau: xe trước chưa về bến mà xe sau đã xuất phát
+  function vuongXe(mau, bd, r, x, y) {
+    const gioO = ([i, k]) => { const g = k ? bd[i].g.slice(bd[i].c[r]) : bd[i].g.slice(0, bd[i].c[r]), z = g[g.length - 1]; return z && [g[0][0], gioVe(mau, z[0], z[1]) || z[0] + phutToiThieu(mau)]; };
+    return x.cho.some(a => y.cho.some(b => { if (a[0] === b[0]) return false; const p = gioO(a), q = gioO(b); return !!p && !!q && Math.max(p[0], q[0]) <= Math.min(p[1], q[1]); }));
+  }
+
   // Ghép người với chỗ trống, tổng "giá" nhỏ nhất (Hungary). gia[chỗ][người]; trả về chỉ số người của từng chỗ, -1 = không có.
   function ghep(gia, soNguoi, bot) { // bot[i] = bớt giá khi để trống chỗ i (chỗ nào nên trống trước)
     const n = gia.length; if (!n) return [];
@@ -216,7 +222,7 @@ const SL = (function () {
   //   đổi ca    chạy 1 ca đủ GIA.tuan ngày thì tới lượt đổi, càng trễ càng đắt. Cặp ôm xe đổi ca vào lúc người ca chiều được nghỉ nên không ai bị lật ca
   //   nghỉ      sáng qua chiều không cần nghỉ ở giữa, nên ngày nghỉ dành cho người đang chạy chiều để hôm sau lên sáng
   //   liền ngày chạy quá GIA.lien ngày không nghỉ thì đắt dần
-  const GIA = { lot: 2.5, xeKhac: 6, nghi: 660, moiGio: 6, tuan: 4, tre: 0.5, treMax: 4, som: 1.5, giuSang: 1.6, haiCa: 8, giuCho: 14, maiNghi: 3, lien: 6, lienThem: 2.5, tran: 6, omCung: 60 };
+  const GIA = { lot: 2.5, xeKhac: 6, nghi: 660, moiGio: 6, tuan: 4, tre: 0.5, treMax: 4, som: 1.5, giuSang: 1.6, haiCa: 8, giuCho: 14, maiNghi: 3, lien: 6, lienThem: 6, tran: 6, omCung: 60, vuong: 200 };
   const NGHI_IT = 600;   // nghỉ dưới 10 tiếng giữa 2 ca = lật ca
   // Giờ đi sớm nhất và về muộn nhất của từng người trong 1 ngày: { mã NV: [đi, về, số chuyến] }
   function gioNguoi(mau, ngay, r) {
@@ -288,14 +294,14 @@ const SL = (function () {
     VAI.forEach(r => {
       const nay = caTrongNgay(ngay, r), trong = viec(mau, ngay, r, o.ngay, ms => (nguoi[ms] || {}).ca || '').filter(v => v.cho.every(([i, k]) => !lot[i][r][k])); if (!trong.length) return;
       const lo = o.nhanSu.filter(p => !p.tc && diDuoc(o, nguoi, p.ms, r) && !nay[p.ms] && !(o.omKhac || {})[p.ms]);   // người ôm xe tuyến khác: không tự lấy
-      const gia = lapGia(o, ngay, r, trong), kq = ghep(trong.map(v => lo.map(p => gia(v, p.ms))), lo.length, trong.map(v => v.kip === 'G' ? 70 : v.kip === 'C' ? 60 : 0));   // thiếu người thì để trống ca gãy, ca chiều trước: người chạy sáng làm luôn tới chiều được, còn ca sáng trống thì phải bắt người vừa về tối đi
+      const gia = lapGia(o, ngay, r, trong), kq = ghep(trong.map(v => lo.map(p => gia(v, p.ms))), lo.length, trong.map(v => v.kip === 'G' ? 300 : v.kip === 'C' ? 60 : 0));   // thiếu người thì để trống ca gãy, ca chiều trước: người chạy sáng làm luôn tới chiều được, còn ca sáng trống thì phải bắt người vừa về tối đi. Tuyến 2 xe 3 lái: thà cho tài ôm qua cặp xe khác còn hơn để 1 cặp trống 2 người
       kq.forEach((j, x) => { if (j >= 0) trong[x].cho.forEach(([i, k]) => { lot[i][r][k] = lo[j].ms; }); });
       // Xe vẫn phải chạy đủ nên hết người rảnh thì có người chạy 2 ca: ít chuyến trước, không trùng giờ, không lấy người đã phải lật ca sáng nay
       const con = trong.filter((_, x) => kq[x] < 0); if (!con.length) return;
       const caCua = ms => (nguoi[ms] || {}).ca || '', vs = viec(mau, ngay, r, o.ngay, caCua), bd = khung(mau, ngay), qua = gioHomQua(o, r), lam = {}, met = (ms, v) => qua[ms] && gioViec(bd, r, v).di + 1440 - qua[ms][1] < NGHI_IT;
       vs.forEach(v => { const p = lot[v.cho[0][0]][r][v.cho[0][1]]; if (p) (lam[p] = lam[p] || []).push(v); });
       const co = o.nhanSu.filter(p => !p.tc && diDuoc(o, nguoi, p.ms, r) && !caCua(p.ms) && lam[p.ms] && lam[p.ms].length === 1 && !met(p.ms, lam[p.ms][0])), gia2 = lapGia(o, ngay, r, con);
-      const k2 = ghep(con.map(v => co.map(p => deGio(mau, lot, bd, r, v, lam[p.ms][0]) || met(p.ms, v) ? 1e7 : gia2(v, p.ms) + GIA.haiCa)), co.length);
+      const k2 = ghep(con.map(v => co.map(p => deGio(mau, lot, bd, r, v, lam[p.ms][0]) || met(p.ms, v) ? 1e7 : gia2(v, p.ms) + GIA.haiCa + (vuongXe(mau, bd, r, v, lam[p.ms][0]) ? GIA.vuong : 0))), co.length);
       k2.forEach((j, x) => { if (j >= 0) con[x].cho.forEach(([i, k]) => { lot[i][r][k] = co[j].ms; }); else if (con[x].kip === 'G') con[x].cho.forEach(([i, k]) => { lot[i][r][k] = lot[i][r][1 - k]; }); });   // ca gãy không có người: 2 lái còn lại của cặp xe chạy xe mình cả ngày
     });
     return ngay;
@@ -347,13 +353,15 @@ const SL = (function () {
       const nay = caTrongNgay(ngay, r), tua = gioNguoi(o.mau, ngay, r), qua = gioHomQua(o, r), vs = viec(o.mau, ngay, r, o.ngay, caCua), lam = {};
       dem.can[r] = vs.length;
       vs.forEach(v => new Set(v.cho.map(([i, k]) => ngay.lot[i][r][k])).forEach(ms => { if (ms) (lam[ms] = lam[ms] || []).push(v); }));
+      const oCua = {}; vs.forEach(v => v.cho.forEach(([i, k]) => { const p = ngay.lot[i][r][k]; if (p) (oCua[p] = oCua[p] || []).push([i, k]); }));   // đúng những ô người đó đang đứng tên
+      const deO = (a, b) => (a[0] !== b[0] || a[1] !== b[1]) && deGio(o.mau, ngay.lot, bd, r, { cho: [a], kip: a[1] }, { cho: [b], kip: b[1] });
       vs.forEach(v => {
         if (v.cho.some(([i, k]) => !ngay.lot[i][r][k])) dem.thieu[r]++;
         v.cho.forEach(([i, k]) => {
           const ms = ngay.lot[i][r][k]; if (!ms) { ghi(i, r, k, 'thieu'); return; }
           const chu = !v.om || v.om.includes(ms), khac = lam[ms].filter(x => x !== v);
           if (!chu) ghi(i, r, k, 'lot');
-          if (khac.length) { ghi(i, r, k, khac.some(x => deGio(o.mau, ngay.lot, bd, r, v, x)) ? 'trung' : 'hai'); if (!dem.hai.includes(ms)) dem.hai.push(ms); }
+          if (khac.length) { ghi(i, r, k, oCua[ms].some(b => deO([i, k], b)) ? 'trung' : 'hai'); if (!dem.hai.includes(ms)) dem.hai.push(ms); }
           if (o.vang[ms]) { ghi(i, r, k, 'vang'); if (!dem.vang.includes(ms)) dem.vang.push(ms); }
           if ((o.ban || {})[ms]) { ghi(i, r, k, 'ban'); if (!dem.ban.includes(ms)) dem.ban.push(ms); }
           const nghi = qua[ms] && tua[ms] ? tua[ms][0] + 1440 - qua[ms][1] : 1e9; if (nghi < NGHI_IT) { ghi(i, r, k, 'gap'); if (!dem.gap.includes(ms)) { dem.gap.push(ms); dem.gapGio[ms] = nghi; } }
