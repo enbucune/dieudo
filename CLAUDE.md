@@ -39,6 +39,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Sắp lịch công bằng** (anh yêu cầu 25/12/2026): theo off đã đăng ký, ai ít chuyến trong tháng được chạy trước, tránh lật ca (tối về khuya, sáng sớm đi lại). Chênh ít thì được, đừng quá chênh.
   Mỗi ngày `sap` ghép cả tuyến một lượt theo "giá" (`GIA` trong `sap-lich.js`), không còn cho người ôm xe chạy cứng rồi mới tới người lót. Đổi ca **không còn cả tuyến cùng thứ Hai**:
   từng cặp ôm xe đổi vào lúc người ca chiều được nghỉ. Lật ca = nghỉ dưới 10 tiếng (`NGHI_IT`). Sáng qua chiều đi thẳng, không cần nghỉ ở giữa; ngày nghỉ dành cho người chiều sắp lên sáng (`giuSang`). Sửa `GIA` thì phải giả lập lại cả tháng cho 4 tuyến rồi mới đưa lên.
+  Tuyến 2 xe 3 lái (`mau.nhom`): tài ôm xe không sang cặp xe khác (`GIA.omCung`), tiếp viên không ôm xe (`viec().om = null`). Cột **Ôm xe** ở màn Nhân sự ghi qua `luuTo`.
 - **Luôn đủ xe, đủ người** (anh chốt 25/12/2026): tháng đặt mấy xe thì ngày nào cũng phải chạy đủ mấy xe, xe hư cũng phải có xe khác vào. `soXe(t, tháng)` đọc `S.xe`, khoá `tuyến|yyyy-mm` (tháng sau theo tháng trước tới khi đổi)
   hoặc khoá `tuyến` (số ban đầu). `duXe` tự thêm xe dự phòng hoặc bớt xe; hết xe dự phòng thì lốt vẫn có, biển số để trống, báo đỏ CHƯA CÓ XE. Hết người rảnh thì `lap` xếp người chạy 2 ca,
   ưu tiên người ít chuyến, không để trống. Ai đăng ký off thì vẫn luôn được nghỉ. Người mượn tuyến khác web không tự lấy.

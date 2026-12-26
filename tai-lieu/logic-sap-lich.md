@@ -46,11 +46,14 @@ Web cân tất cả các điều dưới đây cùng một lúc cho cả tuyến
 | Chiều lên sáng | Để người chạy chiều nghỉ một ngày rồi mới lên sáng. |
 | Sáng qua chiều | Đi thẳng, không cần nghỉ ở giữa. |
 | Công bằng | Ai ít chuyến trong tháng chạy trước, ai nhiều chuyến nghỉ trước. |
-| Ôm xe | Người ôm xe chạy xe mình, chỉ nhường khi đã hơn người lót khoảng 2 đến 3 ca. |
+| Ôm xe | Người ôm xe chạy xe mình, chỉ nhường khi đã hơn người lót khoảng 2 đến 3 ca. Người lót off đi thay khi họ nghỉ. |
+| Tuyến 55 | Tài xế ôm theo cặp xe và chỉ chạy cặp xe đó. Tiếp viên không ôm xe, chia theo công cho đều. |
 | Đổi ca | Chạy một ca quá 4 ngày thì bắt đầu tìm lúc đổi, không dồn cả tuyến vào một ngày. |
 | Nghỉ đều | Chạy liền 6 ngày thì ưu tiên cho nghỉ. |
 | Mai xin nghỉ | Hôm nay ưu tiên chạy ca chiều. |
 | Cố định ca | Ai cố định sáng hoặc chiều thì chỉ xếp đúng ca đó. |
+
+Chọn ai ôm xe, ai lót off ở màn **Nhân sự**, cột **Ôm xe**. Xe đã đủ người thì web hỏi ai nhường chỗ.
 
 ### 5. Thiếu người vẫn phải đủ xe
 Làm lần lượt, hết cách này mới tới cách sau:

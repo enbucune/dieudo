@@ -7,7 +7,7 @@ bảng công tuyến 30 và 55 tháng 12. Chỗ nào là suy luận thì ghi rõ
 - **Lốt**: chuỗi chuyến của một xe trong ngày. Giờ của các lốt cố định, chỉ có xe đổi lốt.
 - **Vòng xe**: thứ tự các xe theo giờ ra bến đầu ngày, mỗi đầu bến một vòng.
 - **Tổ ôm xe**: 2 lái xe + 2 tiếp viên đi theo một xe (LX1/TV1 một ca, LX2/TV2 ca kia).
-- **Lót / cơ động**: người không ôm xe, chạy thay khi người ôm xe nghỉ.
+- **Lót off / cơ động**: người không ôm xe, chạy thay khi người ôm xe nghỉ.
 - **Xuống ca**: người nghỉ ngày hôm đó.
 - **Xe định biên**: số xe chạy theo biểu đồ. Ngoài ra có xe dự phòng và xe mượn tuyến khác;
   xe thay thì nhận nguyên lốt của xe nghỉ.
@@ -60,6 +60,9 @@ Tuyến 30 và 55 lấy từ chuyến chạy thật tháng 12/2026 trên Citybus
   - Không để ai về tối rồi sáng sớm đi lại (nghỉ dưới 10 tiếng). Bảng tài cũ tuyến 157 mỗi thứ Hai có khoảng 2/3 người ca sáng bị vậy, vì cả tuyến đổi ca cùng ngày.
     Nên từng cặp ôm xe đổi ca lúc người ca chiều được nghỉ, sau khoảng 4–7 ngày.
   - Tuyến 55 (2 xe 3 lái) không tránh hết được: mỗi nhóm mỗi ngày có 2 người về muộn mà chỉ 1 việc đi trễ, nên ngày nào cũng ít nhất 1 người lật ca, trừ khi người đó được nghỉ.
+  - **Tuyến 55, anh chốt 27/12/2026:** tài xế ôm xe vì có trách nhiệm với xe, tài lót off đi thay khi tài ôm nghỉ (24 tài ôm 8 cặp xe, 5 tài lót). Tiếp viên không ôm xe.
+    Giả lập tháng 1: tài ôm chạy xe mình 100%; mỗi ngày 3,2–3,9 lái và khoảng 3 tiếp viên nghỉ dưới 10 tiếng (bảng tài thật 25–27/12: 8 lái, 7–9 tiếp viên); số chuyến tiếp viên chênh 13 thay vì 31–41.
+  - Vì sao tuyến 55 luôn có người nghỉ ngắn: mỗi ngày cần 16 lái đi sớm (8 sáng, 8 gãy) mà hôm trước 16 lái về tối (8 gãy, 8 chiều). Ngày nghỉ đặt sau ca chiều hoặc gãy thì đỡ, đặt sau ca sáng thì không.
   - Chạy liền quá 6 ngày thì web ưu tiên cho nghỉ.
   - Sáng qua chiều không cần nghỉ ở giữa. Chiều lên sáng mới cần ngày nghỉ.
   - **Tháng chạy mấy xe thì ngày nào cũng đủ mấy xe, và đủ người cho số xe đó.** Xe hư thì xe dự phòng vào thay. Off quá suất thì có người chạy 2 ca: người chạy sáng làm luôn ca chiều.

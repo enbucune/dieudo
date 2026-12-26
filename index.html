@@ -171,7 +171,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 <div id="bao" role="status" hidden></div>
 <dialog id="hop"></dialog>
 
-<script src="sap-lich.js?v=12"></script>
+<script src="sap-lich.js?v=13"></script>
 <script src="doc-excel.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -297,11 +297,29 @@ function veTong() {
   }
 }
 const TEN_CA = { '-': 'Đổi ca luân phiên', S: 'Cố định sáng', C: 'Cố định chiều', X: 'Tạm không sắp' };
+// Ai ôm xe nào. Tuyến 2 xe 3 lái: ôm theo cặp xe, chỉ lái xe ôm. Tuyến khác: ôm theo từng xe. Không ôm xe nào = lót off, đi thay khi người ôm nghỉ.
+const coOm = (t, r) => !!S.mau[t] && !(S.mau[t].nhom && r === 'tv');
+function dsOm(t, r) {
+  const mau = S.mau[t], lot = (lichCua(t, NGAY_MAI) || mau.goc).lot, xe = i => { const l = lot.find(l => l.to === i); return String(l && SL.xeCuoi(l) || mau.to[i].xe || '?').slice(-5); };
+  return (mau.nhom || mau.to).map((x, i) => ({ ten: (mau.nhom ? x.xe : [i]).map(xe).join(' + '), ng: x[r] }));
+}
+async function doiOm(s) {
+  const t = S.tuyen, r = S.chuc === 'LX' ? 'lx' : 'tv', mau = S.mau[t], ds = dsOm(t, r), ms = s.dataset.om, cu = ds.findIndex(x => x.ng.includes(ms)), h = $('hop');
+  const luu = async (i, k, moi, dang, tin) => { try { mau[mau.nhom ? 'nhom' : 'to'] = await goi('luuTo', t, i, r, k, moi, dang); bao(tin); } catch (x) { loi(x); } quenLich(); ve(); };
+  if (s.value === '') return luu(cu, ds[cu].ng.indexOf(ms), '', ms, `${tenNg(ms)} chuyển thành lót off.`);
+  const i = +s.value, k = ds[i].ng.findIndex(p => !p), xong = `${tenNg(ms)} ôm xe ${ds[i].ten}.`; if (k >= 0) return luu(i, k, ms, '', xong);
+  h.onclick = null; h.innerHTML = `<h2>Xe ${esc(ds[i].ten)} đã đủ người ôm</h2><p class="mo">Chọn người nhường chỗ cho ${esc(tenNg(ms))}.</p><div class="cuon">` + ds[i].ng.map((p, j) => `<button class="chonNg" data-cho="${j}">${esc(tenNg(p))}<small>${cu >= 0 ? 'sẽ qua ôm xe ' + esc(ds[cu].ten) : 'sẽ thành lót off'}</small></button>`).join('') + '</div><div class="hang" style="margin-top:12px"><button class="day" id="dong">Huỷ</button></div>';
+  let chon = false; $('dong').onclick = () => h.close();
+  h.addEventListener('close', () => { h.onclick = null; if (!chon && s.isConnected) s.value = cu < 0 ? '' : cu; }, { once: true });
+  h.onclick = e => { const b = e.target.closest('[data-cho]'); if (!b) return; chon = true; h.close(); luu(i, +b.dataset.cho, ms, ds[i].ng[+b.dataset.cho], xong); };
+  h.showModal();
+}
 function veDs() {
   const q = S.tim.trim().toLowerCase(), ds = nguoi().filter(p => !q || [p.ten, p.ms, p.sdt].some(v => String(v).toLowerCase().includes(q)));
   const o = {}; S.nhanSu.forEach(p => (o[p.ms] = o[p.ms] || []).push(p.tuyen));
-  $('khung').innerHTML = '<table class="ds"><thead><tr><th>#</th><th>Mã NV</th><th>Tên</th><th>SĐT</th><th>Đầu bến</th><th>Ca</th><th>Tuyến khác</th><th></th></tr></thead><tbody>' +
-    ds.map((p, i) => `<tr><td class="mo">${i + 1}</td><td>${esc(p.ms)}</td><td>${esc(p.ten)}</td><td>${p.sdt ? `<a href="tel:${esc(p.sdt)}">${esc(p.sdt)}</a>` : ''}</td><td><input data-ben="${esc(p.ms)}" value="${esc(p.dau)}" list="dsBen" placeholder="Ghi đầu bến" aria-label="Đầu bến của ${esc(p.ten)}"></td><td><select data-ca="${esc(p.ms)}" aria-label="Ca của ${esc(p.ten)}">${Object.entries(TEN_CA).map(([v, c]) => `<option value="${v}"${v === p.ca ? ' selected' : ''}>${c}</option>`).join('')}</select></td><td>${esc(o[p.ms].filter(t => t !== S.tuyen).join(', '))}${muon(p) ? ' <span class="the">Tăng cường</span>' : ''}</td><td><button class="tru" data-bo="${esc(p.ms)}" title="Bỏ khỏi tuyến ${esc(p.tuyen)}" aria-label="Bỏ ${esc(p.ten)} khỏi tuyến ${esc(p.tuyen)}">−</button></td></tr>`).join('') + '</tbody></table><datalist id="dsBen">' + [...new Set(S.nhanSu.map(p => p.dau).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join('') + '</datalist>';
+  const r = S.chuc === 'LX' ? 'lx' : 'tv', om = coOm(S.tuyen, r) ? dsOm(S.tuyen, r) : null, oOm = p => { if (!om) return ''; if (muon(p)) return '<td></td>'; const k = om.findIndex(x => x.ng.includes(p.ms)); return `<td><select data-om="${esc(p.ms)}" aria-label="Xe ${esc(p.ten)} ôm"><option value="">Lót off</option>${om.map((x, i) => `<option value="${i}"${i === k ? ' selected' : ''}>${esc(x.ten)}${x.ng.some(q => !q) ? ' (còn chỗ)' : ''}</option>`).join('')}</select></td>`; };
+  $('khung').innerHTML = '<table class="ds"><thead><tr><th>#</th><th>Mã NV</th><th>Tên</th><th>SĐT</th><th>Đầu bến</th><th>Ca</th>' + (om ? '<th>Ôm xe</th>' : '') + '<th>Tuyến khác</th><th></th></tr></thead><tbody>' +
+    ds.map((p, i) => `<tr><td class="mo">${i + 1}</td><td>${esc(p.ms)}</td><td>${esc(p.ten)}</td><td>${p.sdt ? `<a href="tel:${esc(p.sdt)}">${esc(p.sdt)}</a>` : ''}</td><td><input data-ben="${esc(p.ms)}" value="${esc(p.dau)}" list="dsBen" placeholder="Ghi đầu bến" aria-label="Đầu bến của ${esc(p.ten)}"></td><td><select data-ca="${esc(p.ms)}" aria-label="Ca của ${esc(p.ten)}">${Object.entries(TEN_CA).map(([v, c]) => `<option value="${v}"${v === p.ca ? ' selected' : ''}>${c}</option>`).join('')}</select></td>${oOm(p)}<td>${esc(o[p.ms].filter(t => t !== S.tuyen).join(', '))}${muon(p) ? ' <span class="the">Tăng cường</span>' : ''}</td><td><button class="tru" data-bo="${esc(p.ms)}" title="Bỏ khỏi tuyến ${esc(p.tuyen)}" aria-label="Bỏ ${esc(p.ten)} khỏi tuyến ${esc(p.tuyen)}">−</button></td></tr>`).join('') + '</tbody></table><datalist id="dsBen">' + [...new Set(S.nhanSu.map(p => p.dau).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join('') + '</datalist>';
 }
 
 // ---------- sắp lịch cả tháng ----------
@@ -417,6 +435,7 @@ $('khung').addEventListener('keydown', e => { const td = e.target.closest('td.o'
 $('khung').addEventListener('change', async e => {
   const s = e.target.closest('[data-ca]');
   if (s) { const p = nguoi().find(x => x.ms === s.dataset.ca), cu = p.ca; p.ca = s.value; quenLich(); try { await goi('luuCa', p.ms, p.tuyen, p.ca); } catch (x) { p.ca = cu; quenLich(); if (s.isConnected) s.value = cu; loi(x); } return; }
+  const m = e.target.closest('[data-om]'); if (m) return doiOm(m);
   const o = e.target.closest('[data-ben]'); if (!o) return;
   const p = nguoi().find(x => x.ms === o.dataset.ben), cu = p.dau; p.dau = gon(o.value); o.value = p.dau;
   try { p.dau = await goi('luuBen', p.ms, p.tuyen, p.dau); } catch (x) { p.dau = cu; if (o.isConnected) o.value = cu; loi(x); }
@@ -639,11 +658,11 @@ function veExcel(n, o, s, bd, mau) {
   // bàn giao phương tiện + cơ động
   const bo = mau.nhom || mau.to, chuTo = new Set(bo.flatMap(x => x.lx.concat(x.tv))), dauCa = ms => { const c = (S.nhanSu.find(p => p.ms === ms && p.tuyen === t) || {}).ca; return c === 'S' ? ' (s)' : c === 'C' ? ' (c)' : ''; };
   const oTo = (i, r, k) => { const ms = bo[i][r][k]; return `<td class="ten" data-to="${i}|${r}|${k}"${keo(ms)}>${ms ? esc(nn(ms).ten + dauCa(ms)) : ''}</td>`; }, xeTo = i => (n.lot.find(l => l.to === i) || mau.to[i]).xe;
-  const lot = c => S.nhanSu.filter(p => p.tuyen === t && p.chuc === c && !chuTo.has(p.ms) && p.ca !== 'X' && !muon(p)), ll = lot('LX'), lt = lot('TV'), nl = Math.max(ll.length, lt.length);
+  const lot = c => S.nhanSu.filter(p => p.tuyen === t && p.chuc === c && !chuTo.has(p.ms) && p.ca !== 'X' && !muon(p)), ll = lot('LX'), lt = mau.nhom ? [] : lot('TV'), nl = Math.max(ll.length, lt.length);
   let ben;
   if (mau.nhom) { // 2 xe 3 lái: hôm nay ai ca nào
-    const vl = SL.viec(mau, n, 'lx', S.ngay, () => ''), vt = SL.viec(mau, n, 'tv', S.ngay, () => ''), KIP = [['S', 'Sáng', 'S', 'Sáng'], ['C', 'Chiều', 'C', 'Chiều'], ['G', 'Gãy', 'N', 'Cả ngày']];
-    ben = mau.nhom.map((g, i) => KIP.map((k, a) => { const x = vl.find(v => v.nhom === i && v.kip === k[0]), y = vt.find(v => v.nhom === i && v.kip === k[2]); return `<tr>${a ? '' : `<td rowspan="3">${g.xe.map(x => esc(xeTo(x))).join('<br>')}</td>`}<td class="ca${k[0]}">${k[1]}</td>${x ? oTo(i, 'lx', x.goc) : '<td></td>'}<td>${k[3]}</td>${y ? oTo(i, 'tv', y.goc) : '<td></td>'}</tr>`; }).join('')).join('<tr><td class="cach" colspan="5"></td></tr>');
+    const vl = SL.viec(mau, n, 'lx', S.ngay, () => ''), vt = SL.viec(mau, n, 'tv', S.ngay, () => ''), oTv = y => { const [a, c] = y.cho[0], ms = n.lot[a].tv[c]; return `<td class="ten"${keo(ms)}>${ms ? esc(nn(ms).ten + dauCa(ms)) : ''}</td>`; }, KIP = [['S', 'Sáng', 'S', 'Sáng'], ['C', 'Chiều', 'C', 'Chiều'], ['G', 'Gãy', 'N', 'Cả ngày']];
+    ben = mau.nhom.map((g, i) => KIP.map((k, a) => { const x = vl.find(v => v.nhom === i && v.kip === k[0]), y = vt.find(v => v.nhom === i && v.kip === k[2]); return `<tr>${a ? '' : `<td rowspan="3">${g.xe.map(x => esc(xeTo(x))).join('<br>')}</td>`}<td class="ca${k[0]}">${k[1]}</td>${x ? oTo(i, 'lx', x.goc) : '<td></td>'}<td>${k[3]}</td>${y ? oTv(y) : '<td></td>'}</tr>`; }).join('')).join('<tr><td class="cach" colspan="5"></td></tr>');
     ben = `<tr><th>SỐ XE</th><th>CA</th><th>LÁI XE</th><th>CA</th><th>TIẾP VIÊN</th></tr>` + ben + mau.to.map((x, i) => x.k === 'X' ? `<tr><td>${esc(xeTo(i))}</td><td colspan="4">Chạy bằng người lót</td></tr>` : '').join('');
   } else ben = '<tr><th>BKS</th><th>LX1</th><th>TV1</th><th>LX2</th><th>TV2</th></tr>' + mau.to.map((x, i) => `<tr><td>${esc(xeTo(i))}</td>${oTo(i, 'lx', 0)}${oTo(i, 'tv', 0)}${oTo(i, 'lx', 1)}${oTo(i, 'tv', 1)}</tr>`).join('');
   ben = `<table class="xl" style="width:880px"><colgroup>${(mau.nhom ? [110, 70, 310, 80, 310] : [110, 180, 205, 180, 205]).map(w => `<col style="width:${w}px">`).join('')}</colgroup><tbody><tr><th class="lam" colspan="5">BÀN GIAO PHƯƠNG TIỆN TUYẾN ${hoa(t)}</th></tr>` + ben +
@@ -859,7 +878,7 @@ function moNguoi(i, r, c, khoa, oBam) { // bấm vào tên: đổi người cả
 function moTo(i, r, k) { // đổi người trong bảng bàn giao (tổ 1 xe, hoặc nhóm 2 xe 3 lái)
   const t = S.tuyen, mau = S.mau[t], bo = mau.nhom || mau.to, cu = bo[i][r][k] || '', h = $('hop'), lot = lichCua(t, S.ngay).lot, xeTo = a => (lot.find(l => l.to === a) || mau.to[a]).xe, xe = mau.nhom ? bo[i].xe.map(xeTo).join(' + ') : xeTo(i);
   const om = ms => bo.findIndex(x => x[r].includes(ms)), tenXe = a => mau.nhom ? bo[a].xe.map(xeTo).join(' + ') : xeTo(a), ds = S.nhanSu.filter(p => p.tuyen === t && p.chuc === SL.CHUC[r] && p.ms !== cu).sort((a, b) => (om(a.ms) >= 0) - (om(b.ms) >= 0));
-  h.innerHTML = `<h2>Người ôm xe ${esc(xe)}: ${cu ? esc(tenNg(cu)) : 'đang trống'}</h2><p class="mo">Đổi ở đây thì các ngày chưa lưu đều sắp theo người mới.</p><div class="cuon">` + ds.map(p => `<button class="chonNg" data-ms="${esc(p.ms)}">${esc(p.ten)}<small>${om(p.ms) >= 0 ? 'đang ôm xe ' + esc(tenXe(om(p.ms))) + ', sẽ đổi chỗ' : 'cơ động'}</small></button>`).join('') + `</div><div class="hang" style="margin-top:12px">${cu ? '<button data-ms="">Để trống</button>' : ''}<button class="day" id="dong">Đóng</button></div>`;
+  h.innerHTML = `<h2>Người ôm xe ${esc(xe)}: ${cu ? esc(tenNg(cu)) : 'đang trống'}</h2><p class="mo">Đổi ở đây thì các ngày chưa lưu đều sắp theo người mới.</p><div class="cuon">` + ds.map(p => `<button class="chonNg" data-ms="${esc(p.ms)}">${esc(p.ten)}<small>${om(p.ms) >= 0 ? 'đang ôm xe ' + esc(tenXe(om(p.ms))) + ', sẽ đổi chỗ' : 'lót off'}</small></button>`).join('') + `</div><div class="hang" style="margin-top:12px">${cu ? '<button data-ms="">Để trống</button>' : ''}<button class="day" id="dong">Đóng</button></div>`;
   $('dong').onclick = () => h.close();
   h.onclick = async e => { const b = e.target.closest('[data-ms]'); if (!b) return; h.onclick = null; h.close(); try { mau[mau.nhom ? 'nhom' : 'to'] = await goi('luuTo', t, i, r, k, b.dataset.ms, cu); quenLich(); ve(); bao('Đã đổi người ôm xe.'); } catch (x) { loi(x); } };
   h.showModal();
