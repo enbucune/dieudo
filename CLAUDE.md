@@ -40,7 +40,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   Mỗi ngày `sap` ghép cả tuyến một lượt theo "giá" (`GIA` trong `sap-lich.js`), không còn cho người ôm xe chạy cứng rồi mới tới người lót. Đổi ca **không còn cả tuyến cùng thứ Hai**:
   từng cặp ôm xe đổi vào lúc người ca chiều được nghỉ. Lật ca = nghỉ dưới 10 tiếng (`NGHI_IT`). Sáng qua chiều đi thẳng, không cần nghỉ ở giữa; ngày nghỉ dành cho người chiều sắp lên sáng (`giuSang`). Sửa `GIA` thì phải giả lập lại cả tháng cho 4 tuyến rồi mới đưa lên.
   Tuyến 2 xe 3 lái (`mau.nhom`): tài ôm xe không sang cặp xe khác (`GIA.omCung`), tiếp viên không ôm xe (`viec().om = null`). Cột **Ôm xe** ở màn Nhân sự ghi qua `luuTo`.
-  Kiểm logic: `node thu/ep-logic.js <tuyến>` chạy 13 tình huống xấu x 60 ngày bằng người giả trên khung thật (lấy khung bằng lệnh `lay`, xem đầu tệp). Sửa `sap-lich.js` thì chạy đủ 4 tuyến trước khi đưa lên.
+  Kiểm logic: `node thu/ep-logic.js <tuyến>` chạy 14 tình huống xấu x 60 ngày bằng người giả trên khung thật (lấy khung bằng lệnh `lay`, xem đầu tệp). Sửa `sap-lich.js` thì chạy đủ 4 tuyến trước khi đưa lên.
 - **Luôn đủ xe, đủ người** (anh chốt 25/12/2026): tháng đặt mấy xe thì ngày nào cũng phải chạy đủ mấy xe, xe hư cũng phải có xe khác vào. `soXe(t, tháng)` đọc `S.xe`, khoá `tuyến|yyyy-mm` (tháng sau theo tháng trước tới khi đổi)
   hoặc khoá `tuyến` (số ban đầu). `duXe` tự thêm xe dự phòng hoặc bớt xe; hết xe dự phòng thì lốt vẫn có, biển số để trống, báo đỏ CHƯA CÓ XE. Hết người rảnh thì `lap` xếp người chạy 2 ca,
   ưu tiên người ít chuyến, không để trống. Ai đăng ký off thì vẫn luôn được nghỉ. Người mượn tuyến khác web không tự lấy.
@@ -50,7 +50,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Mục tiêu: hệ thống tự động sắp lịch cho nhân viên** (anh nói 26/12/2026), điều độ chỉ xem lại. Không cần bấm Lưu mỗi ngày: máy chủ lấy **bảng phân công trên Citybus** (`phanCong_`, trang "Phân công Citybus")
   lúc 3 giờ sáng hoặc khi mở web, chỉ khi ≥ 60% chuyến chưa chạy, vì trong ngày xe bị dồn đổi nên không còn đúng thứ tự gốc. `SL.tuPhanCong` dựng lại thành lịch, `duKien` lấy đó làm mốc cho ngày sau.
   Thứ tự ưu tiên của 1 ngày: bản đang sửa, bản đã lưu, phân công Citybus, rồi mới tới web tự sắp.
-- Người 7 ngày liền không chạy tuyến nào và không đăng ký off (`nghiDai`) thì web tạm không xếp: đo trên chuyến thật, 90–100% hôm sau họ vẫn nghỉ. Có tên trên Citybus lại hoặc bấm "Cho chạy lại" thì xếp như thường.
+- Người 5 ngày liền không chạy tuyến nào và không đăng ký off (`nghiDai`, `NGHI_DAI`) thì web tạm không xếp: đo 56 ngày thật, nghỉ 5 ngày liền thì chỉ 35% hôm sau đi lại. Có tên trên Citybus lại hoặc bấm "Cho chạy lại" thì xếp như thường.
 - Ngày mai ai đã xin nghỉ thì hôm nay ưu tiên cho chạy ca chiều (`GIA.maiNghi`), để ngày nghỉ rơi đúng lúc chiều lên sáng.
 - Sửa bộ sắp thì thử lại bằng chuyến thật 1–2 tháng gần nhất (cho đúng những người có mặt từng ngày rồi so lật ca, 2 ca, lệch công với thực tế), đừng chỉ thử với ngày nghỉ bịa.
 - Màn **Sắp lịch** (`veKeHoach`): lưới người × ngày của tháng, ngày qua là số chuyến thật, ngày tới là lịch web sắp. Bấm ô để cho nghỉ, bấm ngày để mở bảng tài, "Lưu lịch…" lưu nhiều ngày.
@@ -95,6 +95,8 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - **Màn Xe** (`veXe`): xe của tuyến đang làm gì, ở đâu, bản đồ Leaflet + OpenStreetMap, hạn đăng kiểm, lần vào xưởng gần nhất. Vị trí từ GPS3 (`viTri_`, cả nhóm dùng chung 40 giây/lần, web hỏi lại 45 giây/lần khi đang mở màn Xe hoặc Hôm nay).
   Hạn giấy tờ từ Citybus, xưởng từ TMS (`appscript/xe.js`, mỗi đêm sau khi lấy công; TMS nối bằng nút Nối TMS, đã nối 27/12/2026). TMS chỉ mở cho mạng Việt Nam nên Google lúc gọi được lúc không: `xuongTuDong_` thử lại, hụt thì web gọi ngầm `xuongMoi_`. Trong ngày điều độ hay đổi xe nên màn Xe dùng lịch chạy **đang ghi trên Citybus** (`chuyenNay_`, 2 phút/lần), không dùng bảng phân công đầu ngày. `tinhXe` tính trễ theo lịch chạy + khoảng cách tới đầu bến (`BEN_GPS_`, thứ tự phải khớp `mau.ben`).
 - Tăng cường = người có mặt ở 2 tuyến, dòng ở tuyến mượn ghi chi nhánh `TC`.
+- **Đầu bến** (`benCua`, `GIA.saiBen`): mỗi người bắt đầu ca ở bến của mình (55: lái 99%, tiếp viên ôm xe 100% trên 26 ngày thật). Bỏ ôm xe cho ai thì vẫn phải giữ bến cho họ. Tuyến có đảo bến (157) thì không xét.
+- Cuối tháng phải thấy lịch nghỉ tháng sau: `S.offSau`. Màn nào xem ngày của tháng khác thì dùng `offNgay(d)`, đừng đọc thẳng `S.off`.
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
   (có cột CA, tên sheet `29-11-17`) và file biểu đồ `30+157`; muốn nạp lại thì phải viết thêm.
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.

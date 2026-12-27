@@ -128,9 +128,11 @@ function docHet_(s, thang) {
   // off tháng trước: để sắp nối các ngày đầu tháng
   const thT = congNgay_(thang + '-01', -1).slice(0, 7), t0 = s.getSheetByName('Off ' + thT), offTruoc = {};
   if (t0) doc_(t0, 33).forEach(r => { if (r[0]) offTruoc[r[0]] = ngayCua_(r); });
+  // off tháng sau: ngày cuối tháng còn phải sắp mùng 1
+  const thS = congNgay_(thang + '-28', 5).slice(0, 7), t1 = s.getSheetByName('Off ' + thS), offSau = {}; if (t1) doc_(t1, 33).forEach(r => { if (r[0]) offSau[r[0]] = ngayCua_(r); });
   const mau = {}; doc_(tMau_(s), 2).forEach(r => { if (r[0]) mau[r[0]] = JSON.parse(r[1]); });
-  // bảng tài: cả tháng + 14 ngày trước đó (để biết ai đang chạy ca nào, mấy ngày rồi) + ngày gần nhất trước nữa của mỗi tuyến (để biết vòng xe đang tới đâu)
-  const tu = congNgay_(thang + '-01', -14), den = thang + '-31', cu2 = {}, bang = [];
+  // bảng tài: cả tháng, 7 ngày đầu tháng sau + 14 ngày trước đó (để biết ai đang chạy ca nào, mấy ngày rồi) + ngày gần nhất trước nữa của mỗi tuyến (để biết vòng xe đang tới đâu)
+  const tu = congNgay_(thang + '-01', -14), den = thS + '-07', cu2 = {}, bang = [];
   doc_(tBang_(s), 5).forEach(r => {
     if (!r[0]) return; const x = { ngay: r[0], tuyen: r[1], nguon: r[2], lot: r[3], luc: r[4] };
     if (r[0] >= tu && r[0] <= den) bang.push(x); else if (r[0] < tu && (!cu2[r[1]] || cu2[r[1]].ngay < r[0])) cu2[r[1]] = x;
@@ -139,7 +141,7 @@ function docHet_(s, thang) {
   bang.forEach(moBang_);
   const ghiChu = {}; doc_(tGc_(s), 4).forEach(r => { if (r[0] >= tu && r[0] <= den && r[3]) (ghiChu[r[1] + '|' + r[0]] = ghiChu[r[1] + '|' + r[0]] || {})[r[2]] = r[3]; });
   return Object.assign(docCong_(s, thang), {
-    hoSo: docHoSo_(s), tms: ttTms_(), thang: thang, off: off, offTruoc: offTruoc, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
+    hoSo: docHoSo_(s), tms: ttTms_(), thang: thang, off: off, offTruoc: offTruoc, offSau: offSau, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
     nhanSu: doc_(tNs_(s), 8).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: CA_.indexOf(r[7]) > 0 ? r[7] : '-' }))
   });
 }

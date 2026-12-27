@@ -34,7 +34,7 @@ Lấy lúc 3 giờ sáng và khi có người mở web, 30 phút mới hỏi l�
 ### 3. Loại người không đi được
 - Người đã đăng ký off: luôn được nghỉ.
 - Người đang chạy tuyến khác ngày đó.
-- Người 7 ngày liền không chạy và không đăng ký off. Có tên trên Citybus lại, hoặc điều độ bấm "Cho chạy lại", thì xếp như thường.
+- Người 5 ngày liền không chạy và không đăng ký off (đo 56 ngày thật: nghỉ tới 5 ngày thì 2/3 hôm sau vẫn chưa đi làm). Có tên trên Citybus lại, hoặc điều độ bấm "Cho chạy lại", thì xếp như thường.
 - Người điều độ đặt "Tạm không sắp".
 
 ### 4. Chọn người cho từng ca
@@ -48,6 +48,7 @@ Web cân tất cả các điều dưới đây cùng một lúc cho cả tuyến
 | Công bằng | Ai ít chuyến trong tháng chạy trước, ai nhiều chuyến nghỉ trước. |
 | Ôm xe | Người ôm xe chạy xe mình, chỉ nhường khi đã hơn người lót khoảng 2 đến 3 ca. Người lót off đi thay khi họ nghỉ. |
 | Tuyến 55 | Tài xế ôm theo cặp xe và chỉ chạy cặp xe đó. Tiếp viên không ôm xe, chia theo công cho đều. |
+| Đầu bến | Ai cũng bắt đầu ca ở bến của mình, theo ô Đầu bến trong Nhân sự. Người lót thì linh hoạt hơn, để trống hoặc ghi "2 đầu" thì bến nào cũng được. |
 | Đổi ca | Chạy một ca quá 4 ngày thì bắt đầu tìm lúc đổi, không dồn cả tuyến vào một ngày. |
 | Nghỉ đều | Chạy liền 6 ngày thì ưu tiên cho nghỉ, càng lâu càng ưu tiên. |
 | Mai xin nghỉ | Hôm nay ưu tiên chạy ca chiều. |
@@ -76,6 +77,7 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 5. Người đó mai còn bận thì bấm **Mai nghỉ** ngay trong bảng, web tự sắp người khác.
 
 - GPS3 sai thẻ thì bấm **Citybus đúng**, chuyến trả về cho người Citybus ghi. Thẻ chỉ khớp một phần chuyến thì web ghi "chưa chắc" và không tự chuyển.
+- Bảng phân công có chuyến đứng tên người khác chen giữa ca, trước và sau đều là một người, thì web báo **có thể nhập nhầm mã** ngay từ tối hôm trước.
 - Mất chuyến thì các xe hay dồn lên chạy chuyến của nhau. Tổ lái vẫn đi theo xe của mình thì web không coi là đổi người.
 - Đi trễ dưới 60 phút vẫn coi là sẽ chạy, chưa tính mất chuyến.
 
