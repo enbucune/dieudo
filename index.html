@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Điều độ</title>
+<script>/* nền sáng hay tối: theo lựa chọn đã lưu, chưa chọn thì theo máy. Đặt trước khi vẽ để không bị nháy */
+const mayToi = matchMedia('(prefers-color-scheme: dark)'), datMau = () => { document.documentElement.dataset.mau = localStorage.getItem('dd_mau') || (mayToi.matches ? 'toi' : 'sang'); }; datMau();</script>
 <style>
 /* Bộ màu chung cả web, mỗi màu một nghĩa:
    dam / xanh / xanhvua / xanhnhat = khung, nút, bình thường · do = cảnh báo · vang = giao ca · cam = lưu ý · xam = phụ */
-:root, .giay { --dam:#17324d; --xanh:#1f5fa8; --xanhvua:#cfe0f3; --xanhnhat:#eaf2fb; --trenxanh:#fff; --do:#c62828; --donhat:#fbdada; --vang:#ffe45c; --cam:#ffdcb5; --camc:#9a4a00; --xam:#e6ebf2;
+:root { color-scheme:light; --dam:#17324d; --damchu:#17324d; --vach:#17324d; --xanh:#1f5fa8; --xanhvua:#cfe0f3; --xanhnhat:#eaf2fb; --trenxanh:#fff; --do:#c62828; --donhat:#fbdada; --vang:#ffe45c; --cam:#ffdcb5; --camc:#9a4a00; --xam:#e6ebf2;
   --nen:#f4f6f9; --the:#fff; --chu:#1d2733; --mo:#66727f; --vien:#d3dbe5; --cn:#f7f9fc; }
-@media (prefers-color-scheme: dark) { :root { --dam:#0f2236; --xanh:#7fb2ee; --xanhvua:#2a4566; --xanhnhat:#1d2d42; --trenxanh:#0f1c2b; --do:#ff8a8a; --donhat:#4a2020; --cam:#4a3111; --camc:#ffc988; --xam:#2a313b;
-  --nen:#12171d; --the:#1a2129; --chu:#e8edf3; --mo:#98a4b1; --vien:#303a46; --cn:#202832; } }
+:root[data-mau=toi] { color-scheme:dark; --dam:#0f2236; --damchu:#dbe8f7; --vach:#4d6a8c; --xanh:#7fb2ee; --xanhvua:#2a4566; --xanhnhat:#1d2d42; --trenxanh:#0f1c2b; --do:#ff8a8a; --donhat:#4a2020; --vang:#6b5710; --cam:#4a3111; --camc:#ffc988; --xam:#2a313b;
+  --nen:#12171d; --the:#1a2129; --chu:#e8edf3; --mo:#98a4b1; --vien:#303a46; --cn:#202832; }
+:root[data-mau=toi] .leaflet-tile { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5); } :root[data-mau=toi] :is(.leaflet-bar a, .leaflet-tooltip, .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-control-attribution) { background:var(--the); color:var(--chu); border-color:var(--vien); } :root[data-mau=toi] .note { background:#4a421f; border-color:#6b6033; } :root[data-mau=toi] .note textarea, :root[data-mau=toi] .note button { color:#f3e9c0; } :root[data-mau=toi] .note textarea::placeholder { color:#f3e9c080; }
 * { box-sizing:border-box; }
 html, body { height:100%; margin:0; }
 body { display:flex; flex-direction:column; background:var(--nen); color:var(--chu); font:14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -71,32 +74,33 @@ button.tru { width:32px; padding:2px 0; font-size:18px; line-height:1.2; color:v
 .bt td, .bt th { white-space:nowrap; } .ngan td { height:10px; background:var(--nen); }
 .giay { display:flex; gap:18px; align-items:flex-start; padding:12px; width:max-content; background:var(--nen); color:var(--chu); font-family:"Times New Roman", Times, serif; }
 .xl { border-collapse:collapse; table-layout:fixed; width:auto; margin-bottom:18px; font-size:14px; background:var(--the); box-shadow:0 1px 4px #17324d22; }
-.xl th, .xl td { border:1px solid var(--vien); height:25px; padding:0 4px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:var(--the); color:var(--chu); } .xl th { background:var(--xanhvua); color:var(--dam); }
+.xl th, .xl td { border:1px solid var(--vien); height:25px; padding:0 4px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:var(--the); color:var(--chu); } .xl th { background:var(--xanhvua); color:var(--damchu); }
 .xl thead th { position:static; font-size:13px; }
 .xl th.tua { background:var(--dam); border-color:var(--dam); color:#fff; font-size:23px; height:40px; letter-spacing:.3px; } .xl th.ngayt { font-size:17px; height:30px; font-weight:400; }
-.xl th.chieu, .xl th.phu { color:#fff; font-size:16px; height:32px; background:var(--xanh); border-color:var(--xanh); } .xl th.chieu.b1 { border-left:2px solid var(--dam); }
-.xl .cot th { position:sticky; top:0; z-index:2; box-shadow:inset 0 -2px 0 var(--dam), 0 -10px 0 var(--nen); }
-.xl .stt { color:var(--mo); } .xl .gio { font-weight:700; border-left:2px solid var(--dam); } .xl .xe { font-weight:600; }
+.xl th.chieu, .xl th.phu { color:var(--trenxanh); font-size:16px; height:32px; background:var(--xanh); border-color:var(--xanh); } .xl th.chieu.b1 { border-left:2px solid var(--vach); }
+.xl .cot th { position:sticky; top:0; z-index:2; box-shadow:inset 0 -2px 0 var(--vach), 0 -10px 0 var(--nen); }
+.xl .stt { color:var(--mo); } .xl .gio { font-weight:700; border-left:2px solid var(--vach); } .xl .xe { font-weight:600; }
 .xl .gio i { font-style:normal; font-weight:400; } .xl .gio { font-variant-numeric:tabular-nums; }
 .lt { display:grid; grid-template-columns:auto 1fr auto; gap:4px 14px; font-size:13px; max-height:240px; overflow:auto; margin-top:8px; } summary { cursor:pointer; }
 .xl td.gc { text-align:left; background:var(--cn); font-size:13px; cursor:text; } .xl td.gc:focus { outline:2px solid var(--xanh); outline-offset:-2px; background:var(--the); text-overflow:clip; }
-.notes { width:880px; } .noteH { display:flex; align-items:center; justify-content:space-between; background:var(--dam); color:#fff; padding:4px 6px 4px 12px; font-size:14px; } .noteH button { padding:2px 10px; font:13px -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--dam); background:#fff; border:0; }
+.notes { width:880px; } .noteH { display:flex; align-items:center; justify-content:space-between; background:var(--dam); color:#fff; padding:4px 6px 4px 12px; font-size:14px; } .noteH button { padding:2px 10px; font:13px -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--chu); background:var(--the); border:0; }
 .noteG { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; padding:14px 0; align-items:start; }
 .note { position:relative; background:#fff7cf; border:1px solid #ecdf9c; border-radius:2px 2px 12px 2px; box-shadow:0 2px 6px #17324d24; }
 .note textarea { display:block; width:100%; min-height:96px; resize:none; overflow:hidden; border:0; background:none; color:#33290a; padding:22px 12px 14px; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; } .note textarea::placeholder { color:#33290a80; } .note textarea:focus { outline:2px solid var(--xanh); outline-offset:-2px; border-radius:inherit; }
 .note button { position:absolute; top:2px; right:4px; border:0; background:none; color:#33290a; opacity:.55; padding:0 6px; font-size:17px; line-height:1.2; } .note button:hover { opacity:1; background:none; }
 .xl .n0 { background:var(--xanhnhat); }
-.xl td.dauca { background:var(--xanh); color:#fff; } .xl td.haica { color:var(--camc); font-weight:700; } .xl td.doix { color:var(--xanh); text-decoration:underline; } .xl td.ca2 { background:var(--xanhvua); color:var(--dam); font-weight:700; font-size:16px; }
+.xl td.dauca { background:var(--xanh); color:var(--trenxanh); } .xl td.haica { color:var(--camc); font-weight:700; } .xl td.doix { color:var(--xanh); text-decoration:underline; } .xl td.ca2 { background:var(--xanhvua); color:var(--damchu); font-weight:700; font-size:16px; }
 .xl td.giaoca { background:var(--vang); } .xl td.thieu, .xl td.loi { background:var(--donhat); color:var(--do); font-weight:700; } .xl td.loi { text-decoration:line-through; }
-.xl td.cham, .xl td.chamng { background:var(--do) !important; color:#fff !important; font-weight:700; } .xl td.chamtruoc { background:var(--the) !important; color:var(--do) !important; box-shadow:inset 0 0 0 2px var(--do); }
-.xl .caS, .xl .caG, .xl .caC, .xl .caSC { font-weight:700; } .xl .caS { background:var(--xanhvua); color:var(--dam); } .xl .caC { background:var(--xanh); color:#fff; } .xl .caG { background:var(--dam); color:#fff; } .xl .caSC { background:var(--xam); color:var(--chu); } .xl td.cach { height:8px; border-left:0; border-right:0; background:var(--nen); }
+.xl td.cham, .xl td.chamng { background:var(--do) !important; color:var(--trenxanh) !important; font-weight:700; } .xl td.chamtruoc { background:var(--the) !important; color:var(--do) !important; box-shadow:inset 0 0 0 2px var(--do); }
+.xl .caS, .xl .caG, .xl .caC, .xl .caSC { font-weight:700; } .xl .caS { background:var(--xanhvua); color:var(--damchu); } .xl .caC { background:var(--xanh); color:var(--trenxanh); } .xl .caG { background:var(--dam); color:#fff; } .xl .caSC { background:var(--xam); color:var(--chu); } .xl td.cach { height:8px; border-left:0; border-right:0; background:var(--nen); }
 .xl th.lam { background:var(--dam); border-color:var(--dam); color:#fff; }
 .xl td[data-keo], .xl td.xe[draggable] { cursor:grab; } .xl td.tha { outline:3px solid var(--xanh) !important; outline-offset:-3px; background:var(--xanhvua) !important; color:var(--chu) !important; }
 .keo-lx .chinh1 td.ten[data-o*="|tv|"], .keo-tv .chinh1 td.ten[data-o*="|lx|"] { opacity:.35; }
-.bcong { --thanh:var(--xam); } .bcong th.lam { position:relative; } .bcong th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bcong th button { position:absolute; right:6px; top:2px; padding:1px 8px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; background:#fff; color:var(--dam); border:0; border-radius:6px; }
-.bcong td.tcg, .bnghi td.ly { font-size:13px; } .bgps tr:nth-child(2) th { font-size:12px; padding:0 1px; } .bgps td { padding:0 3px; } .bgps td.nho { font-size:13px; } .bgps td.loi2 { font-weight:700; } .bgps th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bgps th.lam { position:relative; } .bgps th button { position:absolute; right:6px; top:2px; padding:1px 8px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; background:#fff; color:var(--dam); border:0; border-radius:6px; } .bgps td button { padding:0 6px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; border-radius:6px; } .bnghi tr:nth-child(2) th { font-size:12px; padding:0 1px; } .bnghi td { padding:0 2px; } .bnghi th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bcong td.chc { text-align:left; font-variant-numeric:tabular-nums; } .bcong td.nhieu { --thanh:var(--cam); } .bcong td.it { --thanh:var(--xanhvua); }
+.bcong { --thanh:var(--xam); } .bcong th.lam { position:relative; } .bcong th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bcong th button { position:absolute; right:6px; top:2px; padding:1px 8px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--the); color:var(--chu); border:0; border-radius:6px; }
+.bcong td.tcg, .bnghi td.ly { font-size:13px; } .bgps tr:nth-child(2) th { font-size:12px; padding:0 1px; } .bgps td { padding:0 3px; } .bgps td.nho { font-size:13px; } .bgps td.loi2 { font-weight:700; } .bgps th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bgps th.lam { position:relative; } .bgps th button { position:absolute; right:6px; top:2px; padding:1px 8px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--the); color:var(--chu); border:0; border-radius:6px; } .bgps td button { padding:0 6px; font:12px -apple-system, "Segoe UI", Roboto, sans-serif; border-radius:6px; } .bnghi tr:nth-child(2) th { font-size:12px; padding:0 1px; } .bnghi td { padding:0 2px; } .bnghi th.lam i { font-weight:400; font-style:normal; opacity:.85; } .bcong td.chc { text-align:left; font-variant-numeric:tabular-nums; } .bcong td.nhieu { --thanh:var(--cam); } .bcong td.it { --thanh:var(--xanhvua); }
 .xl td[data-o], .xl td[data-xe], .xl td[data-to] { cursor:pointer; } .xl td[data-o]:hover, .xl td[data-xe]:hover, .xl td[data-to]:hover { outline:2px solid var(--xanh); outline-offset:-2px; }
 .the { background:var(--xanhnhat); color:var(--xanh); border-radius:6px; padding:1px 7px; font-size:12px; white-space:nowrap; }
+.dangre, .dangre * { cursor:grabbing !important; user-select:none; } @media (hover:none) { .chimay { display:none; } }
 #tyLe { min-width:58px; font-variant-numeric:tabular-nums; }
 .tin { display:flex; flex-wrap:wrap; gap:6px; padding:10px; position:sticky; left:0; }
 .tin span { background:var(--xam); border-radius:8px; padding:4px 10px; font-size:13px; } .tin .do { background:var(--donhat); color:var(--do); } .tin [data-thay], .tin [data-gps] { cursor:pointer; text-decoration:underline; } .tin .cham { background:var(--do); color:var(--trenxanh); font-weight:600; cursor:pointer; } .tin .cam { background:var(--cam); color:var(--camc); }
@@ -146,7 +150,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
   <div class="hang">
     <span class="nhom" id="man"><button data-v="hn">Hôm nay</button><button data-v="off">Đăng ký off</button><button data-v="kh">Sắp lịch</button><button data-v="bt">Bảng tài</button><button data-v="dc">Đối chiếu</button><button data-v="xe">Xe</button><button data-v="ns">Nhân sự</button></span>
     <span class="hang" id="tuyen"></span>
-    <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><button id="nap">Nạp Excel</button><button id="mk">Mật khẩu</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
+    <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><button id="doiMau"></button><button id="nap">Nạp Excel</button><button id="mk">Mật khẩu</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
   </div>
   <div class="hang" id="thanh" hidden>
     <span class="nhom" id="boNgay"><button id="ngayTruoc" aria-label="Ngày trước">‹</button><button id="ngay" title="Về ngày mai"></button><button id="ngaySau" aria-label="Ngày sau">›</button></span>
@@ -656,7 +660,7 @@ function veBang() {
   const vang = r => S.nhanSu.filter(p => p.tuyen === t && p.chuc === r && o.vang[p.ms]).map(p => esc(p.ten) + ' <span class="mo">' + esc(o.vang[p.ms]) + '</span>');
   const sauVe = () => { for (const o of $('khung').querySelectorAll('[data-note]')) gianNote(o); };
   const cg = (mau.nhom ? [['xanhvua', 'S: sáng'], ['dam', 'G: gãy'], ['xanh', 'C: chiều']] : [['xanh', 'Chuyến đầu ca']]).concat([['vang', 'Giao ca, đổi người'], ['cam', 'Lưu ý (2 ca, đi nhiều)'], ['do', 'Cảnh báo']], mau.ben.length > 1 ? [['xanhnhat', 'Xe xuất phát từ ' + mau.ben[0]]] : []);
-  const chuGiai = S.kieu === 'gio' ? '<div class="chugiai">' + cg.map(x => `<span><i style="background:var(--${x[0]})"></i>${esc(x[1])}</span>`).join('') + '</div>' : '';
+  const chuGiai = S.kieu === 'gio' ? '<div class="chugiai">' + cg.map(x => `<span><i style="background:var(--${x[0]})"></i>${esc(x[1])}</span>`).join('') + '<span class="chimay">Ctrl + lăn chuột: phóng to, thu nhỏ. Shift + lăn: qua lại. Nhấn giữ nút lăn: kéo bảng</span></div>' : '';
   $('khung').innerHTML = (tin.length ? '<div class="tin">' + tin.map(x => `<span class="${x[0]}"${x[2] ? ` data-${x[2]}="1"` : x[0] === 'cham' ? ' data-toi="1" title="Bấm để tới chỗ bị chạm"' : ''}>${esc(x[1])}</span>`).join('') + '</div>' : '') + chuGiai + (S.kieu === 'gio' ? veExcel(n, o, s, bd, mau) : theoXe() + '<div class="chan">' + ds('Lái xe nghỉ', vang('LX')) + ds('Tiếp viên nghỉ', vang('TV')) + ds('Lái xe dư, chưa có xe', s.du.lx.map(p => esc(tenNg(p)))) + ds('Tiếp viên dư, chưa có xe', s.du.tv.map(p => esc(tenNg(p)))) + '</div>');
   sauVe();
 }
@@ -1047,15 +1051,31 @@ $('xoayChon').onclick = () => {
   $('dong').onclick = () => h.close(); h.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; h.onclick = null; h.close(); const [g, ben] = b.dataset.x.split('|'); xoayXe(+g, ben === '' ? null : +ben); };
   h.showModal();
 };
+// nền sáng, nền tối: nút ghi nền sẽ đổi sang
+const veMau = () => { datMau(); $('doiMau').textContent = document.documentElement.dataset.mau === 'toi' ? 'Nền sáng' : 'Nền tối'; if (S.man === 'xe' && !$('khung').hidden) veBanDo(); };
+$('doiMau').onclick = () => { localStorage.setItem('dd_mau', document.documentElement.dataset.mau === 'toi' ? 'sang' : 'toi'); veMau(); };
+mayToi.addEventListener('change', veMau);
 // phóng to, thu nhỏ bảng tài
 let zoom = Math.min(2, Math.max(0.3, +localStorage.getItem('dd_zoom') || 1));
-function datZoom(z) {
-  const g = $('khung').querySelector('.giay'), kh = $('khung'), cu = zoom; zoom = Math.min(2, Math.max(0.3, Math.round(z * 20) / 20)); localStorage.setItem('dd_zoom', zoom); $('tyLe').textContent = Math.round(zoom * 100) + '%';
-  if (g) { const x = (kh.scrollLeft + kh.clientWidth / 2) / cu, y = (kh.scrollTop + kh.clientHeight / 2) / cu; g.style.zoom = zoom; kh.scrollLeft = x * zoom - kh.clientWidth / 2; if (kh.scrollTop > 0) kh.scrollTop = y * zoom - kh.clientHeight / 2; }
+function datZoom(z, e) { // e: vị trí chuột, chỗ đang trỏ vào giữ nguyên trên màn; không có thì giữ giữa khung nhìn
+  const g = $('khung').querySelector('.giay'), kh = $('khung'), cu = zoom; zoom = Math.min(2, Math.max(0.3, Math.round(z * 100) / 100)); localStorage.setItem('dd_zoom', zoom); $('tyLe').textContent = Math.round(zoom * 100) + '%'; if (!g || zoom === cu) return;
+  const r = kh.getBoundingClientRect(), mx = e ? e.clientX - r.left : kh.clientWidth / 2, my = e ? e.clientY - r.top : kh.clientHeight / 2, tr = g.previousElementSibling, dau = tr ? tr.offsetTop - kh.offsetTop * (tr.offsetParent !== kh) + tr.offsetHeight : 0;
+  const x = (kh.scrollLeft + mx) / cu, y = (kh.scrollTop + my - dau) / cu; g.style.zoom = zoom; kh.scrollLeft = x * zoom - mx; if (y > 0) kh.scrollTop = y * zoom + dau - my;
 }
-$('to').onclick = () => datZoom(zoom + 0.1); $('nho').onclick = () => datZoom(zoom - 0.1);
+$('to').onclick = () => datZoom(Math.round(zoom * 10 + 1) / 10); $('nho').onclick = () => datZoom(Math.round(zoom * 10 - 1) / 10);
 $('tyLe').onclick = () => { const g = $('khung').querySelector('.chinh1'); if (g) { const w = g.offsetWidth; datZoom(Math.floor(($('khung').clientWidth - 24) / w * 20) / 20); $('khung').scrollLeft = 0; } };
-$('khung').addEventListener('wheel', e => { if ((e.ctrlKey || e.metaKey) && $('khung').querySelector('.giay')) { e.preventDefault(); datZoom(zoom - Math.sign(e.deltaY) * 0.05); } }, { passive: false });
+// Chuột trên bảng tài: lăn để lên xuống, Shift + lăn để qua lại, Ctrl (hoặc ⌘) + lăn để phóng to thu nhỏ ngay chỗ đang trỏ. Chụm hai ngón trên bàn rê cũng là Ctrl + lăn.
+$('khung').addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey) || !$('khung').querySelector('.giay')) return; e.preventDefault(); datZoom(zoom * Math.exp(-Math.max(-60, Math.min(60, e.deltaMode ? e.deltaY * 20 : e.deltaY)) * 0.0025), e); }, { passive: false });
+// Nhấn giữ nút lăn rồi rê, hoặc nắm vào chỗ trống quanh bảng, để kéo bảng đi mọi hướng
+let re = null;
+$('khung').addEventListener('pointerdown', e => {
+  const kh = $('khung'), trong = e.button === 0 && e.pointerType === 'mouse' && kh.querySelector('.giay') && !e.target.closest('td, th, button, input, textarea, select, a, .tin, .note'); if (e.button !== 1 && !trong) return;
+  const r = kh.getBoundingClientRect(); if (e.clientX > r.left + kh.clientWidth || e.clientY > r.top + kh.clientHeight) return;   // đang nắm thanh cuộn
+  e.preventDefault(); re = { x: e.clientX, y: e.clientY, l: kh.scrollLeft, t: kh.scrollTop, id: e.pointerId }; kh.setPointerCapture(e.pointerId); kh.classList.add('dangre');
+});
+$('khung').addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });   // Windows: không bật chế độ tự cuộn
+$('khung').addEventListener('pointermove', e => { if (re && e.pointerId === re.id) { $('khung').scrollLeft = re.l + re.x - e.clientX; $('khung').scrollTop = re.t + re.y - e.clientY; } });
+for (const v of ['pointerup', 'pointercancel']) $('khung').addEventListener(v, () => { re = null; $('khung').classList.remove('dangre'); });
 $('sapLai').onclick = () => hoi('Sắp lại ngày này?', 'Web tính lại từ ngày hôm trước và danh sách off. Các chỗ đã sửa tay của ngày này sẽ mất.', 'Sắp lại', async () => {
   const k = khoaNgay(S.tuyen, S.ngay), luu = daLuu(S.tuyen, S.ngay); (lichSua[k] = lichSua[k] || []).push(nhap[k] ? JSON.stringify(nhap[k]) : ''); delete nhap[k]; quenLich();
   if (luu || lichPc(S.tuyen, S.ngay)) { const o = duKien(S.tuyen, S.ngay); if (!o.truoc) throw new Error('không có lịch ngày hôm trước để nối tiếp'); nhap[k] = SL.sap(o); quenLich(); }
@@ -1067,8 +1087,8 @@ $('luuBt').onclick = async () => {
   $('luuBt').disabled = false;
 };
 $('chep').onclick = async () => { // chép kèm màu, viền: dán vào Excel hay Google Sheets ra y như trên màn
-  const g = $('khung').querySelector('.chinh1'), b = g.cloneNode(true), a = [...g.querySelectorAll('th, td')], c = [...b.querySelectorAll('th, td')];
-  a.forEach((o, i) => { const z = getComputedStyle(o); c[i].removeAttribute('title'); c[i].removeAttribute('contenteditable'); c[i].style.cssText = `border:1px solid #000;text-align:center;font-family:Times New Roman;font-size:${o.classList.contains('tua') ? 20 : o.classList.contains('chieu') || o.classList.contains('phu') ? 14 : 11}pt;font-weight:${z.fontWeight};color:${z.color};background:${z.backgroundColor};mso-number-format:"\\@"`; });
+  const g = $('khung').querySelector('.chinh1'), b = g.cloneNode(true), a = [...g.querySelectorAll('th, td')], c = [...b.querySelectorAll('th, td')]; document.documentElement.dataset.mau = 'sang';   // dán vào Excel luôn là màu nền sáng
+  a.forEach((o, i) => { const z = getComputedStyle(o); c[i].removeAttribute('title'); c[i].removeAttribute('contenteditable'); c[i].style.cssText = `border:1px solid #000;text-align:center;font-family:Times New Roman;font-size:${o.classList.contains('tua') ? 20 : o.classList.contains('chieu') || o.classList.contains('phu') ? 14 : 11}pt;font-weight:${z.fontWeight};color:${z.color};background:${z.backgroundColor};mso-number-format:"\\@"`; }); datMau();
   const chu = [...g.rows].map(r => [...r.cells].map(o => o.textContent).join('\t')).join('\n');
   try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob(['<meta charset="utf-8">' + b.outerHTML], { type: 'text/html' }), 'text/plain': new Blob([chu], { type: 'text/plain' }) })]); bao('Đã chép. Mở Excel rồi dán vào.'); } catch (e) { bao('Trình duyệt không cho chép.'); }
 };
@@ -1256,7 +1276,7 @@ async function tai(thang) {
   finally { if (l === luot) $('khung').style.opacity = ''; }
 }
 // ---------- đăng nhập ----------
-$('tyLe').textContent = Math.round(zoom * 100) + '%';
+$('tyLe').textContent = Math.round(zoom * 100) + '%'; veMau();
 function moCua() { the = ''; localStorage.removeItem('dd_the'); S.nhanSu = []; S.off = {}; S.offTruoc = {}; S.offSau = {}; S.bang = []; S.mau = {}; S.ghiChu = {}; S.congCb = {}; S.gioCb = {}; S.khac = {}; S.pc = {}; S.dc = {}; S.gps = {}; S.dem = {}; S.demN = {}; S.hoSo = {}; S.tms = {}; S.nguoiLa = {}; VT = null; for (const k in nhap) delete nhap[k]; quenLich(); $('khung').innerHTML = ''; if ($('hop').open) $('hop').close(); $('dau').hidden = $('khung').hidden = true; $('cua').hidden = false; $('cMk').focus(); }
 function vao(t) { if (t) { the = t; localStorage.setItem('dd_the', t); } $('cua').hidden = true; $('dau').hidden = $('khung').hidden = false; $('khung').innerHTML = '<div class="trong">Đang tải…</div>'; return tai(S.thang); }
 const cau = e => String(e.message || e).replace(/^./, c => c.toUpperCase()) + '.';

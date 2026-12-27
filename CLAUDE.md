@@ -54,6 +54,8 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Ngày mai ai đã xin nghỉ thì hôm nay ưu tiên cho chạy ca chiều (`GIA.maiNghi`), để ngày nghỉ rơi đúng lúc chiều lên sáng.
 - Sửa bộ sắp thì thử lại bằng chuyến thật 1–2 tháng gần nhất (cho đúng những người có mặt từng ngày rồi so lật ca, 2 ca, lệch công với thực tế), đừng chỉ thử với ngày nghỉ bịa.
 - Màn **Sắp lịch** (`veKeHoach`): lưới người × ngày của tháng, ngày qua là số chuyến thật, ngày tới là lịch web sắp. Bấm ô để cho nghỉ, bấm ngày để mở bảng tài, "Lưu lịch…" lưu nhiều ngày.
+- **Nền sáng, nền tối** (anh yêu cầu 27/12/2026): `data-mau` trên thẻ html, nút `#doiMau`, nhớ ở `dd_mau`, chưa chọn thì theo máy. Thêm màu mới thì khai cả 2 bộ. Chữ trên nền `--xanh`, `--do` dùng `--trenxanh`; chữ đậm trên `--xanhvua` dùng `--damchu`. "Chép sang Excel" luôn lấy màu nền sáng.
+- **Chuột trên bảng tài:** lăn = lên xuống, Shift + lăn = qua lại, Ctrl/⌘ + lăn = phóng to thu nhỏ tại chỗ trỏ (`datZoom(z, e)`), nhấn giữ nút lăn hoặc nắm chỗ trống = kéo bảng.
 - Màn Bảng tài giữ **bố cục** như file Excel của anh (tiêu đề, cột, bảng bàn giao, danh sách xuống ca); tuyến 55 có cột CA.
   Khung giờ, cách xoay xe, đổi ca đều theo bảng tài có sẵn của anh, đừng tự bày luật mới.
 - **Màu thống nhất cả web** (anh yêu cầu): chỉ dùng các biến ở đầu `<style>`, mỗi màu một nghĩa. Xanh dương các mức = khung, nút, bình thường, chuyến đầu ca;
