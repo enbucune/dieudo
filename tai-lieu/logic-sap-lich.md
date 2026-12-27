@@ -19,12 +19,13 @@ Web chỉ **đọc** Citybus, không tự ghi lên đó.
 
 ## Mỗi ngày web làm gì
 
-### 1. Lấy số thật từ Citybus
-- Hôm nay điều độ phân công xe nào, người nào. Lấy trước giờ chạy, vì trong ngày xe hay bị đổi.
-- Hôm qua và hôm nay ai chạy, mấy giờ đi, mấy giờ về.
-- Từ đầu tháng mỗi người đã chạy bao nhiêu chuyến, tính mọi tuyến.
+### 1. Nối từ bảng tài hôm qua
+- **Bảng tài hôm nay luôn nối từ bảng tài hôm qua** trên web: xe xoay tiếp, ai đang ca nào, ai về khuya. Điều độ sửa bảng hôm nay rồi Lưu thì mai nối theo bản đã sửa.
+- Bảng hôm nay đứng yên: qua ngày mới, ai mở web đầu tiên thì web **tự chốt** bảng của ngày đó. Bấm **Chép sang Excel** thì bảng đó cũng được lưu luôn.
+- **Citybus chỉ để đếm** mỗi người đã đi bao nhiêu chuyến trong tháng, tính mọi tuyến, tên tài xế thì dò lại bằng GPS3. **Ai đi ít được ưu tiên lên ca, ai đi nhiều được nghỉ trước.** Phân công trên Citybus không làm đổi bảng tài.
+- Ai vắng, ai chạy thay hôm qua cũng lấy từ số chuyến đó, để người chạy thay về khuya không bị xếp đi sớm.
 
-Lấy lúc 3 giờ sáng và khi có người mở web, 30 phút mới hỏi lại một lần.
+Số chuyến lấy lúc 3 giờ sáng và khi có người mở web, 30 phút mới hỏi lại một lần.
 
 ### 2. Xếp xe
 - Giờ xuất bến giữ nguyên theo khung của tuyến.
@@ -70,15 +71,13 @@ Web **không** tự lấy người đang off, cũng không tự lấy người t
 - Nút **Tự xếp ngày nghỉ**: web chọn cho mỗi người đủ 4 ngày NT trong tháng từ các ngày nên nghỉ, cách nhau ít nhất 3 ngày. Điều độ xem danh sách rồi mới bấm ghi. Ngày đã đăng ký giữ nguyên.
 
 ## Có người bận đột xuất
-1. **3 giờ sáng** web chốt bảng phân công trên Citybus làm **lịch gốc** của ngày đó.
-2. **Trong ngày** ai chạy chuyến nào thì lấy theo Lịch chạy trên Citybus. Tài xế thì dò thêm thẻ trên GPS3: GPS3 thấy người khác lái thì chuyến tính cho người đó. Tiếp viên không quẹt thẻ nên theo Citybus.
-3. **So với lịch gốc theo từng xe**, hiện ở Bảng tài của ngày đó, bảng **Lịch xếp và người chạy thật**: ai vắng, ai nghỉ giữa chừng, ai chạy thay, ai dư ai thiếu mấy chuyến, chuyến nào mất. Màn Hôm nay cũng báo.
-4. **Sắp ngày mai, ngày mốt** theo số chạy thật: người chạy thay nhiều chuyến thì được nghỉ trước, người vắng tính là đã nghỉ, ai về khuya thì tránh xếp ca sáng.
-5. Người đó mai còn bận thì bấm **Mai nghỉ** ngay trong bảng, web tự sắp người khác.
+1. So **bảng tài đã lưu** của ngày đó với số chuyến mỗi người chạy thật (Citybus, tài xế dò lại bằng GPS3).
+2. Web chỉ ra ai vắng, ai bớt chuyến, ai chạy thay, ai không có trong bảng mà có chạy. Xem ở Bảng tài của ngày đó, màn Hôm nay cũng báo.
+3. **Sắp ngày mai, ngày mốt:** người chạy thay nhiều chuyến thì được nghỉ trước, người vắng tính là đã nghỉ, ai về khuya thì tránh xếp ca sáng.
+4. Người đó mai còn bận thì bấm **Mai nghỉ** ngay trong bảng, web tự sắp người khác.
 
+- Bảng tài trên web mà trùng dưới 85% số người đang chạy thật thì web chỉ báo là bảng chưa đúng, không kể tên từng người.
 - GPS3 sai thẻ thì bấm **Citybus đúng**, chuyến trả về cho người Citybus ghi. Thẻ chỉ khớp một phần chuyến thì web ghi "chưa chắc" và không tự chuyển.
-- Bảng phân công có chuyến đứng tên người khác chen giữa ca, trước và sau đều là một người, thì web báo **có thể nhập nhầm mã** ngay từ tối hôm trước.
-- Mất chuyến thì các xe hay dồn lên chạy chuyến của nhau. Tổ lái vẫn đi theo xe của mình thì web không coi là đổi người.
 - Đi trễ dưới 60 phút vẫn coi là sẽ chạy, chưa tính mất chuyến.
 
 ## Màn Đối chiếu: hôm đó ai đi bao nhiêu chuyến

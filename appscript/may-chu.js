@@ -239,7 +239,7 @@ function json_(o) { const j = JSON.stringify(o); if (j.length > 45000) throw new
 // Cột Dữ liệu: mảng lốt, hoặc { lot, cx } khi có rút / thêm xe giữa ngày
 function moBang_(x) { const d = JSON.parse(x.lot); if (Array.isArray(d)) x.lot = d; else { x.lot = d.lot; if (d.cx) x.cx = d.cx; if (d.sua) x.sua = d.sua; if (d.a != null) x.a = d.a; } return x; }
 // Lưu bảng tài 1 ngày. "cu" = lúc lưu mà web đang thấy ('' = chưa có); khác thì người khác vừa lưu, không đè.
-function luuBang_(ngay, tuyen, lot, cu, cx, sua, a) { // a: số xe ở bến đầu khi điều độ chia khác mặc định
+function luuBang_(ngay, tuyen, lot, cu, cx, sua, a, tu) { // a: số xe ở bến đầu khi điều độ chia khác mặc định; tu: web tự chốt, không phải điều độ bấm Lưu
   ngay = ngay_(ngay); tuyen = tuyen_(tuyen);
   if (!Array.isArray(lot) || !lot.length || lot.length > 40) throw new Error('Bảng tài trống');
   const chu = v => { v = String(v || ''); if (!/^[0-9A-Z]{0,12}$/.test(v)) throw new Error('Dữ liệu không đúng'); return v; };
@@ -258,9 +258,9 @@ function luuBang_(ngay, tuyen, lot, cu, cx, sua, a) { // a: số xe ở bến đ
   return khoa_(() => {
     const t = tBang_(so_()), d = doc_(t, 5), i = d.findIndex(r => r[0] === ngay && r[1] === tuyen);
     if ((i < 0 ? '' : d[i][4]) !== (cu || '')) throw new Error('Người khác vừa lưu bảng tài ngày này, tải lại trang để xem');
-    const r = [ngay, tuyen, 'web', j, luc_()];
+    const r = [ngay, tuyen, tu ? 'tu' : 'web', j, luc_()];
     if (i < 0) ghi_(t, d.filter(x => x[0]).concat([r]), 5); else t.getRange(i + 2, 1, 1, 5).setNumberFormat('@').setValues([r]);
-    return moBang_({ ngay: ngay, tuyen: tuyen, nguon: 'web', lot: j, luc: r[4] });
+    return moBang_({ ngay: ngay, tuyen: tuyen, nguon: r[2], lot: j, luc: r[4] });
   });
 }
 // Đổi 1 người trong bảng bàn giao phương tiện. Người đó đang ôm chỗ khác thì 2 người đổi chỗ cho nhau.

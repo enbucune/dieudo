@@ -45,11 +45,11 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   hoặc khoá `tuyến` (số ban đầu). `duXe` tự thêm xe dự phòng hoặc bớt xe; hết xe dự phòng thì lốt vẫn có, biển số để trống, báo đỏ CHƯA CÓ XE. Hết người rảnh thì `lap` xếp người chạy 2 ca,
   ưu tiên người ít chuyến, không để trống. Ai đăng ký off thì vẫn luôn được nghỉ. Người mượn tuyến khác web không tự lấy.
 - **Thực tế luôn khác dự tính** (anh nhắc 26/12/2026): có người báo bận sau khi chốt lịch thì `SL.thayNguoi` thay người đó, ai không liên quan giữ chỗ (nút Báo bận, hoặc bấm dòng đỏ "đã off mà còn lịch").
-  Lịch ngày sau nối theo **người chạy thật trên Citybus**, không theo lịch trên web: `congMoi_` (web mở ra thì hỏi hôm qua, hôm nay, 30 phút/lần) và lịch 3 giờ sáng lưu `gio` = [phút đi, phút về, số chuyến] từng người.
-  Trong bộ sắp, `o.gioQua` và `lichSu[].ca` là số thật; thiếu thì mới dùng lịch trên web.
-- **Mục tiêu: hệ thống tự động sắp lịch cho nhân viên** (anh nói 26/12/2026), điều độ chỉ xem lại. Không cần bấm Lưu mỗi ngày: máy chủ lấy **bảng phân công trên Citybus** (`phanCong_`, trang "Phân công Citybus")
-  lúc 3 giờ sáng hoặc khi mở web, chỉ khi ≥ 60% chuyến chưa chạy, vì trong ngày xe bị dồn đổi nên không còn đúng thứ tự gốc. `SL.tuPhanCong` dựng lại thành lịch, `duKien` lấy đó làm mốc cho ngày sau.
-  Thứ tự ưu tiên của 1 ngày: bản đang sửa, bản đã lưu, phân công Citybus, rồi mới tới web tự sắp.
+  **Anh chốt 27/12/2026: bảng tài nối từ bảng tài hôm trước trên web, KHÔNG lấy theo phân công Citybus. Citybus (đã sửa theo GPS3) chỉ để đếm ai đi nhiều, ai đi ít mà ưu tiên lên ca** (`chuyen`, `lien`, `nghiDai`).
+  `gioQuaCua`: giờ về hôm trước lấy theo bảng tài, Citybus chỉ cho biết ai vắng, ai chạy thay. `lichPc` chỉ còn làm bảng gốc cho ngày tới `PC_GOC` (27/12/2026).
+  `tuChot`: qua ngày mới, web mở lần đầu thì lưu luôn bảng hôm nay (nguồn `tu`) để ngày sau có gốc đứng yên; Chép sang Excel cũng lưu. Thử: `node thu/noi-bang.js`.
+- **Mục tiêu: hệ thống tự động sắp lịch cho nhân viên** (anh nói 26/12/2026), điều độ chỉ xem lại, không cần bấm Lưu mỗi ngày.
+  Thứ tự ưu tiên của 1 ngày: bản đang sửa, bản đã lưu hoặc đã chốt, rồi tới web tự sắp nối từ hôm trước.
 - Người 5 ngày liền không chạy tuyến nào và không đăng ký off (`nghiDai`, `NGHI_DAI`) thì web tạm không xếp: đo 56 ngày thật, nghỉ 5 ngày liền thì chỉ 35% hôm sau đi lại. Có tên trên Citybus lại hoặc bấm "Cho chạy lại" thì xếp như thường.
 - Ngày mai ai đã xin nghỉ thì hôm nay ưu tiên cho chạy ca chiều (`GIA.maiNghi`), để ngày nghỉ rơi đúng lúc chiều lên sáng.
 - Sửa bộ sắp thì thử lại bằng chuyến thật 1–2 tháng gần nhất (cho đúng những người có mặt từng ngày rồi so lật ca, 2 ca, lệch công với thực tế), đừng chỉ thử với ngày nghỉ bịa.
@@ -88,9 +88,8 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Citybus giữ 2 dòng cùng lịch chạy khi đề xuất mất chuyến rồi ghi lại: `boTrung_` (và `bo_trung` trong lay-cong.py) bỏ dòng `PROPOSE_LOST_TRIP`, nếu không công bị đếm 2 lần.
 - **Ngày nghỉ**: ô có dấu "–" ở màn Đăng ký off là ngày web đang cho nghỉ sẵn. Nút "Tự xếp ngày nghỉ" (`chonNghi`, `offNhieu_`) ghi NT cho đủ 4 ngày/người từ các ngày đó, có xem trước rồi mới ghi.
 - **Màn Hôm nay** (`veHomNay`, mở web là vào đây; anh yêu cầu 26/12/2026: hoàn thiện theo workflow 1 điều độ): 7 việc x 4 tuyến theo thứ tự trong ngày: xe, người, ai chạy khác lịch, số chuyến hôm qua khớp GPS không, lịch ngày mai, off 7 ngày tới, giấy tờ và xưởng. Bấm ô nào thì tới đúng tuyến, đúng ngày (`toiMan`).
-- **Bận đột xuất, chạy thay** (anh yêu cầu 27/12/2026: so Citybus và GPS3 xem ai chạy thật, ai nhiều ai ít, để sắp ngày mốt): `daChotPc_` giữ bảng phân công lấy từ 3 giờ sáng của chính ngày đó làm lịch gốc, không đè nữa;
-  `khacLich_` so theo xe (không theo chuyến, vì mất chuyến là xe dồn lên nhau), ghi trang "Chạy khác lịch", web nhận ở `S.khac`, hiện bằng `chayKhac` / `bangKhac`. `S.congCb`, `S.gioCb` là số Citybus nguyên gốc; `S.cong`, `S.gio` là số đã sửa theo GPS3 (`tinhThat`, chạy trong `quenLich`), mọi chỗ tính công và sắp lịch dùng bản đã sửa.
-  Thử: `node thu/ngay-gia.js`.
+- **Bận đột xuất, chạy thay** (anh yêu cầu 27/12/2026): `chayKhac` so bảng tài đã lưu với số chuyến chạy thật của từng người, trùng dưới 85% số người thì coi là bảng trên web chưa đúng. Máy chủ vẫn ghi trang "Chạy khác lịch" (`khacLich_`, so theo xe) chỉ để biết ai thay ai.
+  `S.congCb`, `S.gioCb` là số Citybus nguyên gốc; `S.cong`, `S.gio` là số đã sửa theo GPS3 (`tinhThat`, chạy trong `quenLich`), mọi chỗ tính công và sắp lịch dùng bản đã sửa. Thử: `node thu/ngay-gia.js`.
 - **Màn Đối chiếu** (`veDoiChieu`; anh chốt 27/12/2026: chỉ quan tâm hôm đó tài xế, tiếp viên đi bao nhiêu chuyến và khớp GPS không, vì điều hành trực tuyến hay chỉnh nhầm tên tài xế; KHÔNG cần EBMS, bản có EBMS ở commit 4313c13): `appscript/dem-chuyen.js`.
   `demGps_` đếm từng người theo Citybus và GPS3 (thẻ quẹt + báo cáo ra vào trạm `stationsinout`, có tên tài xế lúc rời bến, vào bến). `soGpsKy_` dùng lịch sử chỉnh (`lichSu_`, `/assignment-history`) để tách "chỉnh nhầm" với "người trước quên rút thẻ". Mỗi đêm `demDem_` đếm hôm qua.
   Đo 23–26/12: 2.355 chuyến GPS đều thấy xe chạy, tên khớp trên 99%; gài 400 lần đổi nhầm tên thì 388 lần chỉ đúng người.
