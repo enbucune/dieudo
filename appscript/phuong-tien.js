@@ -82,6 +82,8 @@ function dungGps_(the, ngay, bien) { // { biển số: [{ a, z, p }] }: các l�
   const cua = maXeGps_(the, bien), kq = {}; if (!Object.keys(cua).length) return kq;
   trangGps_(the, 'stop-report', ngay, ngay, Object.keys(cua)).forEach(x => { const b = cua[x.vehicleId]; if (b && x.totalTimeStop >= 5 && x.startLatitude) (kq[b] = kq[b] || []).push({ a: String(x.startTime).slice(0, 16), z: String(x.endTime).slice(0, 16), p: [x.startLatitude, x.startLongitude] }); }); return kq;
 }
+// Báo cáo dừng của GPS3 chỉ có lần dừng đã kết thúc: thêm lần đang đứng, không thì xe nằm xưởng cả ngày rồi nhích trong sân sẽ bị tưởng là vừa mới vào
+function dungNay_(dung, vt) { const gio = ms => new Date(ms + 7 * 36e5).toISOString().slice(0, 16), n = Date.now(); Object.keys(vt || {}).forEach(b => { const g = vt[b]; if (g[2] < 5 && g[4] >= 3) (dung[b] = dung[b] || []).push({ a: gio(n - g[4] * 6e4), z: gio(n), p: [g[0], g[1]] }); }); return dung; }
 function kmNgay_(the, bien) { // { biển số: { ngay: { ngày: km }, ho: đồng hồ km GPS } } của 90 ngày; GPS3 chỉ cho hỏi 1 lần tối đa 1 tháng
   const cua = maXeGps_(the, bien), n = nayVn_(), kq = {}; if (!Object.keys(cua).length) return kq;
   for (let i = 0; i < 90; i += 30) trangGps_(the, 'storage-km-report', congNgay_(n, -i - 30), congNgay_(n, -i - 1), Object.keys(cua)).forEach(x => { const b = cua[x.vehicleId], d = String(x.date).slice(0, 10); if (!b) return; const k = kq[b] = kq[b] || { ngay: {}, ho: 0, d: '' }; k.ngay[d] = Math.max(0, +x.ariseKmGPS || 0); if (d > k.d) { k.d = d; k.ho = +x.lastKmGPS || 0; } }); return kq;
@@ -94,7 +96,7 @@ function xeNhanh_() { // vài giây: đề xuất mới trên TMS, lượt vào 
   try { const t = vaoTms_(); if (t) { const d = donMoi_(t, co, can); Object.keys(d).forEach(b => { sua[b] = { don: d[b] }; }); ghiTms_(); } } catch (e) { ghiTms_(e); }
   try {
     const vt = viTri_().xe, don = b => ((sua[b] || {}).don || []).concat(((co[b] || { x: {} }).x.don) || []), xem = Object.keys(can).filter(b => vt[b] && Object.keys(XUONG_).some(x => cachKm_(vt[b], XUONG_[x].p) < XUONG_[x].r) || don(b).some(o => o.ngay.slice(0, 10) >= congNgay_(n, -3)) || (((co[b] || { x: {} }).x.luot) || []).some(l => l.ra.slice(0, 10) >= congNgay_(n, -1)));
-    if (xem.length) { const d = dungGps_(theGps_(), n, xem); xem.forEach(b => { const l = luotXuong_(d[b] || [], don(b)); if (l.length) (sua[b] = sua[b] || {}).luot = l; }); }
+    if (xem.length) { const d = dungNay_(dungGps_(theGps_(), n, xem), vt); xem.forEach(b => { const l = luotXuong_(d[b] || [], don(b)); if (l.length) (sua[b] = sua[b] || {}).luot = l; }); }
   } catch (e) { console.log('Lượt xưởng: ' + e.message); }
   if (Object.keys(sua).length) luuXeHs_(sua);
 }
@@ -105,6 +107,7 @@ function xeDu_(the) { // khoảng 1 phút: từng xe một, chạy mỗi đêm h
   try {
     const g = theGps_(), km = kmNgay_(g, ds), don = b => (sua[b] || {}).don || ((co[b] || { x: {} }).x.don) || [], dung = {};
     for (let i = tt_().getProperty('XE_DU') ? 2 : 8; i >= 0; i--) { const h = i > 2 ? ds.filter(b => don(b).some(o => o.ngay.slice(0, 10) >= congNgay_(n, -9))) : ds, d = h.length ? dungGps_(g, congNgay_(n, -i), h) : {}; Object.keys(d).forEach(b => { dung[b] = (dung[b] || []).concat(d[b]); }); }   // lần đầu xem lại 8 ngày cho xe có đề xuất
+    try { dungNay_(dung, viTri_().xe); } catch (e) { /* thiếu vị trí hiện tại vẫn ghi được lượt đã xong */ }
     ds.forEach(b => { const k = km[b] && kmXe_(don(b), km[b].ngay, km[b].ho), l = luotXuong_(dung[b] || [], don(b)); if (k) o(b).k = k; if (l.length) o(b).luot = l; });
   } catch (e) { console.log('Km, lượt xưởng: ' + e.message); }
   if (Object.keys(sua).length) luuXeHs_(sua); if (du) tt_().setProperty('XE_DU', luc_()); return du;
