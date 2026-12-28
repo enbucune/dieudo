@@ -15,8 +15,13 @@ const PT = (function () {
   // Mốc bảo dưỡng xe điện theo lịch sử TMS của 47 xe: 10.000, 20.000, 40.000, 80.000, 120.000 rồi cứ thêm 40.000
   const mocKe = m => [1e4, 2e4, 4e4, 8e4].find(x => x > m) || (Math.floor(m / 4e4) + 1) * 4e4;
   // Trả { n: km hiện tại, xong: mốc đã làm, ngay, luc: km lúc làm, ke: mốc tới, con: km còn lại (âm = quá), du: ngày dự kiến tới mốc, ngayNua, muc: 'do' quá mốc | 'cam' sắp tới | '', chu }; chưa biết km thì null
-  function baoDuong(hs, homNay) {
-    if (!hs.km || !hs.km.n) return null; const n = hs.km.n, tb = hs.km.tb, moc = hs.moc || {}, M = Object.keys(moc).map(Number).sort((a, b) => b - a), cao = M[0] || 0, k0 = cao ? moc[cao][1] : 0;
+  // Km lúc này = km tới hết ngày hs.km.den + các ngày máy chủ chưa kịp lấy (theo trung bình) + km hôm nay trên GPS; xưởng mới ghi hôm nay thì chỉ cộng phần chạy sau giờ ghi
+  function kmNay(hs, homNay, g, now) {
+    const k = hs.km, goc = String(k.goc || ''), nay = g && g[7] && String(g[3]).slice(0, 10) === homNay ? g[7] : 0; if (!homNay) return k.n; if (goc.slice(0, 10) === homNay) { const p = +goc.slice(11, 13) * 60 + +goc.slice(14, 16); return Math.round(k.n + nay * Math.min(1, Math.max(0, (now - p) / Math.max(1, now - 300)))); }
+    return Math.round(k.n + (k.den ? k.tb * Math.max(0, cach(k.den, homNay) - 1) : 0) + nay);
+  }
+  function baoDuong(hs, homNay, g, now) {
+    if (!hs.km || !hs.km.n) return null; const n = kmNay(hs, homNay, g, now), tb = hs.km.tb, moc = hs.moc || {}, M = Object.keys(moc).map(Number).sort((a, b) => b - a), cao = M[0] || 0, k0 = cao ? moc[cao][1] : 0;
     const thay = cao > n + 1e4 && k0 > 0 && k0 <= n + 2000 && n - k0 < 6e4, m = thay ? cao : M.find(x => x <= n + 1e4) || 0, luc = m ? moc[m][1] || 0 : 0, ke = mocKe(m), con = thay ? k0 + ke - m - n : ke - n;   // thay: đồng hồ xe đã thay, chạy lại từ số nhỏ (50H89415 làm mốc 120.000 lúc đồng hồ 73.013) thì tính từ lần làm đó
     const nua = tb > 0 ? Math.ceil(con / tb) : null, du = nua != null && homNay ? new Date(Date.parse(homNay + 'T00:00Z') + nua * 864e5).toISOString().slice(0, 10) : '', ra = { n, xong: m, ngay: m ? moc[m][0] : '', luc, ke, con, ngayNua: nua, du, thay };
     if (!m) return Object.assign(ra, { muc: n > 12000 ? 'do' : con <= BAO_KM ? 'cam' : '', chu: `Chưa thấy ghi bảo dưỡng lần nào, đã chạy ${soN(n)} km` });
@@ -50,7 +55,7 @@ const PT = (function () {
     if (kq.loai !== 'xuong' && kq.loai !== 'cho' && cuoi && cuoi.ra.slice(0, 10) === q.homNay) { const d = song.find(d => d.noi === cuoi.x && phut(d.ngay, cuoi.ra) >= -60); kq.phu = [kq.phu, `Rời xưởng ${ten(cuoi.x)} lúc ${cuoi.ra.slice(11)}` + (d ? ': ' + cat(d.nd) : '')].filter(Boolean).join('. '); }
     if (ghi.gc && kq.loai !== 'hu') kq.phu = [kq.phu, 'Ghi chú: ' + ghi.gc].filter(Boolean).join('. ');
     giayTo(hs, q.homNay).forEach(z => { if (z.muc) them('giay', z.muc, z.con < 0 ? `${z.ten} đã hết hạn ${ngayDu(z.d)}` : `${z.ten} hết hạn ${ngayDu(z.d)}, còn ${z.con} ngày`); });
-    const b = baoDuong(hs, q.homNay); if (b && b.muc) them('bd', 'cam', b.chu);   // ở màn chung chỉ để ý, đỏ dành cho việc phải làm ngay trong ngày
+    const b = baoDuong(hs, q.homNay, q.g, q.now); if (b && b.muc) them('bd', 'cam', b.chu);   // ở màn chung chỉ để ý, đỏ dành cho việc phải làm ngay trong ngày
     kq.viec = viec.filter(v => v.muc); kq.gap = kq.viec.some(v => v.muc === 'do') ? 'do' : kq.viec.length ? 'cam' : ''; return kq;
   }
   return { TT_DON, CHO, GHI, giayTo, baoDuong, mocKe, taiXuong, xet, soN, ngan, ngayDu, gioNgan };

@@ -21,12 +21,14 @@ function donGon_(x) { // 1 đề xuất trên TMS -> dạng gọn; việc nội 
   const nd = chu_(String(x.check_in_out_summary || '') + ' ' + String(x.suggest_content || '')).replace(/\s*✓\s*[-+.]*\s*/g, ' · ').replace(/^[\s·\-+]+/, '').replace(/^(.{217}).{4,}$/, '$1…'), ng = (s, n) => { const d = String(s || ''); return /^20\d\d-/.test(d) ? d.slice(0, n) : ''; };
   return { ma: String(x.vehice_in_out_code), ngay: ng(x.suggest_date, 16), tt: +x.request_status || 0, xong: ng(x.expected_date, 10), noi: XUONG_TMS_[x.branch_repair_id] || chu_(x.Branch_repair_name).slice(0, 40), nd: nd, km: Math.round(+x.km || 0), moc: mocBd_(nd), vt: /^XUAT /.test(hoaTron_(nd)) ? 1 : 0 };
 }
-// Km hiện tại = số km xưởng gõ lúc xe vào + km GPS chạy từ hôm đó. Xưởng hay gõ nhầm (73.013, 938.702), đồng hồ km GPS thì 5/47 xe sai cả trăm nghìn km, nên không tin riêng số nào:
+// Km tới hết hôm qua = số km xưởng gõ lúc xe vào + phần còn lại của ngày đó (theo giờ đề xuất, xe chạy 5:00-22:30) + km GPS các ngày sau; web cộng thêm km hôm nay. So 89 cặp lần xưởng ghi (28/12/2026): lệch thường 37 km, 80% dưới 84 km.
+// Xưởng hay gõ nhầm (73.013, 938.702), đồng hồ km GPS thì 5/47 xe sai cả trăm nghìn km, nên không tin riêng số nào:
 // quy hết các số ra km hôm nay rồi lấy số mới nhất mà nhiều số khác cùng ra gần bằng (lệch dưới 2.500 km). ngayKm = { 'yyyy-mm-dd': km chạy trong ngày }, dongHo = đồng hồ km GPS
+const phanNgay_ = s => Math.min(1, Math.max(0, (22.5 - (+s.slice(11, 13) + s.slice(14, 16) / 60)) / 17.5));   // phần quãng đường còn lại trong ngày sau giờ này
 function kmXe_(don, ngayKm, dongHo) {
   const ng = Object.keys(ngayKm || {}).sort(), dau = ng[0], den = ng[ng.length - 1], gan = ng.slice(-14), tb = gan.length ? gan.reduce((a, d) => a + ngayKm[d], 0) / gan.length : 0;
   const doc = don.filter(x => x.ngay && x.km >= 500 && x.km < 9e5 && !(x.moc && x.km < x.moc - 8000)).sort((x, y) => x.ngay < y.ngay ? 1 : -1); if (!doc.length || !ng.length) return null;
-  const het = doc.map(x => { const g = x.ngay.slice(0, 10), xa = Math.max(0, phutCach_(g + 'T00:00', dau + 'T00:00') / 1440 - 1); return { g: g, xa: xa, n: x.km + tb * xa + ng.filter(d => d > g).reduce((a, d) => a + ngayKm[d], 0) }; });
+  const het = doc.map(x => { const g = x.ngay.slice(0, 10), xa = Math.max(0, phutCach_(g + 'T00:00', dau + 'T00:00') / 1440 - 1); return { g: x.ngay, xa: xa, n: x.km + tb * xa + (ngayKm[g] || 0) * phanNgay_(x.ngay) + ng.filter(d => d > g).reduce((a, d) => a + ngayKm[d], 0) }; });
   const trong = het.filter(q => !q.xa), quy = trong.length > 1 ? trong : het, ho = q => 2500 + 60 * q.xa, khop = quy.map(q => quy.filter(r => r !== q && Math.abs(r.n - q.n) <= ho(q) + 60 * r.xa).length + (dongHo && Math.abs(dongHo - q.n) <= ho(q) ? 1 : 0)), max = Math.max.apply(null, khop), q = quy[khop.findIndex(k => k * 2 >= max)];
   const n = q.xa > 0 && dongHo && Math.abs(dongHo - q.n) <= ho(q) ? dongHo : q.n; return { n: Math.round(n), den: den, tb: Math.round(tb), goc: q.g };   // số xưởng gõ quá 90 ngày thì đồng hồ GPS (nếu hợp) sát hơn
 }
@@ -113,13 +115,13 @@ function xeDu_(the) { // khoảng 1 phút: từng xe một, chạy mỗi đêm h
   try { const t = vaoTms_(); if (t) { const d = donTungXe_(t, co, ds); Object.keys(d).forEach(b => { o(b).don = d[b]; o(b).du = 1; }); ghiTms_(); du = true; } } catch (e) { ghiTms_(e); }
   try {
     const g = theGps_(), km = kmNgay_(g, ds), don = b => (sua[b] || {}).don || ((co[b] || { x: {} }).x.don) || [], dung = {};
-    for (let i = tt_().getProperty('XE_DU') ? 2 : 8; i >= 0; i--) { const h = i > 2 ? ds.filter(b => don(b).some(o => o.ngay.slice(0, 10) >= congNgay_(n, -9))) : ds, d = h.length ? dungGps_(g, congNgay_(n, -i), h) : {}; Object.keys(d).forEach(b => { dung[b] = (dung[b] || []).concat(d[b]); }); }   // lần đầu xem lại 8 ngày cho xe có đề xuất
+    for (let i = tt_().getProperty('XE_DU_2') ? 2 : 8; i >= 0; i--) { const h = i > 2 ? ds.filter(b => don(b).some(o => o.ngay.slice(0, 10) >= congNgay_(n, -9))) : ds, d = h.length ? dungGps_(g, congNgay_(n, -i), h) : {}; Object.keys(d).forEach(b => { dung[b] = (dung[b] || []).concat(d[b]); }); }   // lần đầu xem lại 8 ngày cho xe có đề xuất
     try { dungNay_(dung, viTri_().xe); } catch (e) { /* thiếu vị trí hiện tại vẫn ghi được lượt đã xong */ }
     ds.forEach(b => { const k = km[b] && kmXe_(don(b), km[b].ngay, km[b].ho), l = luotXuong_(dung[b] || [], don(b)); if (k) o(b).k = k; if (l.length) o(b).luot = l; });
   } catch (e) { console.log('Km, lượt xưởng: ' + e.message); }
-  if (Object.keys(sua).length) luuXeHs_(sua); if (du) tt_().setProperty('XE_DU', luc_()); return du;
+  if (Object.keys(sua).length) luuXeHs_(sua); if (du) tt_().setProperty('XE_DU_2', luc_()); return du;
 }
-const xeCu_ = () => { const l = tt_().getProperty('XE_DU'); return !l || Date.now() - Date.parse(l) > 20 * 36e5; };
+const xeCu_ = () => { const l = tt_().getProperty('XE_DU_2'); return !l || Date.now() - Date.parse(l) > 20 * 36e5; };
 const ttTms_ = () => { const p = tt_(); return { noi: !!p.getProperty('TMS_USER'), loi: p.getProperty('TMS_LOI') || '', luc: p.getProperty('TMS_LUC') || '' }; };
 function xeMoi_(ep) { // web gọi ngầm. Cả nhóm 9 phút mới hỏi TMS 1 lần, bấm "Cập nhật ngay" thì 90 giây; bản đầy đủ mà hụt thì 20 phút sau mới thử lại
   const c = CacheService.getScriptCache(); if (!c.get(ep ? 'xeEp' : 'xeMoi')) { c.put('xeMoi', '1', 540); c.put('xeEp', '1', 90); if (xeCu_() && !c.get('xeDu')) { c.put('xeDu', '1', 1200); xeDu_(); } else xeNhanh_(); }

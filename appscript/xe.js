@@ -11,12 +11,12 @@ function theGps_(moi) {
   const c = CacheService.getScriptCache(), p = tt_(), u = p.getProperty('GPS_USER'), mk = p.getProperty('GPS_PASS'); if (!u || !mk) throw new Error('Chưa nối GPS3');
   let t = moi ? null : c.get('gpsThe'); if (!t) { t = vaoGps_(u, mk); c.put('gpsThe', t, 3000); } return t;
 }
-// { luc, ben, xe: { biển số: [vĩ độ, kinh độ, tốc độ, 'giờ tín hiệu', phút đứng yên, tên lái xe đang quẹt thẻ, địa chỉ nếu đang đứng ngoài bến] } }. Cả nhóm dùng chung, 40 giây mới hỏi lại.
+// { luc, ben, xe: { biển số: [vĩ độ, kinh độ, tốc độ, 'giờ tín hiệu', phút đứng yên, tên lái xe đang quẹt thẻ, địa chỉ nếu đang đứng ngoài bến, km chạy hôm nay] } }. Cả nhóm dùng chung, 40 giây mới hỏi lại.
 function viTri_() {
   const c = CacheService.getScriptCache(), nho = c.get('viTri'); if (nho) return JSON.parse(nho);
   const can = {}, kq = {}; dsXe_(so_()).forEach(b => { can[b] = 1; }); let the = theGps_(), r = goiGps_('/vehicleonline/list', { getObd2: false }, the); if (r.ma === 401) { the = theGps_(true); r = goiGps_('/vehicleonline/list', { getObd2: false }, the); }
   const nay = Date.now(), gio = s => { const m = String(s || '').match(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/); return m ? Date.parse(m[0] + '+07:00') : 0; };
-  const tim = x => { if (Array.isArray(x)) x.forEach(tim); else if (x && typeof x === 'object') { const b = x.privateCode && bien_(x.privateCode); if (b && can[b] && x.latitude) { const v = Math.round(x.velocity || 0), d = gio(x.lastTimeMove), ten = khongDau_(x.driverName); kq[b] = [+(+x.latitude).toFixed(5), +(+x.longitude).toFixed(5), v, String(x.gpsTime || '').slice(0, 16), v || !d ? 0 : Math.max(0, Math.round((nay - d) / 6e4)), /DANG XUAT/.test(ten) ? '' : ten, '']; } Object.keys(x).forEach(k => { if (x[k] && typeof x[k] === 'object') tim(x[k]); }); } };
+  const tim = x => { if (Array.isArray(x)) x.forEach(tim); else if (x && typeof x === 'object') { const b = x.privateCode && bien_(x.privateCode); if (b && can[b] && x.latitude) { const v = Math.round(x.velocity || 0), d = gio(x.lastTimeMove), ten = khongDau_(x.driverName); kq[b] = [+(+x.latitude).toFixed(5), +(+x.longitude).toFixed(5), v, String(x.gpsTime || '').slice(0, 16), v || !d ? 0 : Math.max(0, Math.round((nay - d) / 6e4)), /DANG XUAT/.test(ten) ? '' : ten, '', Math.round(+x.totalKm || 0)]; } Object.keys(x).forEach(k => { if (x[k] && typeof x[k] === 'object') tim(x[k]); }); } };
   tim(r.o); if (!Object.keys(kq).length) throw new Error('GPS3 không trả vị trí xe');
   // địa chỉ của xe đang đứng ngoài đầu bến từ 10 phút: chỗ nào hỏi rồi thì nhớ 6 giờ
   const ben = Object.keys(BEN_GPS_).reduce((a, t) => a.concat(BEN_GPS_[t]), []), hoi = {}; Object.keys(kq).forEach(b => { const x = kq[b]; if (x[4] >= 10 && !ben.some(y => cachKm_(x, y) < 0.35)) { const k = x[0].toFixed(3) + '/' + x[1].toFixed(3), d = c.get('dc' + k); if (d != null) x[6] = d; else (hoi[k] = hoi[k] || []).push(b); } });
