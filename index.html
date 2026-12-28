@@ -153,7 +153,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
   <div class="hang">
     <span class="nhom" id="man"><button data-v="hn">Hôm nay</button><button data-v="off">Đăng ký off</button><button data-v="kh">Sắp lịch</button><button data-v="bt">Bảng tài</button><button data-v="dc">Đối chiếu</button><button data-v="xe">Phương tiện</button><button data-v="ns">Nhân sự</button></span>
     <span class="hang" id="tuyen"></span>
-    <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><button id="doiMau"></button><button id="nap">Nạp Excel</button><button id="mk">Mật khẩu</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
+    <span class="hang day"><span class="mo" id="luu" hidden>Đang lưu…</span><button id="doiMau"></button><button id="nap">Nạp Excel</button><button id="thoat">Đăng xuất</button><input type="file" id="file" accept=".xlsx" multiple hidden></span>
   </div>
   <div class="hang" id="thanh" hidden>
     <span class="nhom" id="boNgay"><button id="ngayTruoc" aria-label="Ngày trước">‹</button><button id="ngay" title="Về ngày mai"></button><button id="ngaySau" aria-label="Ngày sau">›</button></span>
@@ -1376,19 +1376,7 @@ $('cua').onsubmit = async e => {
   try { const t = await goi('dangNhap', $('cMk').value.trim()); $('cMk').value = ''; vao(t); } catch (x) { $('cSai').textContent = cau(x); }
   $('cVao').disabled = false;
 };
-$('mk').onclick = () => {
-  const h = $('hop'); h.onclick = null;
-  h.innerHTML = `<h2>Đổi mật khẩu</h2><form><label for="kCu">Mật khẩu cũ</label><input id="kCu" type="password" autocomplete="current-password"><label for="kMoi">Mật khẩu mới</label><input id="kMoi" autocomplete="new-password" placeholder="Từ 8 ký tự">
-    <div class="rong mo">Đổi xong, mọi máy khác phải nhập mật khẩu mới.</div><div class="rong sai" id="kSai" role="alert"></div>
-    <div class="rong hang"><button type="button" id="kThoat">Đăng xuất</button><span class="day hang"><button type="button" id="kHuy">Huỷ</button><button class="chinh" id="kLuu">Đổi</button></span></div></form>`;
-  $('kHuy').onclick = () => h.close(); $('kThoat').onclick = moCua;
-  h.querySelector('form').onsubmit = async e => {
-    e.preventDefault(); $('kLuu').disabled = true; $('kSai').textContent = '';
-    try { the = await goi('doiMatKhau', $('kCu').value.trim(), $('kMoi').value.trim()); localStorage.setItem('dd_the', the); h.close(); bao('Đã đổi mật khẩu.'); }
-    catch (x) { if (h.open) { $('kLuu').disabled = false; $('kSai').textContent = cau(x); } }
-  };
-  h.showModal();
-};
+$('thoat').onclick = moCua;
 // nhiều người cùng dùng: quay lại trang sau 1 phút thì lấy số mới
 let lanTai = 0;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && the && !dangLuu && !$('hop').open && Date.now() - lanTai > 6e4 && !Object.keys(nhap).length && !$('khung').contains(document.activeElement)) tai(S.thang); });

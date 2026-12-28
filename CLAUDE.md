@@ -112,7 +112,7 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
 - Mẫu tuyến 30 và 55 được dựng một lần từ file Excel của anh rồi nạp thẳng lên Sheet. `doc-excel.js` chưa đọc được file bảng tài tuyến 55
   (có cột CA, tên sheet `29-11-17`) và file biểu đồ `30+157`; muốn nạp lại thì phải viết thêm.
 - `appscript/may-chu.js`: lưu vào 1 Google Sheet tự tạo. Off đi theo mã NV nên dùng chung cho mọi tuyến.
-- Đăng nhập: 1 mật khẩu chung, thẻ 30 ngày. Máy chủ mở cho mọi người gọi nên mọi việc phải qua `xuLy_`;
+- Đăng nhập: 1 mật khẩu chung, thẻ 30 ngày. Web không có chỗ đổi mật khẩu (anh bảo bỏ 28/12/2026), chỉ có nút Đăng xuất; hàm `doiMatKhau_` trên máy chủ vẫn giữ để đổi khi anh nhờ. Máy chủ mở cho mọi người gọi nên mọi việc phải qua `xuLy_`;
   hàm mới phải có dấu `_` ở cuối tên, thêm vào bảng `viec`. Mã băm mật khẩu nằm trong Script Properties, không bao giờ ghi vào repo.
 - Đổi máy chủ: `clasp push` rồi `clasp create-deployment -i <mã trong biến API của index.html>` để giữ nguyên link.
 - Chạy thử không cần Google: `node thu/chay.js`, mở http://localhost:5310, mật khẩu `thu` (dữ liệu chỉ nằm trong bộ nhớ).
