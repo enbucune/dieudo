@@ -39,14 +39,14 @@ function taoMayChu() {
     },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }
   });
-  for (const f of ['may-chu.js', 'lay-cong.js', 'doi-chieu.js', 'xe.js', 'dem-chuyen.js']) vm.runInContext(fs.readFileSync(path.join(G, f), 'utf8'), c);
+  for (const f of ['may-chu.js', 'lay-cong.js', 'doi-chieu.js', 'xe.js', 'phuong-tien.js', 'dem-chuyen.js']) vm.runInContext(fs.readFileSync(path.join(G, f), 'utf8'), c);
   return { goi: (ham, a) => JSON.parse(JSON.stringify(c[ham + '_'](...a))), post: b => c.doPost({ postData: { contents: b } }), so, nho, c };
 }
 
 function moCong(cong) {
   const m = taoMayChu(), sv = http.createServer((q, s) => {
     if (q.method === 'POST' && q.url === '/api') { let b = ''; q.on('data', d => { b += d; }); q.on('end', () => s.end(m.post(b))); return; }
-    const js = (q.url.match(/^\/(sap-lich|doc-excel)\.js/) || [])[1];
+    const js = (q.url.match(/^\/(sap-lich|doc-excel|phuong-tien)\.js/) || [])[1];
     if (js) { s.setHeader('content-type', 'text/javascript; charset=utf-8'); s.end(fs.readFileSync(path.join(GOC, js + '.js'))); return; }
     s.setHeader('content-type', 'text/html; charset=utf-8');
     s.end(fs.readFileSync(path.join(GOC, 'index.html')));

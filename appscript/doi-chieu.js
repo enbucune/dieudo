@@ -78,16 +78,18 @@ function vaoGps_(u, mk) {
   if (d['0'] !== 1 || !d['9']) throw new Error(r.ma >= 500 ? 'GPS3 đang lỗi ' + r.ma : 'GPS3 không nhận tài khoản này'); return d['9'];
 }
 const bien_ = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-function quetGps_(the, ngay, bien) { // { biển số: [[phút vào, phút ra, tên, km]] } của 1 ngày
-  if (!bien.length) return {};   // đầu ngày chưa chuyến nào chạy xong
-  const p = tt_(); let ma = JSON.parse(p.getProperty('GPS_XE') || '{}');
-  if (bien.some(b => ma[b] == null)) { // mã xe trên GPS3: phải lấy cả danh sách nên nhớ lại, xe không có thì nhớ 0
+function maXeGps_(the, bien) { // { mã xe trên GPS3: biển số }. Phải lấy cả danh sách mới biết mã nên nhớ lại, xe không có thì nhớ 0
+  const p = tt_(), cua = {}; let ma = JSON.parse(p.getProperty('GPS_XE') || '{}');
+  if (bien.some(b => ma[b] == null)) {
     const tat = {}, tim = x => { if (Array.isArray(x)) x.forEach(tim); else if (x && typeof x === 'object') { if (x.id != null && x.privateCode) tat[bien_(x.privateCode)] = x.id; Object.keys(x).forEach(k => { if (x[k] && typeof x[k] === 'object') tim(x[k]); }); } };
     tim(goiGps_('/vehicleonline/list', { getObd2: false }, the).o); if (!Object.keys(tat).length) throw new Error('GPS3 không trả danh sách xe');
     const moi = {}; Object.keys(ma).concat(bien).forEach(b => { moi[b] = tat[b] || 0; }); ma = moi; p.setProperty('GPS_XE', JSON.stringify(ma));
   }
-  const cua = {}; bien.forEach(b => { if (ma[b]) cua[ma[b]] = b; });
-  if (!Object.keys(cua).length) return {};
+  bien.forEach(b => { if (ma[b]) cua[ma[b]] = b; }); return cua;
+}
+function quetGps_(the, ngay, bien) { // { biển số: [[phút vào, phút ra, tên, km]] } của 1 ngày
+  if (!bien.length) return {};   // đầu ngày chưa chuyến nào chạy xong
+  const cua = maXeGps_(the, bien); if (!Object.keys(cua).length) return {};
   const r = goiGps_('/check-in-check-out-detail/page', { pageIndex: 0, pageSize: 5000, fromDate: ngay + 'T00:00:00', toDate: ngay + 'T23:59:59', vehicleIds: Object.keys(cua).map(Number), companyId: 38040, languageId: 1 }, the);
   if ([200, 204].indexOf(r.o.statusCode) < 0) throw new Error('GPS3 trả lỗi ' + (r.o.statusCode || r.ma)); const d = r.o.data || {}, ds = Array.isArray(d) ? d : d.items || [], kq = {};
   const phut = s => { const m = String(s || '').match(/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/); return m ? +m[2] * 60 + +m[3] + (m[1] > ngay ? 1440 : m[1] < ngay ? -1440 : 0) : null; };

@@ -10,7 +10,7 @@ Mở web là vào màn **Hôm nay**. Mỗi hàng là một việc, mỗi cột l
 | Sáng | 3. Tên tài xế hôm qua | So Citybus với GPS3 | Sửa tên trên Citybus |
 | Chiều | 4. Lịch ngày mai | Tự sắp đủ xe, đủ người | Xem lại, đưa lên Citybus |
 | Chiều | 5. Off 7 ngày tới | Báo ngày quá suất | Dời ngày nghỉ hoặc gọi người |
-| Mỗi tuần | 6. Giấy tờ, xưởng | Báo xe sắp hết đăng kiểm, đang ở xưởng | Xếp xe đi đăng kiểm |
+| Mỗi ngày | 7. Phương tiện | Báo xe đang ở xưởng (theo GPS), chờ đi xưởng (theo TMS), sắp hết giấy tờ, tới kỳ bảo dưỡng | Đổi xe khác vào thay, xếp xe đi đăng kiểm, đi bảo dưỡng |
 
 **Xe sắp trễ** tính thế nào: lấy chỗ xe đang đứng trên GPS3, tính giờ chạy tới đầu bến của chuyến kế theo lịch chạy. Không kịp thì báo.
 
