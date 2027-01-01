@@ -50,7 +50,8 @@ Web cân tất cả các điều dưới đây cùng một lúc cho cả tuyến
 | Ôm xe | Người ôm xe chạy xe mình, chỉ nhường khi đã hơn người lót khoảng 2 đến 3 ca. Người lót off đi thay khi họ nghỉ. |
 | Tuyến 55 | Tài xế ôm theo cặp xe và chỉ chạy cặp xe đó. Tiếp viên không ôm xe, chia theo công cho đều. |
 | Đầu bến | Ai cũng bắt đầu ca ở bến của mình, theo ô Đầu bến trong Nhân sự. Người lót thì linh hoạt hơn, để trống hoặc ghi "2 đầu" thì bến nào cũng được. |
-| Đổi ca | Chạy một ca quá 4 ngày thì bắt đầu tìm lúc đổi, không dồn cả tuyến vào một ngày. |
+| Đổi ca (anh chốt 01/01/2027) | Xe xoay hết 1 vòng (từ lốt đầu về lốt cuối) thì 2 người ôm xe đổi ca cho nhau, để không ai ôm mãi giờ xấu. Tuyến 30 và 157 là 6 hoặc 7 ngày, tuyến 158 là 4 ngày. Xe nào hết vòng ngày nào thì cặp đó đổi ngày đó, không dồn cả tuyến. Hôm đổi, web ưu tiên cho người đang ca chiều nghỉ; hết người dư thì vẫn đổi và báo cam Lật ca. Đổi mà làm hụt người thì dời sang hôm sau. Tuyến 55 đã xoay sáng, gãy, chiều mỗi ngày nên giữ nguyên. Người lót: chạy một ca quá 4 ngày thì tìm lúc đổi. |
+| 1 người 1 xe (anh chốt 01/01/2027) | Không xếp 1 người đi 2 xe trong cùng 1 ca. Xếp tay mà bị vậy thì báo đỏ. Không tính xe hư có xe rảnh vào thay, và ca gãy tuyến 55 (sáng 1 xe, chiều 1 xe của cặp). |
 | Nghỉ đều | Chạy liền 6 ngày thì ưu tiên cho nghỉ, càng lâu càng ưu tiên. |
 | Mai xin nghỉ | Hôm nay ưu tiên chạy ca chiều. |
 | Cố định ca | Ai cố định sáng hoặc chiều thì chỉ xếp đúng ca đó. |
@@ -60,7 +61,7 @@ Chọn ai ôm xe, ai lót off ở màn **Nhân sự**, cột **Ôm xe**. Xe đã
 ### 5. Thiếu người vẫn phải đủ xe
 Làm lần lượt, hết cách này mới tới cách sau:
 1. Lấy người dư của chính tuyến đó.
-2. Người ca sáng làm luôn ca chiều, ưu tiên người ít chuyến, chọn xe kịp giờ để không bị chạm giờ. Tuyến 55 thiếu lái thì bỏ ca gãy trước, 2 lái còn lại chạy xe mình cả ngày; cặp xe nào thiếu tới 2 lái thì mới mượn tài ôm cặp khác.
+2. Người ca sáng làm luôn ca chiều **trên chính xe đó**, ưu tiên người ít chuyến. Chỗ thiếu nằm ở xe khác thì người ca chiều của xe này sang xe kia. Tuyến 55 thiếu lái thì bỏ ca gãy trước, 2 lái còn lại chạy xe mình cả ngày; cặp xe nào thiếu tới 2 lái thì mới mượn tài ôm cặp khác.
 3. Có người phải lật ca, chọn người được nghỉ lâu nhất.
 4. Báo đỏ THIẾU để điều độ gọi người.
 

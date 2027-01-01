@@ -178,7 +178,7 @@ dialog ul { padding-left:18px; margin:8px 0 14px; }
 <div id="bao" role="status" hidden></div>
 <dialog id="hop"></dialog>
 
-<script src="sap-lich.js?v=16"></script>
+<script src="sap-lich.js?v=17"></script>
 <script src="doc-excel.js?v=2"></script>
 <script src="phuong-tien.js?v=3"></script>
 <script>
@@ -653,6 +653,7 @@ function veBang() {
   if (s.dem.vang.length) tin.push(['do', s.dem.vang.map(tenNg).join(', ') + ' đã đăng ký off mà vẫn có trong lịch. Bấm vào đây để web thay người', 'thay']);
   if (s.dem.ban.length) tin.push(['do', s.dem.ban.map(p => tenNg(p) + ' đang chạy tuyến ' + o.ban[p]).join(', ')]);
   if (s.dem.trungXe.length) tin.push(['do', 'Trùng xe ' + s.dem.trungXe.join(', ')]);
+  if (s.dem.haiXe.length) tin.push(['do', '1 người đi 2 xe trong cùng ca: ' + s.dem.haiXe.map(x => `${tenNg(x.ms)} (${x.xe.join(' + ')})`).join(', ')]);
   if (s.dem.hai.length) tin.push(['cam', 'Chạy 2 ca: ' + s.dem.hai.map(tenNg).join(', ')]);
   if (s.dem.gap.length) tin.push(['cam', 'Lật ca, tối qua về muộn sáng nay đi sớm: ' + s.dem.gap.slice().sort((a, b) => s.dem.gapGio[a] - s.dem.gapGio[b]).slice(0, 4).map(p => `${tenNg(p)} (nghỉ ${gioPhut(s.dem.gapGio[p])})`).join(', ') + (s.dem.gap.length > 4 ? ` và ${s.dem.gap.length - 4} người nữa` : '')]);
   const lg = S.kieu === 'gio' && tinGps(t); if (lg) tin.push(lg); if (S.kieu === 'gio') setTimeout(() => S.man === 'bt' && S.ngay === d && tuSoat(d));
@@ -904,6 +905,7 @@ function moNguoi(i, r, c, khoa, oBam) { // bấm vào tên: đổi người cả
   const cung = o.nhanSu.filter(p => p.chuc === SL.CHUC[r]), co = new Set(cung.map(p => p.ms)), khacT = [...new Map(S.nhanSu.filter(p => p.chuc === SL.CHUC[r] && p.tuyen !== S.tuyen && !co.has(p.ms)).map(p => [p.ms, { ms: p.ms, ca: '', ngoai: 1 }])).values()];
   // người này đang chạy gì ngoài các chuyến đang đổi, và có đổi chuyến cho nhau được không
   const xem = (ms, ds) => { const kh = new Set(ds.map(x => x.khoa)), ngoai = tat.filter(x => !kh.has(x.khoa)), khac = ngoai.filter(x => x.ms === ms), dung = khac.filter(x => deChuyen([x], ds)); return { khac, dung, doi: !!(dung.length && cu() && !deChuyen(dung, ngoai.filter(x => x.ms === cu()))) }; };
+  const loiCu = SL.haiXe(mau, n).length, haiXeNeu = (ms, x) => { const m = banSao(n); if (x.doi) datRieng(m, r, x.dung, cu()); datRieng(m, r, chuyen(), ms); return SL.haiXe(mau, m).length > loiCu; };   // xếp vậy thì có người đi 2 xe trong cùng ca
   const xep = () => cung.concat(khacT).filter(p => p.ms !== cu()).map(p => {
     const m = p.ngoai || p.tc || o.omKhac[p.ms] ? choMuon(p) : null, so = m ? m.chuyen : o.chuyen[p.ms] || 0; let nhom = m ? (m.ban || o.ban[p.ms] ? 5 : 1) : p.ca === 'X' ? 4 : 0, dang; const gap = !!qua[p.ms] && Math.min(...chuyen().map(x => x.t)) + 1440 - qua[p.ms][1] < SL.NGHI_IT;
     if (pv === 'ca') {
@@ -911,7 +913,7 @@ function moNguoi(i, r, c, khoa, oBam) { // bấm vào tên: đổi người cả
       if (l.length) nhom = l.some(x => SL.deGio(mau, n.lot, bd, r, v, x)) ? 3 : 2; else if (le.length) nhom = 2;
       dang = l.map(x => TEN_KIP[x.kip].toLowerCase() + ' xe ' + xeCua(x)).concat(le.map(x => `chạy riêng ${SL.gio(x.t)} xe ${x.xe}`));
     } else {
-      const x = xem(p.ms, chuyen()); if (x.khac.length) nhom = !x.dung.length ? 2 : x.doi ? 3 : 6;
+      const x = xem(p.ms, chuyen()); if (x.khac.length) nhom = haiXeNeu(p.ms, x) ? 6 : !x.dung.length ? 2 : x.doi ? 3 : 6;
       dang = !x.khac.length ? [] : x.dung.length ? [(x.doi ? 'đổi lấy ' : 'đang chạy ') + x.dung.map(y => SL.gio(y.t)).join(', ') + ' xe ' + x.dung[0].xe] : [`hôm nay ${x.khac.length} chuyến xe ${[...new Set(x.khac.map(y => y.xe))].join(', ')}`];
     }
     const off = o.vang[p.ms]; if (off) nhom = 7;
@@ -919,7 +921,7 @@ function moNguoi(i, r, c, khoa, oBam) { // bấm vào tên: đổi người cả
     return { p, nhom, chu, gia: so + (gap ? 500 : 0) - (p.tc ? 1000 : 0) + (nhom === 7 && m ? 2000 : 0) };
   }).sort((a, b) => a.nhom - b.nhom || a.gia - b.gia);
   const ve = () => {
-    const ds = xep(), le = pv !== 'ca', TEN = ['Đang rảnh', 'Tăng cường: tuyến khác đang rảnh', le ? 'Đang chạy, không trùng giờ này' : 'Chạy thêm thành 2 ca', le ? 'Đổi chuyến cho nhau' : 'Đổi chỗ cho nhau', 'Tạm không sắp', 'Tuyến khác, đang có lịch', 'Trùng giờ, chọn thì báo đỏ', 'Đang off, gọi hỏi trước khi xếp'];
+    const ds = xep(), le = pv !== 'ca', TEN = ['Đang rảnh', 'Tăng cường: tuyến khác đang rảnh', le ? 'Đang chạy, không trùng giờ này' : 'Chạy thêm thành 2 ca', le ? 'Đổi chuyến cho nhau' : 'Đổi chỗ cho nhau', 'Tạm không sắp', 'Tuyến khác, đang có lịch', le ? 'Trùng giờ hoặc đi 2 xe cùng ca, chọn thì báo đỏ' : 'Trùng giờ, chọn thì báo đỏ', 'Đang off, gọi hỏi trước khi xếp'];
     h.querySelector('h2').textContent = `${pv === 'ca' ? TEN_KIP[v.kip] : pv === 'tu' ? 'Từ ' + SL.gio(day.t) : 'Chuyến ' + SL.gio(day.t)} xe ${pv === 'ca' ? xeCua(v) : day.xe}: ${cu() ? tenNg(cu()) : 'đang thiếu'}`;
     for (const b of h.querySelectorAll('[data-pv]')) b.classList.toggle('on', b.dataset.pv === pv);
     h.querySelector('.cuon').innerHTML = [0, 1, 7, 2, 3, 4, 5, 6].map(g => { const t = TEN[g], a = ds.filter(x => x.nhom === g); return a.length ? `<h3>${t}</h3>` + a.map(x => `<button class="chonNg" data-ms="${esc(x.p.ms)}">${esc(tenNg(x.p.ms))}<small>${esc(x.chu.join(' · '))}</small></button>`).join('') : ''; }).join('');
@@ -962,8 +964,8 @@ function thayXe(m, A, B, T) {
 }
 // Đổi nguyên lốt: người đi theo xe
 function doiLot(m, bd, i, j) { SL.VAI.forEach(r => [i, j].forEach(a => datRieng(m, r, bd[a].g.map(([t, b], x) => ({ i: a, k: x >= bd[a].c[r] ? 1 : 0, khoa: b + '_' + t }))))); const a = m.lot[i]; m.lot[i] = m.lot[j]; m.lot[j] = a; return m; }
-const themCham = (mau, n, lam) => SL.chamGio(mau, lam(banSao(n))).length - SL.chamGio(mau, n).length;   // làm vậy thì thêm mấy chỗ chạm giờ
-const canhBao = c => c > 0 ? `⚠ ${c} chỗ chạm giờ hoặc sai đầu bến` : '';
+const themCham = (mau, n, lam) => { const loi = x => SL.chamGio(mau, x).length + SL.haiXe(mau, x).length; return loi(lam(banSao(n))) - loi(n); };   // làm vậy thì thêm mấy chỗ chạm giờ, mấy người đi 2 xe cùng ca
+const canhBao = c => c > 0 ? `⚠ ${c} chỗ chạm giờ, sai đầu bến hoặc 1 người 2 xe cùng ca` : '';
 const xeTuyenKhac = xe => Object.keys(S.mau).find(k => { if (k === S.tuyen) return false; const x = lichCua(k, S.ngay); return x && x.lot.some(l => l.xe === xe || SL.xeCuoi(l) === xe); });
 function moXe(i, khoa, oBam) { // bấm vào số xe: đổi xe cả ngày hoặc từ chuyến này, rút xe, xem lộ trình
   if (i < 0) return; const t = S.tuyen, mau = S.mau[t], n = lichCua(t, S.ngay), l = n.lot[i], h = $('hop'), bd = SL.khung(mau, n), g = bd[i].g, vt = g.findIndex(x => x[1] + '_' + x[0] === khoa), T0 = vt > 0 ? g[vt][0] : null, A = T0 == null ? l.xe : SL.bienSo(l, T0);
@@ -980,7 +982,7 @@ function moXe(i, khoa, oBam) { // bấm vào số xe: đổi xe cả ngày hoặ
     for (const b of h.querySelectorAll('[data-pv]')) b.classList.toggle('on', b.dataset.pv === pv);
     h.querySelector('.cuon').innerHTML = (ranh.length ? '<h3>Xe đang rảnh, vào thay</h3>' + ranh.map(x => dong(x.x, [canhBao(x.c), bx[x.x] ? 'đầu bến ' + tenBen(t, bx[x.x].b) : '', x.k ? 'đang có lịch tuyến ' + x.k : 'người giữ nguyên'].filter(Boolean).join(' · '))).join('') : '') +
       (doi.some(x => x.c <= 0) || coTheo ? '<h3>Xe đang chạy, đổi cho nhau</h3>' : '') + (coTheo ? nutPv([['giu', 'Người giữ nguyên'], ['theo', 'Người đi theo xe']], theo ? 'theo' : 'giu') : '') + doi.filter(x => x.c <= 0).map(dongDoi).join('') +
-      (doi.some(x => x.c > 0) ? '<h3>⚠ Đổi thì bị chạm giờ hoặc sai đầu bến</h3>' + doi.filter(x => x.c > 0).map(dongDoi).join('') : '');
+      (doi.some(x => x.c > 0) ? '<h3>⚠ Đổi thì bị chạm giờ, sai đầu bến hoặc 1 người 2 xe cùng ca</h3>' + doi.filter(x => x.c > 0).map(dongDoi).join('') : '');
     $('xTa').textContent = T == null ? 'Đổi cả ngày thì các ngày sau xoay tiếp theo xe mới.' : 'Xe rảnh vào thay thì mai chạy tiếp. Hai xe đổi cho nhau thì mai về như cũ.';
     sangO(g.filter(x => T == null || x[0] >= T).map(x => `td.xe[data-t="${x[1]}_${x[0]}"]`)); if ($('locXe').value) $('locXe').oninput();
   };
@@ -1054,11 +1056,11 @@ $('themXe').onclick = () => {
   h.querySelector('form').onsubmit = e => { e.preventDefault(); const xe = chuanBien($('yXe').value); if (!dungBien(xe) || n.lot.some(l => l.xe === xe && !l.rut)) { $('ySai').textContent = 'Biển số chưa đúng hoặc xe đang chạy trong lịch.'; return; } suaBang(lam); };
   h.showModal();
 };
-function xoayXe(huong, ben) { if (lichCua(S.tuyen, S.ngay).cx) return bao('Ngày này đã rút hoặc thêm xe giữa ngày. Bấm Hoàn tác phần đó trước rồi mới xoay.'); suaBang(m => SL.xoayTay(S.mau[S.tuyen], m, huong, ben)); }
+function xoayXe(huong, ben) { if (lichCua(S.tuyen, S.ngay).cx) return bao('Ngày này đã rút hoặc thêm xe giữa ngày. Bấm Hoàn tác phần đó trước rồi mới xoay.'); suaBang(m => SL.xoayTay(S.mau[S.tuyen], m, huong, ben, ms => S.nhanSu.some(p => p.ms === ms && (p.ca === 'S' || p.ca === 'C')))); }
 $('xoayToi').onclick = () => xoayXe(1, null); $('xoayLui').onclick = () => xoayXe(-1, null);
 $('xoayChon').onclick = () => {
   const mau = S.mau[S.tuyen], h = $('hop'), hai2 = mau.ben.length > 1, buoc = mau.buoc > 1 ? `${mau.buoc} nấc (nguyên cặp xe)` : '1 nấc';
-  h.innerHTML = '<h2>Xoay xe</h2><p class="mo">Người ôm xe đi theo xe. Các ngày sau xoay tiếp từ ngày này.</p><div class="cuon">' + [[1, '', 'Tới ' + buoc + (hai2 ? ', cả hai bến' : ''), 'như sang ngày mai'], [-1, '', 'Lùi ' + buoc + (hai2 ? ', cả hai bến' : ''), '']].concat(hai2 ? mau.ben.flatMap((b, i) => [[1, i, 'Tới ' + buoc + ', chỉ ' + b, ''], [-1, i, 'Lùi ' + buoc + ', chỉ ' + b, '']]).concat([[0, '', 'Đảo đầu bến', 'hai bến đổi xe cho nhau']]) : []).map(x => `<button class="chonNg" data-x="${x[0]}|${x[1]}">${esc(x[2])}<small>${esc(x[3])}</small></button>`).join('') + '</div><div class="hang" style="margin-top:12px"><button class="day" id="dong">Đóng</button></div>';
+  h.innerHTML = '<h2>Xoay xe</h2><p class="mo">Người ôm xe đi theo xe.' + (mau.nhom ? '' : ' Xe hết vòng (lốt đầu về lốt cuối) thì 2 người đổi ca.') + ' Các ngày sau xoay tiếp từ ngày này.</p><div class="cuon">' + [[1, '', 'Tới ' + buoc + (hai2 ? ', cả hai bến' : ''), 'như sang ngày mai'], [-1, '', 'Lùi ' + buoc + (hai2 ? ', cả hai bến' : ''), '']].concat(hai2 ? mau.ben.flatMap((b, i) => [[1, i, 'Tới ' + buoc + ', chỉ ' + b, ''], [-1, i, 'Lùi ' + buoc + ', chỉ ' + b, '']]).concat([[0, '', 'Đảo đầu bến', 'hai bến đổi xe cho nhau']]) : []).map(x => `<button class="chonNg" data-x="${x[0]}|${x[1]}">${esc(x[2])}<small>${esc(x[3])}</small></button>`).join('') + '</div><div class="hang" style="margin-top:12px"><button class="day" id="dong">Đóng</button></div>';
   $('dong').onclick = () => h.close(); h.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; h.onclick = null; h.close(); const [g, ben] = b.dataset.x.split('|'); xoayXe(+g, ben === '' ? null : +ben); };
   h.showModal();
 };

@@ -59,6 +59,8 @@ Tuyến 30 và 55 lấy từ chuyến chạy thật tháng 12/2026 trên Citybus
   - Người ôm xe vẫn chạy xe mình (giả lập tháng 1: 95–100%), chỉ nhường khi đã nhiều hơn người lót khoảng 2–3 ca.
   - Không để ai về tối rồi sáng sớm đi lại (nghỉ dưới 10 tiếng). Bảng tài cũ tuyến 157 mỗi thứ Hai có khoảng 2/3 người ca sáng bị vậy, vì cả tuyến đổi ca cùng ngày.
     Nên từng cặp ôm xe đổi ca lúc người ca chiều được nghỉ, sau khoảng 4–7 ngày.
+  - **Anh chốt 01/01/2027, thay cách trên:** xe xoay hết 1 vòng thì 2 người ôm xe đổi ca cho nhau. Cách cũ né lật ca quá nên khi không có người dư thì không ai đổi: để web sắp tới 28/02/2027, có người 58 ngày liền toàn ca 1, có người toàn ca 2.
+    Luật mới: ca 1 và ca 2 mỗi người chênh trung bình 2–4 ngày (trước khoảng 30). Đổi lại, tuyến nào không có người dư thì người từ chiều lên sáng nghỉ 7–9 tiếng vào hôm đổi; có đủ người lót (thử với 7 người ở tuyến 157) thì gần như không còn.
   - Tuyến 55 (2 xe 3 lái) không tránh hết được: mỗi nhóm mỗi ngày có 2 người về muộn mà chỉ 1 việc đi trễ, nên ngày nào cũng ít nhất 1 người lật ca, trừ khi người đó được nghỉ.
   - **Tuyến 55, anh chốt 27/12/2026:** tài xế ôm xe vì có trách nhiệm với xe, tài lót off đi thay khi tài ôm nghỉ (24 tài ôm 8 cặp xe, 5 tài lót). Tiếp viên không ôm xe.
     Giả lập tháng 1: tài ôm chạy xe mình 100%; mỗi ngày 3,2–3,9 lái và khoảng 3 tiếp viên nghỉ dưới 10 tiếng (bảng tài thật 25–27/12: 8 lái, 7–9 tiếp viên); số chuyến tiếp viên chênh 13 thay vì 31–41.
