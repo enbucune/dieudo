@@ -78,12 +78,12 @@ function vaoGps_(u, mk) {
   if (d['0'] !== 1 || !d['9']) throw new Error(r.ma >= 500 ? 'GPS3 đang lỗi ' + r.ma : 'GPS3 không nhận tài khoản này'); return d['9'];
 }
 const bien_ = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-function maXeGps_(the, bien) { // { mã xe trên GPS3: biển số }. Phải lấy cả danh sách mới biết mã nên nhớ lại, xe không có thì nhớ 0
-  const p = tt_(), cua = {}; let ma = JSON.parse(p.getProperty('GPS_XE') || '{}');
-  if (bien.some(b => ma[b] == null)) {
+function maXeGps_(the, bien) { // { mã xe trên GPS3: biển số }. Phải lấy cả danh sách mới biết mã nên nhớ lại, xe không có thì nhớ 0 và mỗi ngày hỏi lại 1 lần (xe mới gắn GPS)
+  const p = tt_(), cua = {}, nay = nayVn_(); let ma = JSON.parse(p.getProperty('GPS_XE') || '{}');
+  if (bien.some(b => ma[b] == null) || bien.some(b => !ma[b]) && p.getProperty('GPS_XE_NGAY') !== nay) {
     const tat = {}, tim = x => { if (Array.isArray(x)) x.forEach(tim); else if (x && typeof x === 'object') { if (x.id != null && x.privateCode) tat[bien_(x.privateCode)] = x.id; Object.keys(x).forEach(k => { if (x[k] && typeof x[k] === 'object') tim(x[k]); }); } };
     tim(goiGps_('/vehicleonline/list', { getObd2: false }, the).o); if (!Object.keys(tat).length) throw new Error('GPS3 không trả danh sách xe');
-    const moi = {}; Object.keys(ma).concat(bien).forEach(b => { moi[b] = tat[b] || 0; }); ma = moi; p.setProperty('GPS_XE', JSON.stringify(ma));
+    const moi = {}; Object.keys(ma).concat(bien).forEach(b => { moi[b] = tat[b] || 0; }); ma = moi; p.setProperty('GPS_XE', JSON.stringify(ma)); p.setProperty('GPS_XE_NGAY', nay);
   }
   bien.forEach(b => { if (ma[b]) cua[ma[b]] = b; }); return cua;
 }

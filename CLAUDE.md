@@ -42,6 +42,12 @@ Trả lời bằng tiếng Việt có dấu, gọi người dùng là "anh", xư
   Tuyến 2 xe 3 lái (`mau.nhom`): tài ôm xe không sang cặp xe khác (`GIA.omCung`), tiếp viên không ôm xe (`viec().om = null`). Cột **Ôm xe** ở màn Nhân sự ghi qua `luuTo`.
   Kiểm logic: `node thu/ep-logic.js <tuyến>` chạy 14 tình huống xấu x 60 ngày bằng người giả trên khung thật (lấy khung bằng lệnh `lay`, xem đầu tệp). Sửa `sap-lich.js` thì chạy đủ 4 tuyến trước khi đưa lên.
 - **Không xếp 1 người đi 2 xe trong cùng 1 ca** (anh chốt 01/01/2027): `SL.haiXe` soát cả chuyến đổi riêng, xe đổi giữa ca; báo đỏ, hộp chọn người và hộp đổi xe để xuống nhóm cảnh báo. Người chạy 2 ca cũng ở nguyên 1 xe (`lapVai`). Không tính xe rảnh vào thay xe hư, ca gãy tuyến 55. Thử: `node thu/doi-ca.js`.
+- **Soát lỗi 01/01/2027** (bản `sap-lich.js?v=18`), mỗi chỗ có bài thử riêng, sửa gần đó thì chạy lại:
+  - `thu/doi-ca.js`: Báo bận (`thayNguoi`) không đụng vai không có ai bận, không áp luật đổi ca theo vòng; lấp chỗ trống không dời người đã có chỗ; `vongCua` xét từng lần đổi xe theo giờ nên mai không trùng biển số.
+  - `thu/thao-tac.js`: xoay xe khi có `doi` hoặc `sua` thì hỏi trước; đếm "đang chạy", "2 ca", "thiếu" theo chuyến thật (`SL.caThuc`), đừng theo `caTrongNgay` (chỉ biết chủ ca). Người mới thêm thì `choChay` ghi dấu để khỏi bị coi là nghỉ dài. Lớp CSS `.ng` chỉ cho `button`, vì `th.ng` là cột ngày.
+  - `thu/qua-thang.js`: off luôn có tháng này và tháng trước (`S.offThang`) dù đang xem tháng nào; hôm cuối tháng Bảng tài mở ngày mai và lưu được 7 ngày đầu tháng sau.
+  - `thu/may-chu.js`: bù công theo từng ngày còn thiếu; `ghiXe_` so và ghi trong cùng một khoá.
+  - Chưa sửa: `boTrung_` có thể bỏ nhầm chuyến đề xuất mất của xe khác chạy cùng giờ, cùng chiều.
 - **Luôn đủ xe, đủ người** (anh chốt 25/12/2026): tháng đặt mấy xe thì ngày nào cũng phải chạy đủ mấy xe, xe hư cũng phải có xe khác vào. `soXe(t, tháng)` đọc `S.xe`, khoá `tuyến|yyyy-mm` (tháng sau theo tháng trước tới khi đổi)
   hoặc khoá `tuyến` (số ban đầu). `duXe` tự thêm xe dự phòng hoặc bớt xe; hết xe dự phòng thì lốt vẫn có, biển số để trống, báo đỏ CHƯA CÓ XE. Hết người rảnh thì `lap` xếp người chạy 2 ca,
   ưu tiên người ít chuyến, không để trống. Ai đăng ký off thì vẫn luôn được nghỉ. Người mượn tuyến khác web không tự lấy.

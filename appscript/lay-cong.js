@@ -52,11 +52,11 @@ function demCong_(ds, ten) { // ten: gom tên người chạy. 1 chuyến tính 
   return c;
 }
 function layCong_() {
-  const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), tuyen = Object.keys(CB_TUYEN_), cuoi = {}, ds = [], hong = [], ten = {};
-  doc_(tCong_(so_()), 4).forEach(r => { if (r[0] && !(cuoi[r[1]] > r[0])) cuoi[r[1]] = r[0]; });
-  const xa = congNgay_(nay, -CB_TOI_DA), tu = tuyen.map(t => cuoi[t] || xa).concat([congNgay_(nay, -CB_LAI_NGAY)]).sort()[0];   // lấy bù từ ngày cuối cùng đã có của tuyến thiếu nhất
+  const the = theCitybus_(), nay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), tuyen = Object.keys(CB_TUYEN_), da = {}, ds = [], hong = [], ten = {};
+  doc_(tCong_(so_()), 4).forEach(r => { da[r[1] + '|' + r[0]] = 1; });
+  const xa = congNgay_(nay, -CB_TOI_DA), lai3 = congNgay_(nay, -CB_LAI_NGAY);   // lấy bù từng ngày còn thiếu, không dựa vào ngày cuối cùng đã có: web mở ra là đã ghi hôm nay, ngày mai nên đoạn trống ở giữa sẽ bị bỏ qua
   const lai = ngayConLech_(nay, 14), thoNgay = {}, lay = d => { if (thoNgay[d]) return; thoNgay[d] = []; layNgay_(the, d, ds, ten, hong, thoNgay[d]); };
-  for (let d = tu < xa ? xa : tu; d < nay; d = congNgay_(d, 1)) lay(d); lai.forEach(lay);
+  for (let d = xa; d < nay; d = congNgay_(d, 1)) if (d >= lai3 || tuyen.some(t => !da[t + '|' + d])) lay(d); lai.forEach(lay);
   layNgay_(the, nay, ds, ten, hong);   // hôm nay: 3 giờ sáng chưa xe nào chạy nên lấy được bảng phân công còn nguyên
   if (ds.length) ghiNgay_(ds, ten);
   if (!hong.length && !soGpsTuDong_(thoNgay, the)) soatLai_(thoNgay);

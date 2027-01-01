@@ -130,6 +130,8 @@ function docHet_(s, thang) {
   if (t0) doc_(t0, 33).forEach(r => { if (r[0]) offTruoc[r[0]] = ngayCua_(r); });
   // off tháng sau: ngày cuối tháng còn phải sắp mùng 1
   const thS = congNgay_(thang + '-28', 5).slice(0, 7), t1 = s.getSheetByName('Off ' + thS), offSau = {}; if (t1) doc_(t1, 33).forEach(r => { if (r[0]) offSau[r[0]] = ngayCua_(r); });
+  // off tháng này và tháng trước, dù đang xem tháng nào: lịch luôn nối từ hôm nay nên phải biết ai vừa nghỉ
+  const offThang = {}, nayT = nayVn_(); [nayT.slice(0, 7), congNgay_(nayT.slice(0, 7) + '-01', -1).slice(0, 7)].forEach(th => { const t2 = s.getSheetByName('Off ' + th), o = offThang[th] = {}; if (t2) doc_(t2, 33).forEach(r => { if (r[0]) o[r[0]] = ngayCua_(r); }); });
   const mau = {}; doc_(tMau_(s), 2).forEach(r => { if (r[0]) mau[r[0]] = JSON.parse(r[1]); });
   // bảng tài: cả tháng, 7 ngày đầu tháng sau + 14 ngày trước đó (để biết ai đang chạy ca nào, mấy ngày rồi) + ngày gần nhất trước nữa của mỗi tuyến (để biết vòng xe đang tới đâu)
   const tu = congNgay_(thang + '-01', -14), den = thS + '-07', cu2 = {}, bang = [];
@@ -141,7 +143,7 @@ function docHet_(s, thang) {
   bang.forEach(moBang_);
   const ghiChu = {}; doc_(tGc_(s), 4).forEach(r => { if (r[0] >= tu && r[0] <= den && r[3]) (ghiChu[r[1] + '|' + r[0]] = ghiChu[r[1] + '|' + r[0]] || {})[r[2]] = r[3]; });
   return Object.assign(docCong_(s, thang), {
-    hoSo: docHoSo_(s), tms: ttTms_(), thang: thang, off: off, offTruoc: offTruoc, offSau: offSau, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
+    hoSo: docHoSo_(s), tms: ttTms_(), thang: thang, off: off, offTruoc: offTruoc, offSau: offSau, offThang: offThang, xe: xe, mau: mau, bang: bang, ghiChu: ghiChu, doi: doi,
     nhanSu: doc_(tNs_(s), 8).filter(r => r[0]).map(r => ({ ms: r[0], ten: r[1], chuc: r[2], tuyen: r[3], sdt: r[4], dau: r[5], cn: r[6], ca: CA_.indexOf(r[7]) > 0 ? r[7] : '-' }))
   });
 }
@@ -352,6 +354,10 @@ function boNguoi_(ms, tuyen) {
   return khoa_(() => {
     const t = tNs_(so_()), d = doc_(t, 8);
     ghi_(t, d.filter(r => r[0] && !(r[0] === String(ms) && r[3] === String(tuyen))), 8);
+    // bỏ luôn khỏi tổ ôm xe của tuyến đó, không thì xe vẫn báo đủ người
+    const tm = tMau_(so_()), n = doc_(tm, 2).findIndex(r => r[0] === String(tuyen)); if (n < 0) return true;
+    const m = JSON.parse(tm.getRange(n + 2, 2).getDisplayValue()); let co = false; (m.nhom || m.to).forEach(o => ['lx', 'tv'].forEach(v => (o[v] || []).forEach((p, j) => { if (p === String(ms)) { o[v][j] = ''; co = true; } })));
+    if (co) tm.getRange(n + 2, 1, 1, 3).setNumberFormat('@').setValues([[String(tuyen), json_(m), luc_()]]);
     return true;
   });
 }

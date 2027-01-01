@@ -45,9 +45,9 @@ function luotXuong_(dung, don) {
 function tXeHs_(s) { const t = trang_(s, 'Hồ sơ xe', ['Biển số', 'Hạn giấy tờ', 'Xưởng', 'Lúc lấy', 'Km', 'Điều độ ghi']), o = t.getRange(1, 5, 1, 2); if (!o.getDisplayValues()[0][1]) o.setValues([['Km', 'Điều độ ghi']]).setFontWeight('bold'); return t; }
 const mo_ = s => { try { return JSON.parse(s || '{}') || {}; } catch (e) { return {}; } };
 const docXe_ = s => { const o = {}; doc_(tXeHs_(s), 6).forEach(r => { if (r[0]) o[r[0]] = { g: mo_(r[1]), x: mo_(r[2]), luc: r[3], k: mo_(r[4]), d: mo_(r[5]) }; }); return o; };
-function luuXeHs_(sua) { // sua = { biển số: { g, don, du (danh sách đầy đủ), luot, k, d } }: phần nào không có thì giữ số cũ
+function luuXeHs_(sua) { // sua = { biển số: { g, don, du (danh sách đầy đủ), luot, k, d } }: phần nào không có thì giữ số cũ. sua là hàm(số đang có) thì chạy trong khoá: so rồi ghi liền, không ai chen vào giữa
   khoa_(() => {
-    const s = so_(), co = docXe_(s); Object.keys(sua).forEach(b => {
+    const s = so_(), co = docXe_(s); if (typeof sua === 'function') sua = sua(co); Object.keys(sua).forEach(b => {
       const c = co[b] = co[b] || { g: {}, x: {}, k: {}, d: {} }, m = sua[b]; if (m.g) c.g = m.g; if (m.k) c.k = m.k; if (m.d) c.d = m.d;
       if (m.don) {
         const theo = {}; (c.x.don || []).concat(m.don).forEach(o => { if (!o.vt) theo[o.ma] = o; }); const moc = c.x.moc || {}; m.don.forEach(o => { if (o.moc && TU_CHOI_.indexOf(o.tt) < 0 && CHO_DUYET_.indexOf(o.tt) < 0 && !((moc[o.moc] || [''])[0] > o.ngay.slice(0, 10))) moc[o.moc] = [o.ngay.slice(0, 10), o.km]; });
@@ -135,6 +135,6 @@ function noiTms_(u, mk) { // điều độ nhập trên web; đúng thì lưu r�
 // Điều độ ghi tình trạng xe. cu = lúc ghi mà web đang thấy; khác thì người khác vừa ghi, không đè
 function ghiXe_(bien, tt, gc, cu) {
   bien = String(bien || ''); if (dsXe_(so_()).indexOf(bien) < 0) throw new Error('Không có xe này'); if (['', 'hu', 'pt', 'dp'].indexOf(tt) < 0) throw new Error('Tình trạng không đúng'); gc = note_(gc).slice(0, 300);
-  const c = (docXe_(so_())[bien] || { d: {} }).d; if ((c.luc || '') !== (cu || '')) throw new Error('Người khác vừa ghi xe này, tải lại trang để xem');
-  const d = { tt: tt, gc: gc, luc: luc_(), cu: (c.luc ? [{ tt: c.tt, gc: c.gc, luc: c.luc }] : []).concat(c.cu || []).slice(0, 10) }; luuXeHs_({ [bien]: { d: d } }); return d;
+  let d; luuXeHs_(co => { const c = (co[bien] || { d: {} }).d; if ((c.luc || '') !== (cu || '')) throw new Error('Người khác vừa ghi xe này, tải lại trang để xem');
+    d = { tt: tt, gc: gc, luc: luc_(), cu: (c.luc ? [{ tt: c.tt, gc: c.gc, luc: c.luc }] : []).concat(c.cu || []).slice(0, 10) }; return { [bien]: { d: d } }; }); return d;
 }

@@ -76,12 +76,12 @@ const SL = (function () {
     if (o.them) moi.lot.push({ to: o.them.to == null ? -1 : o.them.to, xe: o.them.xe, lx: ['', ''], tv: ['', ''], them: 1 });
     const xe = moi.lot.map((l, i) => {
       if (l.them && i === moi.lot.length - 1 && o.them) return { b: o.them.b, t: T - toi };
-      const g = (k[i] || { g: [] }).g, c = g.filter(x => x[0] < T), s = c[c.length - 1]; return s ? { b: hai ? 1 - s[1] : s[1], t: s[0] } : g.length ? { b: g[0][1], t: g[0][0] - 1440 } : { b: 0, t: 1e9 };
+      const g = (k[i] || { g: [] }).g, c = g.filter(x => x[0] < T), s = c[c.length - 1]; if (l.them && !s && g.length) return { b: g[0][1], t: g[0][0] - toi, tu: g[0][0] }; return s ? { b: hai ? 1 - s[1] : s[1], t: s[0] } : g.length ? { b: g[0][1], t: g[0][0] - 1440 } : { b: 0, t: 1e9 };
     });
     let thieu = 0, tre = 0;
     moi.cx = cu.map(([t, b, i]) => {
       if (t < T) return [t, b, i]; let j = -1;
-      xe.forEach((x, n) => { if (x.b === b && x.t < t && !(moi.lot[n].rut <= t) && (j < 0 || x.t < xe[j].t)) j = n; });
+      xe.forEach((x, n) => { if (x.b === b && x.t < t && !(x.tu > t) && !(moi.lot[n].rut <= t) && (j < 0 || x.t < xe[j].t)) j = n; });
       if (j < 0) { thieu++; return [t, b, -1]; }
       if (t - xe[j].t < toi) tre++; xe[j] = { b: hai ? 1 - b : b, t }; return [t, b, j];
     });
@@ -124,11 +124,16 @@ const SL = (function () {
   // Xe nào xoay hết vòng (lốt đầu về lốt cuối, hoặc lùi ngược lại) thì 2 người ôm xe đổi ca cho nhau, như khi sang ngày mai. coDinh(mã NV) = người cố định ca: không đổi.
   function xoayTay(mau, ngay, huong, ben, coDinh) {
     const doiCa = l => { if (mau.nhom || l.to < 0) return l; const m = Object.assign({}, l); VAI.forEach(r => { const [a, b] = l[r]; if (!(coDinh && mau.to[l.to][r].concat(a, b).some(p => p && coDinh(p)))) m[r] = [b, a]; }); return m; };
-    const bd = bieuDo(mau, ngay.lot.length, ngay.a) || bieuDo(mau, ngay.lot.length); let v = [[], []]; ngay.lot.forEach((l, i) => v[bd[i].b].push(l));
+    const bd = bieuDo(mau, ngay.lot.length, ngay.a) || bieuDo(mau, ngay.lot.length); let v = [[], []]; ngay.lot.forEach((l, i) => { const m = Object.assign({}, l); delete m.doi; v[bd[i].b].push(m); });   // xe đổi giữa ngày: giờ đổi là của lốt cũ, sang lốt khác thì sai nên bỏ (web hỏi trước khi xoay)
     v = huong === 0 ? doiBen(v) : v.map((x, b) => { if (ben != null && b !== ben || x.length < 2) return x; const n = (mau.buoc || 1) % x.length; return xoay(x.map((l, i) => (huong > 0 ? i < n : i >= x.length - n) ? doiCa(l) : l), huong > 0 ? n : x.length - n); });
     const dem = [0, 0], moi = { lot: bd.map(l => v[l.b][dem[l.b]++]) }; if (ngay.a != null) moi.a = ngay.a; return moi;
   }
-  const vongCua = (mau, ngay) => { const lot = lotChinh(ngay), bd = bieuDo(mau, lot.length, ngay.a) || bieuDo(mau, lot.length), v = [[], []]; lot.forEach((l, i) => { const x = xeCuoi(l); v[bd[i].b].push({ to: l.to, xe: ngay.lot.some(z => z !== l && z.xe === x) ? l.xe : x }); }); return v; };   // xe thay từ ngoài vào thì mai chạy tiếp; 2 xe đổi cho nhau giữa ngày thì mai về như cũ
+  // Xe của từng lốt ngày mai. Xe từ ngoài vào thay thì giữ luôn lốt của xe bị thay; 2 xe đang chạy đổi cho nhau giữa ngày thì mai về như cũ. Xét từng lần đổi theo giờ.
+  function vongCua(mau, ngay) {
+    const lot = lotChinh(ngay), bd = bieuDo(mau, lot.length, ngay.a) || bieuDo(mau, lot.length), v = [[], []], nha = lot.map(l => l.xe);
+    lot.flatMap((l, i) => { let tu = l.xe; return dsDoi(l).map(d => { const x = { t: d.t, i, tu, xe: d.xe }; tu = d.xe; return x; }); }).sort((a, b) => a.t - b.t).forEach(x => { if (!x.xe || nha.includes(x.xe)) return; const j = nha[x.i] === x.tu ? x.i : nha.indexOf(x.tu); nha[j < 0 ? x.i : j] = x.xe; });
+    lot.forEach((l, i) => v[bd[i].b].push({ to: l.to, xe: nha[i] })); return v;
+  }
   // Thêm bớt xe: xe nào ở yên bến đó nếu giờ chạy cho phép. Không kịp giờ mới chia lại theo biểu đồ, xe cuối vòng dài sang cuối vòng kia.
   function khopBien(mau, vong) {
     const n = vong[0].length + vong[1].length, bd = bieuDo(mau, n);
@@ -221,6 +226,9 @@ const SL = (function () {
   }
   const caTrongNgay = (ngay, r) => { const o = {}; if (ngay) ngay.lot.forEach(l => [0, 1].forEach(k => { if (l[r][k]) (o[l[r][k]] = o[l[r][k]] || []).push(k); })); if (ngay && ngay.sua) Object.values(ngay.sua).forEach(e => { if (e[r]) { const x = o[e[r]] = o[e[r]] || []; if (!x.includes(e.c)) x.push(e.c); } }); return o; };
 
+  // Ai thật sự có chuyến, ở ca nào, tính cả chuyến đổi riêng: { mã NV: [0|1] }
+  const caThuc = (ngay, k, r) => { const o = {}; ngay.lot.forEach((l, i) => k[i].g.forEach((_, j) => { const p = nguoiChuyen(ngay, k, i, j, r), c = j >= k[i].c[r] ? 1 : 0; if (p && !(o[p] = o[p] || []).includes(c)) o[p].push(c); })); return o; };
+
   // ---- Chọn người ----
   // Sắp cả tuyến 1 lượt mỗi ngày: chọn cách xếp có tổng "giá" nhỏ nhất. Giá tính bằng ca: 1 = chênh 1 ca công.
   //   công      người nhiều chuyến trong tháng thì đắt, người ít thì rẻ; lốt nhiều chuyến ưu tiên người ít công
@@ -261,7 +269,7 @@ const SL = (function () {
     mau.to.forEach((t, to) => {
       const [a, b] = [t[r][0] || '', t[r][1] || ''], fa = caCua(a), fb = caCua(b); if (cho[0][to] == null) return;
       if (fa === 'S' || fa === 'C' || fb === 'S' || fb === 'C') { if (fa !== 'S' && fa !== 'C' && a) kq[a] = fb === 'S' ? 1 : 0; if (fb !== 'S' && fb !== 'C' && b) kq[b] = fa === 'S' ? 1 : 0; return; }
-      const hetVong = n => cho[n][to] != null && cho[n + 1] && cho[n + 1][to] != null && cho[n][to] > cho[n + 1][to], diem = i => { const mot = p => p && ca[i][p] && ca[i][p].length === 1 ? (ca[i][p][0] ? -1 : 1) : 0; return mot(a) - mot(b); };   // điểm > 0: a đi ca 1
+      const hetVong = n => { if (cho[n][to] == null) return false; let m = n + 1; while (m < cho.length && cho[m][to] == null) m++; return m < cho.length && cho[n][to] > cho[m][to]; }, diem = i => { const mot = p => p && ca[i][p] && ca[i][p].length === 1 ? (ca[i][p][0] ? -1 : 1) : 0; return mot(a) - mot(b); };   // điểm > 0: a đi ca 1
       let w = 0; while (w < cho.length && !hetVong(w)) w++; if (w < cho.length && (ls[w] || {}).ngay && congNgay(ls[w].ngay, 1) < VONG_TU) w = cho.length;
       let tong = 0; if (w < cho.length) { tong = diem(w); for (let i = w + 1; i < ca.length && !hetVong(i); i++) tong += diem(i); }
       let k = tong ? (tong > 0 ? 1 : 0) : null; if (k == null) { const i = ca.findIndex((_, n) => diem(n)); if (i < 0) return; k = diem(i) > 0 ? 0 : 1; }   // chưa biết vòng trước: giữ ca đang chạy
@@ -272,7 +280,7 @@ const SL = (function () {
   // Hàm giá của 1 vai trong 1 ngày: (phần việc, người) => giá
   function lapGia(o, ngay, r, vs) {
     const mau = o.mau, bd = khung(mau, ngay), nguoi = {}; o.nhanSu.forEach(p => { nguoi[p.ms] = p; });
-    const coCa = bd.reduce((a, l) => a + l.g.length, 0) / (mau.nhom ? vs.length : bd.length * 2), qua = gioHomQua(o, r), dang = caDangChay(mau, o.lichSu, r, o.ngay), vong = o.boVong ? {} : caVong(mau, o.lichSu, ngay, r, ms => (nguoi[ms] || {}).ca || ''), lien = o.lien || {}, chuyen = o.chuyen || {};
+    const coCa = bd.reduce((a, l) => a + l.g.length, 0) / (mau.nhom ? vs.length : bd.length * 2), qua = gioHomQua(o, r), dang = caDangChay(mau, o.lichSu, r, o.ngay), vong = o.boVong || o.giu ? {} : caVong(mau, o.lichSu, ngay, r, ms => (nguoi[ms] || {}).ca || ''), lien = o.lien || {}, chuyen = o.chuyen || {};
     const ds = o.nhanSu.filter(p => p.chuc === CHUC[r] && p.ca !== 'X' && !p.tc).map(p => chuyen[p.ms] || 0).sort((a, b) => a - b), giua = ds.length ? ds[ds.length >> 1] : 0;
     const cua = {}; viec(mau, ngay, r, o.ngay, ms => (nguoi[ms] || {}).ca || '').forEach(v => (v.om || []).forEach(p => { if (p) cua[p] = (cua[p] || []).concat(v.khoa); }));
     const choQua = {}; if (o.homQua) viec(mau, o.homQua, r, congNgay(o.ngay, -1), ms => (nguoi[ms] || {}).ca || '').forEach(v => { choQua[v.khoa] = o.homQua.lot[v.cho[0][0]][r][v.cho[0][1]]; });
@@ -344,7 +352,7 @@ const SL = (function () {
       const w = lam[p][0]; if (lam[p].length > 1) return null;
       if (cungXe(v, w)) return deGio(mau, lot, bd, r, v, w) || met(p, v) ? null : { g: gia2(v, p) + GIA.haiCa };
       const u = vs.find(x => x !== w && x.kip === v.kip && cungXe(x, w)), y = u && ngoi(u);
-      if (y && y !== p && lam[y].length === 1 && !(nguoi[y] || {}).tc && !(o.omKhac || {})[y] && diDuoc(o, nguoi, y, r) && !deGio(mau, lot, bd, r, u, w) && !met(p, u) && (met(y, u) || !met(y, v)) && gia2(u, y) < 1e6) return { g: gia2(u, p) + GIA.haiCa + gia2(v, y) - gia2(u, y), u, y };
+      if (y && y !== p && !nay[y] && lam[y].length === 1 && !(nguoi[y] || {}).tc && !(o.omKhac || {})[y] && diDuoc(o, nguoi, y, r) && !deGio(mau, lot, bd, r, u, w) && !met(p, u) && (met(y, u) || !met(y, v)) && gia2(u, y) < 1e6) return { g: gia2(u, p) + GIA.haiCa + gia2(v, y) - gia2(u, y), u, y };
       return deGio(mau, lot, bd, r, v, w) || met(p, v) ? null : { g: gia2(v, p) + GIA.haiCa + GIA.khacXe + (vuongXe(mau, bd, r, v, w) ? GIA.vuong : 0) };
     };
     while (cho.length) {
@@ -360,7 +368,8 @@ const SL = (function () {
   function thayNguoi(o, ngay) {
     const m = JSON.parse(JSON.stringify(ngay)), nguoi = {}; o.nhanSu.forEach(p => { nguoi[p.ms] = p; });
     const nghi = p => !!o.vang[p], sapDuoc = (p, r) => !(nguoi[p] || {}).tc && !(o.omKhac || {})[p] && diDuoc(o, nguoi, p, r);
-    VAI.forEach(r => { const caCua = ms => (nguoi[ms] || {}).ca || ''; viec(o.mau, ngay, r, o.ngay, caCua).forEach(v => { if (v.cho.every(([i, k]) => { const p = ngay.lot[i][r][k]; return !p || nghi(p) || sapDuoc(p, r); })) v.cho.forEach(([i, k]) => { m.lot[i][r][k] = ''; }); }); });
+    VAI.forEach(r => { if (ngay.lot.every(l => l[r].every(p => !p || !nghi(p)))) return;   // vai này không ai bận: để yên, kể cả chỗ điều độ đã sửa tay
+      const caCua = ms => (nguoi[ms] || {}).ca || ''; viec(o.mau, ngay, r, o.ngay, caCua).forEach(v => { if (v.cho.every(([i, k]) => { const p = ngay.lot[i][r][k]; return !p || nghi(p) || sapDuoc(p, r); })) v.cho.forEach(([i, k]) => { m.lot[i][r][k] = ''; }); }); });
     if (m.sua) { Object.keys(m.sua).forEach(k => { const e = m.sua[k]; VAI.forEach(r => { if (e[r] && nghi(e[r])) delete e[r]; }); if (e.lx == null && e.tv == null) delete m.sua[k]; }); if (!Object.keys(m.sua).length) delete m.sua; }
     return lap(Object.assign({}, o, { giu: ngay }), m);
   }
@@ -410,7 +419,7 @@ const SL = (function () {
     const bd = khung(o.mau, ngay), caCua = ms => (nguoi[ms] || {}).ca || ''; dem.can = {};
     dem.gapGio = {};
     VAI.forEach(r => {
-      const nay = caTrongNgay(ngay, r), tua = gioNguoi(o.mau, ngay, r), qua = gioHomQua(o, r), vs = viec(o.mau, ngay, r, o.ngay, caCua), lam = {};
+      const nay = caThuc(ngay, bd, r), tua = gioNguoi(o.mau, ngay, r), qua = gioHomQua(o, r), vs = viec(o.mau, ngay, r, o.ngay, caCua), lam = {};
       dem.can[r] = vs.length;
       vs.forEach(v => new Set(v.cho.map(([i, k]) => ngay.lot[i][r][k])).forEach(ms => { if (ms) (lam[ms] = lam[ms] || []).push(v); }));
       const oCua = {}; vs.forEach(v => v.cho.forEach(([i, k]) => { const p = ngay.lot[i][r][k]; if (p) (oCua[p] = oCua[p] || []).push([i, k]); }));   // đúng những ô người đó đang đứng tên
@@ -427,13 +436,15 @@ const SL = (function () {
           const nghi = qua[ms] && tua[ms] ? tua[ms][0] + 1440 - qua[ms][1] : 1e9; if (nghi < NGHI_IT) { ghi(i, r, k, 'gap'); if (!dem.gap.includes(ms)) { dem.gap.push(ms); dem.gapGio[ms] = nghi; } }
         });
       });
+      if (!o.mau.nhom && ngay.sua) Object.keys(nay).forEach(p => { if (nay[p].length > 1 && !dem.hai.includes(p)) { dem.hai.push(p); (oCua[p] || []).forEach(([i, k]) => ghi(i, r, k, 'hai')); } });   // chạy thêm vài chuyến riêng ở ca kia cũng là 2 ca
+      const trong = new Set(); if (ngay.sua) ngay.lot.forEach((l, i) => bd[i].g.forEach(([t, b], j) => { const k = j >= bd[i].c[r] ? 1 : 0; if ((ngay.sua[b + '_' + t] || {})[r] === '' && l[r][k]) trong.add(i + '|' + k); })); dem.thieu[r] += trong.size;   // để trống mấy chuyến của 1 ca thì thiếu 1 người
       du[r] = o.nhanSu.filter(p => p.chuc === CHUC[r] && p.ca !== 'X' && !p.tc && !nay[p.ms] && !o.vang[p.ms] && !(o.ban || {})[p.ms] && !(o.omKhac || {})[p.ms]).map(p => p.ms);
     });
-    Object.values(ngay.sua || {}).forEach(e => VAI.forEach(r => { const p = e[r]; if (p === '') dem.thieu[r]++; else if (p && o.vang[p] && !dem.vang.includes(p)) dem.vang.push(p); else if (p && (o.ban || {})[p] && !dem.ban.includes(p)) dem.ban.push(p); }));
+    Object.values(ngay.sua || {}).forEach(e => VAI.forEach(r => { const p = e[r]; if (p && o.vang[p] && !dem.vang.includes(p)) dem.vang.push(p); else if (p && (o.ban || {})[p] && !dem.ban.includes(p)) dem.ban.push(p); }));
     const xe = {}; ngay.lot.forEach(l => { if (l.xe) xe[l.xe] = (xe[l.xe] || 0) + 1; }); dem.trungXe = Object.keys(xe).filter(x => xe[x] > 1); dem.thieuXe = (ngay.cx || []).filter(c => c[2] < 0).length; dem.trongXe = ngay.lot.filter(l => !xeCuoi(l)).length; dem.soXe = ngay.lot.filter(l => l.rut == null).length; dem.gapXe = o.mau.chay ? 0 : quayGap(o.mau, bd); dem.cham = chamGio(o.mau, ngay); dem.haiXe = haiXe(o.mau, ngay);
     return { o: oLoi, du, dem };
   }
 
-  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, chamGio, haiXe, bienSo, dsDoi, xeCuoi, nguoiChuyen, gioNguoi, GIA, NGHI_IT, xoayTay, phutToiThieu, lap, thayNguoi, caVong, benChieu, tuPhanCong, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
+  return { gioVe, lichChay, VAI, CHUC, congNgay, cach, tuan, thuHai, gio, laNgayDao, doiCaNgay, sangNgay, vongCua, khopBien, bieuDo, khung, don, quayGap, chamGio, haiXe, bienSo, dsDoi, xeCuoi, nguoiChuyen, gioNguoi, GIA, NGHI_IT, xoayTay, phutToiThieu, lap, thayNguoi, caVong, caThuc, benChieu, tuPhanCong, chuXe, viec, can, chia, maCa, deGio, demChuyen, caTrongNgay, sap, soat };
 })();
 if (typeof module !== 'undefined') module.exports = SL;

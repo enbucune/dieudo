@@ -1,0 +1,19 @@
+// Lỗi máy chủ đã sửa 01/01/2027: bù công ngày trống ở giữa, 2 người ghi cùng 1 xe, xe mới gắn GPS3.   node thu/may-chu.js
+const vm = require('vm'), { moCong } = require('./chay.js'); let hong = 0; const ok = (t, x, y) => { if (!x) hong++; console.log(x ? 'ĐẠT ' : 'HỎNG', t, x ? '' : JSON.stringify(y)); };
+async function may(gio) { // máy chủ giả, đồng hồ giả, Citybus giả: mỗi tuyến mỗi ngày 1 chuyến
+  const { sv, m } = await moCong(0); sv.close(); const G = { t: Date.parse(gio) }; m.c.GIO = G; m.c.CITYBUS_KEY = 'k'; m.c.console = { log() {}, error() {}, warn() {} };
+  vm.runInContext("(()=>{const X=Date;globalThis.Date=class extends X{constructor(...a){a.length?super(...a):super(GIO.t)}static now(){return GIO.t}};})();Utilities.formatDate=(d,z,f)=>{const s=new Date(d.getTime()+7*36e5).toISOString();return f==='yyyy-MM-dd'?s.slice(0,10):s;};theCitybus_=()=>'the';", m.c);
+  const res = o => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify(o) }), goi = []; m.c.UrlFetchApp = { fetch: () => res({}), fetchAll: ds => ds.map(q => { const d = new Date(+q.url.match(/from=(\d+)/)[1] + 7 * 36e5).toISOString().slice(0, 10); goi.push(d); return res({ data: [{ status: 'FINISHED', line: { id: 1, name: 'A' }, vehicle: { plate: '50H-00001' }, schedule: { start_time: '06:00:00', finish_time: '06:50:00' }, driver: { employee_id: '11111', full_name: 'Lái' }, conductor: {}, code: d }] }); }) };
+  return { m, G, goi };
+}
+(async () => {
+  { const { m, G, goi } = await may('2026-12-20T03:30:00+07:00'), co = () => new Set(m.so.trang['Công'].o.slice(1).filter(r => r && r[0] && r[1] === '30').map(r => r[0])); m.c.layCong_();
+    G.t = Date.parse('2026-12-28T08:00:00+07:00'); m.goi('congMoi', ['2026-12']); G.t = Date.parse('2026-12-29T03:30:00+07:00'); goi.length = 0; m.c.layCong_(); const thieu = []; for (let d = 21; d <= 29; d++) if (!co().has('2026-12-' + d)) thieu.push(d);
+    ok('7 đêm không lấy được, có người mở web trước: đêm sau vẫn bù đủ từng ngày', !thieu.length, thieu); G.t += 864e5; goi.length = 0; m.c.layCong_(); ok('đủ rồi thì chỉ xem lại 3 ngày và hôm nay', new Set(goi).size === 4, [...new Set(goi)]); }
+  { const { m } = await may('2027-01-01T08:00:00+07:00'); const docXe = vm.runInContext('() => docXe_(so_())', m.c); m.goi('nhap', [{ xe: { 30: 1 }, mau: { 30: { ben: ['A'], bd: {}, to: [], xe: ['50H00001'], goc: { ngay: '2026-12-31', lot: [{ to: -1, xe: '50H00001', lx: ['', ''], tv: ['', ''] }] } } }, nhanSu: [] }, '2027-01']); const that = m.c.LockService.getScriptLock; let lan = 0; // A đang chờ khoá thì B ghi xong
+    m.c.LockService.getScriptLock = () => ({ waitLock() { if (!lan++) m.c.ghiXe_('50H00001', 'hu', 'B: hư máy lạnh', ''); }, releaseLock() {} }); let loi = ''; try { m.c.ghiXe_('50H00001', 'dp', 'A: dự phòng', ''); } catch (e) { loi = e.message; } m.c.LockService.getScriptLock = that;
+    const d = docXe()['50H00001'].d; ok('2 người ghi 1 xe cùng lúc: người sau bị báo, không đè', /vừa ghi/.test(loi) && d.gc === 'B: hư máy lạnh', [loi, d]); m.c.ghiXe_('50H00001', 'dp', 'A ghi lại', d.luc); const e = docXe()['50H00001'].d; ok('ghi lại đúng bản mới thì được, giữ lịch sử', e.gc === 'A ghi lại' && e.cu.length === 1, e); }
+  { const { m, G } = await may('2027-01-01T08:00:00+07:00'); let ds = [{ id: 7, privateCode: '50H-00001' }], lan = 0; m.c.goiGps_ = () => { lan++; return { o: ds }; }; const hoi = () => Object.values(m.c.maXeGps_('t', ['50H00001', '50H00002'])).length;
+    hoi(); hoi(); ok('xe chưa có trên GPS3: trong ngày chỉ hỏi 1 lần', lan === 1, lan); ds = ds.concat({ id: 8, privateCode: '50H-00002' }); G.t += 864e5; ok('hôm sau GPS3 có xe thì nhận ra', hoi() === 2); hoi(); ok('đủ xe rồi thì thôi hỏi', lan === 2, lan); }
+  console.log(hong ? hong + ' HỎNG' : 'tất cả đạt'); process.exit(hong ? 1 : 0);
+})().catch(e => { console.error(String(e.stack || e).slice(0, 600)); process.exit(1); });

@@ -33,7 +33,7 @@ function taoMayChu() {
     CacheService: { getScriptCache: () => ({ get: k => nho[k] || null, put: (k, v) => { nho[k] = v; } }) },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: x => ({ setMimeType: () => x }) },
     Utilities: {
-      DigestAlgorithm: {}, Charset: {}, sleep() {}, getUuid: () => crypto.randomUUID(),
+      DigestAlgorithm: {}, Charset: {}, sleep() {}, formatDate: (d, z, f) => { const x = new Date(d.getTime() + 7 * 36e5).toISOString(); return f === 'yyyy-MM-dd' ? x.slice(0, 10) : x; }, getUuid: () => crypto.randomUUID(),
       computeDigest: (_, x) => crypto.createHash('sha256').update(x).digest(), computeHmacSha256Signature: (x, k) => crypto.createHmac('sha256', k).update(x).digest(),
       base64Encode: b => b.toString('base64'), base64EncodeWebSafe: b => b.toString('base64url')
     },
